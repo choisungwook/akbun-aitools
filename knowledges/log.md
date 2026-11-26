@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-01
+
+* **Updated**: akbun-writing gains a 서술 section (write for the reader who does not know the answer yet, connect facts as question → expectation → observation → cause, cut facts the post's one question does not need) with matching checklist items 8-10, a 서술 group in akbun-style-reviewer, and one line in akbun-writing-with-question mapping the rule to its through-question; akbun-writing 1.0.81. 결정 없음: skill 문구 추가이고 되돌리기 쉬움.
+
 ## 2026-11-30
 
 * **Created**: akbun-draw-recap-nuri builds image-generation prompts for a calm, readable summary card: fixed layout (type scale and gaps as a share of the short side, shared edges, numbered sections, pale-fill emphasis) plus per-card variation from 4 color families (by topic) and 3 shape sets (by title length); lettering is drawn by the image model; akbun-draw 1.1.16. Tables and icons only when the content needs them. Shape-set phrases are fixed English, pasted verbatim. Tested with two models. 결정 없음: 새 skill 추가뿐이고 삭제로 되돌릴 수 있음.
