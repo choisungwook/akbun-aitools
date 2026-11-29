@@ -6,7 +6,7 @@ description: "Agent-facing map of this repo's plugins, rules, decisions and chec
 
 # akbun-aitools knowledge bundle
 
-Agent-facing summary of this repo's plugins, rules, decisions and checks as an [OKF v0.3](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md) bundle. Source of truth stays in each `SKILL.md` and `AGENTS.md`; concepts here summarize and link.
+Agent-facing summary of this repo's plugins, rules, decisions and checks as an [OKF v0.3](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md) bundle. Source of truth stays in each `SKILL.md` and `AGENTS.md`; concepts here summarize and link. Exception: `decisions/` is the only home of decision records (no copy elsewhere).
 
 ## How to read
 
@@ -19,5 +19,5 @@ Agent-facing summary of this repo's plugins, rules, decisions and checks as an [
 
 * [Plugins](plugins/) - role, location and related docs per plugin
 * [Policies](policies/) - versioning, README, image, verification, risk and PR rules from AGENTS.md
-* [Decisions](decisions/) - docs/adr summaries and supersession
+* [Decisions](decisions/) - decision records (original body, the source) and supersession
 * [Checks](checks/) - check scripts run locally and in CI

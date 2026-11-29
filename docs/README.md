@@ -17,4 +17,4 @@
 
 ## 설계 결정
 
-[ADR 색인](adr/README.md)에서 아키텍처 결정 기록과 적용 범위를 찾는다.
+[결정 기록 목록](../knowledges/decisions/index.md)에서 아키텍처 결정 기록과 적용 범위를 찾는다.
