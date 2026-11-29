@@ -8,16 +8,16 @@ Agent는 이 저장소의 plugin skill을 만들고 유지보수한다. 실행 �
 
 1. 이 파일 전체.
 2. 작업 대상 skill의 `SKILL.md`와 그것이 참조하는 `references/`, `scripts/`.
-3. `docs/adr/README.md`의 결정 표. 작업 대상 plugin·skill에 해당하는 결정이 있으면 그 파일까지 읽는다. 결정을 뒤집는 변경은 새 결정 기록 없이 하지 않는다.
+3. `knowledges/decisions/index.md`의 결정 목록. 작업 대상 plugin·skill에 해당하는 결정이 있으면 그 파일까지 읽는다. 결정을 뒤집는 변경은 새 결정 기록 없이 하지 않는다.
 4. plugin을 추가·배포하거나 manifest를 만질 때 `docs/guide_deploy_plugins.md`.
-5. 저장소 전체 맥락(plugin 역할, 규칙, 결정, 검사)이 필요하면 `knowledges/index.md`(OKF v0.3 bundle). plugin·규칙·결정·검사를 바꾸면 push와 PR 생성 전에 세 가지를 같은 브랜치에 커밋한다. 해당 concept의 본문과 `generated`, `knowledges/log.md` 한 줄, 그리고 이번 변경의 의사결정(무엇을 정했나, 이유, 버린 대안)을 `knowledges/decisions/`에. 되돌리기 어려운 결정은 `docs/adr/`에 원본을 두고 그 미러로 남기고, 남길 결정이 없으면 log 줄에 `결정 없음: <이유>`를 쓴다. 사람이 확인했으면 `verified`에 `human:<id>`를 남긴다. `git push`·`gh pr create` 직전에 `.claude/hooks/check-knowledges-before-push.sh`가 `plugins/`·`docs/adr/`·`scripts/`·`AGENTS.md`가 바뀌었는데 log나 의사결정이 빠졌으면 막는다. Claude Code는 `.claude/settings.json`, Codex는 `.codex/hooks.json`, Antigravity는 `.agents/hooks.json`(`--agy`)이 이 스크립트를 부르고, Codex·Antigravity는 처음 한 번 hook·폴더 신뢰를 승인해야 동작한다. hook이 없는 도구에서는 같은 조건을 직접 확인한다.
+5. 저장소 전체 맥락(plugin 역할, 규칙, 결정, 검사)이 필요하면 `knowledges/index.md`(OKF v0.3 bundle). plugin·규칙·결정·검사를 바꾸면 push와 PR 생성 전에 세 가지를 같은 브랜치에 커밋한다. 해당 concept의 본문과 `generated`, `knowledges/log.md` 한 줄, 그리고 결정 기록 규칙의 세 조건을 만족하는 결정이 있으면 `knowledges/decisions/NNNN-slug.md`에. 세 조건을 만족하지 않으면 log 줄에 `결정 없음: <이유>`를 쓴다. 사람이 확인했으면 `verified`에 `human:<id>`를 남긴다. `git push`·`gh pr create` 직전에 `.claude/hooks/check-knowledges-before-push.sh`가 `plugins/`·`knowledges/decisions/`·`scripts/`·`AGENTS.md`가 바뀌었는데 log나 의사결정이 빠졌으면 막는다. Claude Code는 `.claude/settings.json`, Codex는 `.codex/hooks.json`, Antigravity는 `.agents/hooks.json`(`--agy`)이 이 스크립트를 부르고, Codex·Antigravity는 처음 한 번 hook·폴더 신뢰를 승인해야 동작한다. hook이 없는 도구에서는 같은 조건을 직접 확인한다.
 
 `README.md`의 `## plugin 목록`은 사람용 색인이다. 규칙의 원본이 아니다.
 
 ## 세션 시작과 끝
 
-- 세션 시작 시 `docs/adr/README.md`를 읽어 이번 작업이 기존 결정과 충돌하는지 확인한다. 이전 작업을 이어갈 때는 `akbun-recall`(akbun-agent-ops)로 맥락을 복원한다. 설치돼 있지 않으면 git 로그와 열린 PR로 직접 복원한다.
-- 세션을 끝내기 전에 남길 학습이 있으면 `akbun-reflect`(akbun-agent-ops)를 부른다. 학습의 자리는 셋이다. skill을 쓰다 드러난 빈틈은 그 `SKILL.md`, 매 세션 지켜야 할 규칙은 이 파일, 되돌리기 어려운 결정은 `docs/adr/`. 새 디렉터리나 새 문서를 만들어 남기지 않는다.
+- 세션 시작 시 `knowledges/decisions/index.md`를 읽어 이번 작업이 기존 결정과 충돌하는지 확인한다. 이전 작업을 이어갈 때는 `akbun-recall`(akbun-agent-ops)로 맥락을 복원한다. 설치돼 있지 않으면 git 로그와 열린 PR로 직접 복원한다.
+- 세션을 끝내기 전에 남길 학습이 있으면 `akbun-reflect`(akbun-agent-ops)를 부른다. 학습의 자리는 셋이다. skill을 쓰다 드러난 빈틈은 그 `SKILL.md`, 매 세션 지켜야 할 규칙은 이 파일, 되돌리기 어려운 결정은 `knowledges/decisions/`. 새 디렉터리나 새 문서를 만들어 남기지 않는다.
 - 같은 지시를 두 번째로 쓰고 있다면 그 지시는 텍스트가 아니라 스크립트·검사로 갈 신호다. 규칙을 추가하기 전에 자동 검증으로 바꿀 수 있는지 먼저 본다. 파일 이름·숫자·조건으로 판정할 수 있으면 `scripts/`의 검사와 `.github/workflows/`에 두고, 판단이 필요하면 관련 `SKILL.md`나 이 파일에 한 줄로 둔다.
 
 ## 플러그인 변경 규칙
@@ -35,7 +35,7 @@ plugin의 버전을 올린다. 사용자에게 버전 업데이트 여부를 묻
   더 올리지 말고 그대로 둔다.
 - skill을 새로 추가하면, 해당 plugin manifest의 `interface.defaultPrompt`에 그 skill을 부르는 예시 한 줄을 추가한다.
 - 스타일을 고정하는 skill(그림체·편집 스타일 등)은 이름 끝에 그 스타일을 대표하는 쉬운 영어 한 단어나 기억하기 쉬운 짧은 고유명사를 붙인다(예: `akbun-draw-code-window-lilac`, `akbun-draw-code-nari`). 같은 종류의 다른 스타일은 끝 단어만 바꿔 나란히 추가한다.
-- 정적 그림(16:9 SVG) 그림체는 `plugins/akbun-draw/skills/akbun-draw-chalkboard/` 하나뿐이고, 그림체는 `styles/chalkboard.json` 디자인 토큰(`id`·`concept`·`canvas`·`colors`·`colorRoles`·`typography`·`geometry`·`effects`·`rules`·`checks`)이 정한다. 토큰은 색(hex)·선 굵기(px)·글꼴(SIL OFL)·효과(defs 문자열)·여백 비율만 고정하고, 요소 수·배치·화살표 방향 같은 구도 문장은 `rules`에 넣지 않는다. 토큰을 고치면 `references/chalkboard.svg`가 `check_style_svg.py --style chalkboard`를 통과하는지와 `--selftest`를 같은 변경에서 확인한다. 새 정적 SVG 그림체는 라우터를 되살리지 않고 이 skill을 복사해 끝에 스타일 단어를 붙인 새 skill로 만든다. 근거는 `docs/adr/0008`.
+- 정적 그림(16:9 SVG) 그림체는 `plugins/akbun-draw/skills/akbun-draw-chalkboard/` 하나뿐이고, 그림체는 `styles/chalkboard.json` 디자인 토큰(`id`·`concept`·`canvas`·`colors`·`colorRoles`·`typography`·`geometry`·`effects`·`rules`·`checks`)이 정한다. 토큰은 색(hex)·선 굵기(px)·글꼴(SIL OFL)·효과(defs 문자열)·여백 비율만 고정하고, 요소 수·배치·화살표 방향 같은 구도 문장은 `rules`에 넣지 않는다. 토큰을 고치면 `references/chalkboard.svg`가 `check_style_svg.py --style chalkboard`를 통과하는지와 `--selftest`를 같은 변경에서 확인한다. 새 정적 SVG 그림체는 라우터를 되살리지 않고 이 skill을 복사해 끝에 스타일 단어를 붙인 새 skill로 만든다. 근거는 `knowledges/decisions/0008-explainer-svg-reduced-to-chalkboard.md`.
 - `README.md`에는 plugin·skill 개수처럼 skill을 추가·삭제할 때마다 고쳐야 하는 숫자를 쓰지 않는다.
 - `README.md`는 처음 읽는 사람이 1분 안에 훑는 존댓말(-습니다) 문서다. 설치·재설치 명령은 링크로 넘기지 않고 본문에 쓴다. AGENTS.md·배포 가이드와 겹치는 절은 두지 않는다. skill을 추가했는데 그 plugin에 `### <plugin> 예시` 표가 있으면 `imgs/<skill 이름>.jpg` 또는 `.png`를 그 skill의 `SKILL.md` 링크로 넣는다. 배경 없는 캐릭터 skill은 투명 배경 png를 권장한다. 예시 표는 칸마다 그림과 그 아래 `<code>skill 이름</code>`을 둔다. akbun-draw 예시 표는 한 행에 칸 3개(그림 `width="260"`), 다른 예시 표는 한 행에 칸 하나다. 예시 헤더는 `## plugin 목록`의 `### <plugin>` 헤더와 이름이 겹치지 않게 한다.
 - 기존 skill의 동작을 바꿀 때는 새 절·불릿을 덧붙이지 않고 그 규칙이 원래 있던 문장을 고친다. 바뀐 규칙과 같은 말을 하거나 어긋나는 문장은 같은 변경에서 지운다. 덧붙이기만 하면 skill이 계속 길어지고 규칙끼리 충돌해 망가진다.
@@ -91,7 +91,7 @@ Discussion과 PR 둘로 나눠 쓴다. 기록용 Issue는 만들지 않는다.
 | 끝나는 조건 | 결론이 나서 PR로 넘어감, 또는 안 하기로 함 | 머지 또는 닫힘 |
 | 남는 것 | 비교 과정, 버린 논거 전체 | 증거 |
 
-왜 하는지는 PR `구현` 근거의 `이유:` 한 줄, 버린 대안은 `버린 대안:` 한 줄로 둔다. 완료 조건은 작업 전에 정하고 PR `검증` 표의 대상 칸에 하나씩 적는다. 되돌리기 어려운 결정은 결정 기록 규칙대로 `docs/adr/`에 둔다.
+왜 하는지는 PR `구현` 근거의 `이유:` 한 줄, 버린 대안은 `버린 대안:` 한 줄로 둔다. 완료 조건은 작업 전에 정하고 PR `검증` 표의 대상 칸에 하나씩 적는다. 되돌리기 어려운 결정은 결정 기록 규칙대로 `knowledges/decisions/`에 둔다.
 
 1. Discussion 열기. 문제와 후보 대안을 적는다. 카테고리는 아래 표에서 고른다. 무엇을 할지 바로 정해지면 이 단계를 건너뛴다.
 2. 결론 내기. Q&A 카테고리면 답변 채택. 아니면 마지막 코멘트로 "결론:" 한 줄과 버린 대안을 남긴다.
@@ -168,7 +168,7 @@ PR을 올리기 전에 diff를 작성 맥락이 없는 새 subagent에게 준다
 - `구현` 첫 줄은 사용자(또는 이 코드를 쓰는 동료)에게 무엇이 달라지는지 한 줄. 근거는 `이유:` 한 줄, 버린 대안이 있으면 `버린 대안:` 한 줄, Discussion에서 넘어왔으면 그 링크, 그 아래 바뀐 skill·파일마다 무엇인지 한 줄씩. 이름을 바꾸거나 옮겼으면 전후 이름 모두.
 - `검증`은 `| 대상 | 방법 | 결과 |` 표 하나. 실제로 돌린 것마다 한 줄이고 대상은 이 작업의 완료 조건 하나 또는 돌린 명령·skill 이름, 방법은 입력과 명령, 결과는 출력에서 옮긴 사실. 수치는 전 → 후와 단위. 새 컨텍스트 리뷰도 한 줄. 돌리지 않은 것은 결과에 "검증하지 않음"과 이유. "통과"만 쓰지 않는다.
 - `리스크` 첫 줄은 `등급: 낮음|중간|높음`(리스크 등급 표). 둘째 줄은 자동 검사가 못 보는 것과 사람이 그것을 어떻게 확인하는지. 누가 언제 영향을 받는지가 있으면 같이 쓴다.
-- 되돌리기 어려운 결정은 `docs/adr/`에 두고 PR에는 링크만 남긴다.
+- 되돌리기 어려운 결정은 `knowledges/decisions/`에 두고 PR에는 링크만 남긴다.
 - 각 섹션은 요약 한 줄과 필요한 경우 근거 목록 하나까지만 사용한다. 40줄 제한에서 코드블록 안은 세지 않는다.
 - 쓰지 않는 것: 커밋 SHA 나열, 파일별 체크리스트, 로그·메트릭 표 붙여넣기, "완벽"·"문제없음" 같은 판정어, Summary·Test plan 보일러플레이트. diff와 실제로 돌린 결과에서만 쓰고 기억이나 계획으로 쓰지 않는다.
 
@@ -236,7 +236,7 @@ account는 의미가 모호하다. 결제 주체는 Customer, 로그인 주체�
 
 ## 결정 기록 규칙
 
-되돌리기 어려운 결정은 `docs/adr/NNNN-slug.md`에 둔다. 번호는 기존 최대값 +1이고, `docs/adr/README.md` 표에 한 줄을 추가한다.
+되돌리기 어려운 결정은 `knowledges/decisions/NNNN-slug.md` 한 곳에만 둔다(원본이고 미러가 없다). 번호는 기존 최대값 +1이고, `knowledges/decisions/index.md`에 한 줄, `knowledges/log.md` 줄에 그 링크를 남긴다. 결정을 뒤집으면 옛 문서에 `status: deprecated`와 `superseded_by`를 단다.
 
 결정 기록은 아래 3개가 모두 참일 때만 만든다.
 
@@ -247,6 +247,14 @@ account는 의미가 모호하다. 결제 주체는 Customer, 로그인 주체�
 하나라도 아니면 만들지 않는다. 형식:
 
 ```md
+---
+type: Architecture Decision Record
+title: "NNNN {English title}"
+description: "{English one-line summary}"
+tags: [decision]
+generated: { by: <actor>, at: <ISO 8601> }
+---
+
 # {결정 제목}
 
 Scope: {plugin / skill, 저장소 전체면 repo}
@@ -257,7 +265,7 @@ Scope: {plugin / skill, 저장소 전체면 repo}
 
 ## Reason
 
-{이유와 실제 trade-off}
+{이유와 실제 trade-off. 버린 대안·트레이드오프도 여기에}
 ```
 
 ## 완료 전 확인

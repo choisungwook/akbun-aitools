@@ -16,20 +16,20 @@ cd "${CLAUDE_PROJECT_DIR:-.}" && cd "$(git rev-parse --show-toplevel)" || pass
 
 range="${KNOW_RANGE:-origin/main...HEAD}"
 changed=$(git diff --name-only "$range" 2>/dev/null) || pass
-echo "$changed" | grep -Eq '^(plugins/|docs/adr/|scripts/|AGENTS\.md$)' || pass
+echo "$changed" | grep -Eq '^(plugins/|knowledges/decisions/|scripts/|AGENTS\.md$)' || pass
 
 missing=""
 echo "$changed" | grep -q '^knowledges/log\.md$' || missing="$missing
 - knowledges/log.md: 오늘 날짜 아래 무엇이 바뀌었는지 한 줄"
-# 의사결정: knowledges/decisions/의 결정 문서를 추가·수정하거나, 남길 결정이 없으면 log에 '결정 없음: <이유>' 줄을 더한다(규칙을 인용한 '<이유>' 자리표시는 세지 않는다).
-echo "$changed" | grep -q '^knowledges/decisions/' || git diff "$range" -- knowledges/log.md | grep -q '^+.*결정 없음: [^<]' || missing="$missing
-- knowledges/decisions/: 이번 변경의 의사결정(무엇을 정했나, 이유, 버린 대안). 되돌리기 어려우면 docs/adr/에 원본을 두고 미러를 만든다. 남길 결정이 없으면 log.md 줄에 '결정 없음: <이유>'"
+# 의사결정: knowledges/decisions/NNNN-*.md 결정 문서를 추가·수정하거나(index.md만 고친 것은 세지 않는다), 남길 결정이 없으면 log에 '결정 없음: <이유>' 줄을 더한다(규칙을 인용한 '<이유>' 자리표시는 세지 않는다).
+echo "$changed" | grep -Eq '^knowledges/decisions/[0-9]{4}-[^/]*\.md$' || git diff "$range" -- knowledges/log.md | grep -q '^+.*결정 없음: [^<]' || missing="$missing
+- knowledges/decisions/NNNN-slug.md: AGENTS.md 결정 기록 규칙의 세 조건(되돌리기 어려움, 맥락 없이 이상해 보임, 실제 트레이드오프)을 만족하는 결정. 아니면 log.md 줄에 '결정 없음: <이유>'"
 [ -z "$missing" ] && pass
 
 msg="knowledges/에 기록이 빠졌다. push·PR 전에 같은 브랜치에 커밋한다.$missing
 - 바뀐 plugin·규칙·검사의 concept(knowledges/plugins|policies|checks/)도 본문과 generated를 고친다
 바뀐 경로:
-$(echo "$changed" | grep -E '^(plugins/|docs/adr/|scripts/|AGENTS\.md$)' | cut -d/ -f1-2 | sort -u | sed 's/^/  /')"
+$(echo "$changed" | grep -E '^(plugins/|knowledges/decisions/|scripts/|AGENTS\.md$)' | cut -d/ -f1-2 | sort -u | sed 's/^/  /')"
 if [ $agy = 1 ]; then
   jq -n --arg r "$msg" '{decision: "deny", reason: $r}'
   exit 0
