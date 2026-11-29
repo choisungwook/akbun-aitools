@@ -240,6 +240,9 @@ CLAUDE_CONFIG_DIR="$CLAUDE_DIR" claude plugin uninstall akbun-session-meter@akbu
 <td><a href="./plugins/akbun-draw/skills/akbun-draw-folk/SKILL.md"><img src="./imgs/akbun-draw-folk.jpg" alt="akbun-draw-folk" width="260"></a><br><code>akbun-draw-folk</code></td>
 <td><a href="./plugins/akbun-draw/skills/akbun-draw-camera/SKILL.md"><img src="./imgs/akbun-draw-camera.jpg" alt="akbun-draw-camera" width="260"></a><br><code>akbun-draw-camera</code></td>
 </tr>
+<tr>
+<td><a href="./plugins/akbun-draw/skills/akbun-draw-study-linen/SKILL.md"><img src="./imgs/akbun-draw-study-linen.jpg" alt="akbun-draw-study-linen" width="260"></a><br><code>akbun-draw-study-linen</code></td>
+</tr>
 </table>
 
 ### akbun-presentation 예시
@@ -313,6 +316,7 @@ $akbun-davinciresolve-explainer 이 대본을 fiery-ocean 색, akbun 도형으�
 |---|---|
 | [akbun-draw-motion-doodle](./plugins/akbun-draw/skills/akbun-draw-motion-doodle/) | 흰 종이 낙서 캐릭터가 연기하는 짧은 모션그래픽이 필요할 때 |
 | [akbun-draw-code-window-lilac](./plugins/akbun-draw/skills/akbun-draw-code-window-lilac/) | 코드를 한 줄씩 타이핑하며 짚어 주는 영상 장면이 필요할 때 |
+| [akbun-draw-study-linen](./plugins/akbun-draw/skills/akbun-draw-study-linen/) | 공부한 내용을 내가 쓴 대본에 맞춰 크림 종이·보라 강조의 설명 영상 화면으로 만들고 목소리는 나중에 녹음할 때 |
 | [akbun-draw-code-nari](./plugins/akbun-draw/skills/akbun-draw-code-nari/) | 터미널·AI 도구 화면 녹화에 화살표·라벨을 붙여 짚는 영상 장면이 필요할 때 |
 | [akbun-draw-explain-sora](./plugins/akbun-draw/skills/akbun-draw-explain-sora/) | 어두운 배경 손채색 그림으로 비유·대화를 보여 주는 설명 장면이 필요할 때 |
 | [akbun-draw-raon](./plugins/akbun-draw/skills/akbun-draw-raon/) | 연필 막대 인물로 개념을 일상 비유로 풀어 줄 때 |

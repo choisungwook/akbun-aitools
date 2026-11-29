@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-11-29
+
+* **Created**: akbun-draw-study-linen turns the user's study material and self-written script into silent explainer scenes (cream paper, thin ink icons, document cards, bar charts, timelines, one violet focus per pose, past content dimmed to grey, fade/draw/move at 30fps, no camera, caption zone below y 900 kept empty for captions added after recording); values live in `references/style.json`, `check_linen.py` checks colors, strokes, fonts, build lengths and caption zone; rendering reuses motion-doodle `render_doodle.py` and timing reuses code-window-lilac's recording rules; akbun-draw 1.1.16. 결정 없음: 새 skill 추가뿐이고 삭제로 되돌릴 수 있음.
+
 ## 2026-11-26
 
 * **Created**: akbun-thinking plugin 1.0.0 collects short thinking principles as `akbun-thinking-<proper noun>` skills: akbun-thinking-holmes (evidence leads the conclusion, not the other way) and akbun-thinking-dennett (principle of charity before judging). 결정 없음: 새 plugin 추가뿐이고 삭제로 되돌릴 수 있음.

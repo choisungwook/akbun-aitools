@@ -1,0 +1,34 @@
+{
+  "id": "linen",
+  "canvas": {"size": [1920, 1080], "fps": 30, "drawings_per_second": 30, "background": "#F4ECE2", "grain": 0.02},
+  "caption_zone_top": 900,
+  "caption_zone_tolerance_px": 50,
+  "frame_use": {"center_x": [640, 1280], "center_y": [250, 650], "min_width": 960, "min_height": 480},
+  "colors": {
+    "PAPER": "#F4ECE2",
+    "CARD": "#FBF7F0",
+    "INK": "#1C1612",
+    "SUB": "#6E6862",
+    "GHOST": "#BAB4AD",
+    "TAUPE": "#B8ADA2",
+    "VIOLET": "#4A42D8",
+    "VIOLET_TINT": "#D3C8F2",
+    "VIOLET_BAND": "#E6DEFA",
+    "LIME": "#C8F696",
+    "WHITE": "#FFFFFF"
+  },
+  "stroke_widths": [2, 2.5, 3, 4],
+  "dasharray": ["6 6", "2 8"],
+  "font_family_prefix": "'Pretendard'",
+  "font_sizes": {"statement": [56, 72], "number": [48, 96], "label": [26, 34], "small": [18, 22], "unit": [22, 43]},
+  "motion": {
+    "fade": [0.2, 0.35],
+    "draw_px_per_second": 1200,
+    "draw_min": 0.3,
+    "move": [0.5, 0.9],
+    "max_concurrent_builds": 2,
+    "last_build_gap": 1.0,
+    "last_build_gap_after_recording": 0.5,
+    "max_scene": 25
+  }
+}
