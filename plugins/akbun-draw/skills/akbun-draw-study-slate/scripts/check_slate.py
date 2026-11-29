@@ -2,12 +2,12 @@
 # requires-python = ">=3.12"
 # dependencies = ["pillow", "svgpathtools"]
 # ///
-"""linen 장면(spec.json + 포즈 SVG + 스틸)을 references/style.json 기준으로 숫자로 검사한다.
+"""slate 장면(spec.json + 포즈 SVG + 스틸)을 references/style.json 기준으로 숫자로 검사한다.
 
-  uv run check_linen.py spec.json                     # spec·SVG 검사
-  uv run check_linen.py spec.json --stills d          # 스틸의 자막 자리(y 900 아래)가 비었는지도 본다
-  uv run check_linen.py spec.json --after-recording   # 녹음 맞춤 뒤: 끝 여유 하한을 0.5초로
-  uv run check_linen.py --selftest
+  uv run check_slate.py spec.json                     # spec·SVG 검사
+  uv run check_slate.py spec.json --stills d          # 스틸의 자막 자리(y 950 아래)가 비었는지도 본다
+  uv run check_slate.py spec.json --after-recording   # 녹음 맞춤 뒤: 끝 여유 하한을 0.5초로
+  uv run check_slate.py --selftest
 
 틀린 곳을 한 줄씩 출력하고, 하나라도 있으면 종료 코드 1.
 """
@@ -33,7 +33,7 @@ def attr(el, name):
 
 
 def num(v):
-  m = re.fullmatch(r"\s*(-?[\d.]+)\s*(px)?\s*", v or "")
+  m = re.fullmatch(r"\s*(-?[\d.]+)\s*", v or "")  # px 같은 단위가 붙으면 None(오류)
   return float(m.group(1)) if m else None
 
 
@@ -62,7 +62,7 @@ def check_svg(path, duration, gap, errs):
   W, H = STYLE["canvas"]["size"]
   if root.get("width") or root.get("height"):
     errs.append(f"{path.name} <svg>에 width·height 금지")
-  windows = []
+  windows, key_fills = [], 0
   for el in root.iter():
     tag = el.tag.split("}")[-1]
     where = f"{path.name} <{tag}>"
@@ -76,8 +76,10 @@ def check_svg(path, duration, gap, errs):
       w, h, rx = num(el.get("width")), num(el.get("height")), num(el.get("rx") or "0")
       if w and h and w >= W and h >= H:
         errs.append(f"{where} 배경 사각형 금지(배경은 spec background)")
-      if rx is not None and rx > 8:
-        errs.append(f"{where} 모서리 rx {rx} > 8")
+      if rx is not None and rx > STYLE["max_corner_radius"]:
+        errs.append(f"{where} 모서리 rx {rx} > {STYLE['max_corner_radius']}(직각)")
+    if tag in ("rect", "path", "polygon", "ellipse") and color(attr(el, "fill") or "none") == STYLE["colors"]["KEY"]:  # 노랑 글자·단계 마커(원)는 세지 않는다
+      key_fills += 1
     sw = attr(el, "stroke-width")
     if sw and num(sw) not in STYLE["stroke_widths"]:
       errs.append(f"{where} stroke-width {sw} 는 {STYLE['stroke_widths']} 밖")
@@ -93,6 +95,8 @@ def check_svg(path, duration, gap, errs):
         errs.append(f"{where} font-size {fs} 는 {list(STYLE['font_sizes'].values())} 어느 범위에도 없음")
     if el.get("data-write"):
       errs.append(f"{where} data-write 금지")
+    if parent.get(el) is not root and any(el.get(n) for n in BUILDS + ("data-show",)):
+      errs.append(f"{where} 시간 속성은 SVG 맨 바깥 요소에만(Resolve 짝 skill이 단위로 옮긴다)")
     for name in BUILDS:
       if not el.get(name):
         continue
@@ -111,12 +115,9 @@ def check_svg(path, duration, gap, errs):
           errs.append(f"{where} {name} 길이 {d:.2f}초는 {lo}~{hi} 밖")
       if t1 > duration - gap + EPS:
         errs.append(f"{where} {name} 끝 {t1:.2f}초가 장면 끝 {gap}초 전({duration - gap:.2f})보다 늦음")
-      node, inside = parent.get(el), False
-      while node is not None:  # 빌드 그룹 안의 빌드는 그룹 하나로 센다
-        inside = inside or any(node.get(b) for b in BUILDS)
-        node = parent.get(node)
-      if not inside:
-        windows.append((t0, t1))
+      windows.append((t0, t1))
+  if key_fills > STYLE["max_key_fills"]:
+    errs.append(f"{path.name} 노랑 채움 {key_fills}개(최대 {STYLE['max_key_fills']}, 단계 마커 원 제외)")
   for s, _ in windows:  # 포즈는 이전 빌드를 같은 시각으로 다시 적으므로 포즈마다 세면 그 시점까지의 장면 전체다
     n = sum(1 for a, b in windows if a <= s + EPS and s + EPS < b)
     if n > mo["max_concurrent_builds"]:
@@ -153,30 +154,12 @@ def check(spec_path, stills=None, after_recording=False):
     for pose in sc["poses"]:
       check_svg(spec_path.parent / pose["svg"], sc["duration"], gap, errs)
   if stills:
-    pngs = sorted(Path(stills).glob("*.png"))
-    last = {}  # 렌더러 스틸 이름은 NN_<장면 id>_<포즈 번호>.png. 장면마다 마지막 포즈만 화면 쓰기를 본다
-    for png in pngs:
-      last[png.stem.rsplit("_", 1)[0]] = png
-    f = STYLE["frame_use"]
-    for png in pngs:
+    for png in sorted(Path(stills).glob("*.png")):
       mask = drawn(png, c["background"])
       top = round(mask.height * STYLE["caption_zone_top"] / c["size"][1])
       bad = mask.crop((0, top, mask.width, mask.height)).histogram()[255]
       if bad > STYLE["caption_zone_tolerance_px"]:
         errs.append(f"{png.name} 자막 자리(y {STYLE['caption_zone_top']} 아래)에 그림 {bad}px")
-      if png not in last.values():
-        continue
-      box = mask.crop((0, 0, mask.width, top)).getbbox()
-      k = c["size"][0] / mask.width
-      if not box:
-        errs.append(f"{png.name} 그림이 없음")
-        continue
-      x0, y0, x1, y1 = (v * k for v in box)
-      cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-      if not (f["center_x"][0] <= cx <= f["center_x"][1] and f["center_y"][0] <= cy <= f["center_y"][1]):
-        errs.append(f"{png.name} 그림 묶음 중심 ({cx:.0f}, {cy:.0f})이 x {f['center_x']}, y {f['center_y']} 밖")
-      if x1 - x0 < f["min_width"] and y1 - y0 < f["min_height"]:
-        errs.append(f"{png.name} 그림 묶음 {x1 - x0:.0f}×{y1 - y0:.0f}px: 폭 {f['min_width']} 이상 또는 높이 {f['min_height']} 이상이어야 함")
   return errs
 
 
@@ -184,42 +167,39 @@ def selftest():
   with tempfile.TemporaryDirectory() as d:
     d = Path(d)
     good = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" font-family="\'Pretendard\', sans-serif">'
-            '<g data-fade="0 0.3"><circle cx="500" cy="400" r="80" fill="#D3C8F2" stroke="#4A42D8" stroke-width="2.5px"/>'
-            '<text x="500" y="410" font-size="30" fill="#1c1612" data-fade="0 0.3">P<tspan font-size="20">x</tspan></text></g>'
-            '<rect x="10" y="10" width="40" height="40" rx="8" fill="#FFF"/>'
-            '<path d="M100 600 L940 600" stroke="#1C1612" stroke-width="2.5" stroke-dasharray="6 6" data-draw="0.5 1.2"/></svg>')
+            '<g data-fade="0 0.3"><rect x="400" y="300" width="300" height="120" fill="#FFC000"/>'
+            '<text x="550" y="370" font-size="28" font-weight="700" fill="#000">Cache<tspan font-size="24">x</tspan></text></g>'
+            '<circle cx="300" cy="360" r="26" fill="#FFC000"/>'
+            '<rect x="800" y="300" width="300" height="120" fill="none" stroke="#FFF" stroke-width="2"/>'
+            '<path d="M100 600 L940 600" stroke="#FF0000" stroke-width="3" stroke-dasharray="10 8" data-draw="0.5 1.2"/></svg>')
     bad = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920">'
-           '<rect x="0" y="0" width="1920" height="1080" rx="12" fill="#FF0000" stroke="red" stroke-width="5" data-fade="0 1"/>'
-           '<text x="10" y="10" font-family="Arial" font-size="45" data-write="0 1">x</text>'
-           '<line x1="0" y1="0" x2="9" y2="9" stroke="#1C1612" stroke-width="2" data-draw="0 0.4"/>'
-           '<path d="M0 0 L9 9" stroke="#1C1612" stroke-width="2" data-draw="0 0.4"/>'
-           '<path d="M0 0 L9 9" stroke="#1C1612" stroke-width="2" data-draw="0 0.3"/>'
-           '<path d="M0 0 L9 9" stroke="#1C1612" stroke-width="2" data-draw="2.2 2.5"/></svg>')
+           '<rect x="0" y="0" width="1920" height="1080" rx="12" fill="#00FF00" stroke="red" stroke-width="5" data-fade="0 1"/>'
+           '<rect x="10" y="10" width="50" height="50" fill="#FFC000"/><rect x="90" y="10" width="50" height="50" fill="#FFC000"/>'
+           '<g><text x="10" y="10" font-family="Arial" font-size="45px" data-write="0 1" data-show="0.5">x</text></g>'
+           '<line x1="0" y1="0" x2="9" y2="9" stroke="#FFFFFF" stroke-width="2" data-draw="0 0.4"/>'
+           '<path d="M0 0 L9 9" stroke="#FFFFFF" stroke-width="2" data-draw="0 0.4"/>'
+           '<path d="M0 0 L9 9" stroke="#FFFFFF" stroke-width="2" data-draw="0 0.3"/>'
+           '<path d="M0 0 L9 9" stroke="#FFFFFF" stroke-width="2" data-draw="2.2 2.5"/></svg>')
     (d / "good.svg").write_text(good)
     (d / "bad.svg").write_text(bad)
-    base = {"size": [1920, 1080], "fps": 30, "drawings_per_second": 30, "background": "#F4ECE2"}
+    bg = STYLE["canvas"]["background"]
+    base = {"size": [1920, 1080], "fps": 30, "drawings_per_second": 30, "background": bg}
     (d / "good.json").write_text(json.dumps({**base, "scenes": [{"id": "a", "duration": 3, "poses": [{"svg": "good.svg", "at": 0}]}]}))
     (d / "bad.json").write_text(json.dumps({**base, "fps": 24, "scenes": [{"id": "b", "duration": 3, "camera": [{"at": 0}], "poses": [{"svg": "bad.svg", "at": 0}]}]}))
     (d / "stills").mkdir()
-    im = Image.new("RGB", (1920, 1080), (0xF4, 0xEC, 0xE2))
-    im.paste((0, 0, 0), (100, 100, 300, 200))
-    im.save(d / "stills" / "01_a_1.png")  # 첫 포즈는 구석에 작아도 된다
-    im.paste((0, 0, 0), (400, 300, 1500, 600))
-    im.paste((0, 0, 0), (100, 950, 400, 952))
-    im.save(d / "stills" / "01_a_2.png")  # 마지막 포즈: 화면 쓰기는 맞고 자막 자리만 틀림
-    small = Image.new("RGB", (1920, 1080), (0xF4, 0xEC, 0xE2))
-    small.paste((0, 0, 0), (100, 100, 400, 300))
-    small.save(d / "stills" / "02_b_1.png")
+    im = Image.new("RGB", (1920, 1080), bg)
+    im.paste((255, 255, 255), (400, 300, 1500, 600))
+    im.save(d / "stills" / "01_a_1.png")
+    im.paste((255, 255, 255), (100, 980, 400, 982))
+    im.save(d / "stills" / "01_a_2.png")
     mov = Image.new("RGBA", (1920, 1080), (0, 0, 0, 0))
-    mov.paste((0, 0, 0, 255), (500, 300, 1500, 600))
-    mov.save(d / "stills" / "03_c_1.png")
+    mov.paste((255, 255, 255, 255), (500, 300, 1500, 600))
+    mov.save(d / "stills" / "02_b_1.png")
     got = check(d / "good.json", d / "stills")
-    assert got[0] == "01_a_2.png 자막 자리(y 900 아래)에 그림 600px", got
-    assert any("02_b_1.png 그림 묶음 중심 (250, 200)" in e for e in got) and any("02_b_1.png 그림 묶음 300×200px" in e for e in got), got
-    assert len(got) == 3, got
+    assert got == ["01_a_2.png 자막 자리(y 950 아래)에 그림 600px"], got
     errs = "\n".join(check(d / "bad.json"))
-    for want in ("#FF0000", "stroke red", "stroke-width 5", "width·height", "배경 사각형", "rx 12", "Arial", "font-size 45",
-                 "data-write", "data-draw는 <path>에만", "data-fade 길이 1.00", "동시 진행", "2.50초", "drawings_per_second", "camera"):
+    for want in ("#00FF00", "stroke red", "stroke-width 5", "width·height", "배경 사각형", "rx 12", "노랑 채움 2개", "Arial", "font-size None",
+                 "data-write", "맨 바깥", "data-draw는 <path>에만", "data-fade 길이 1.00", "동시 진행", "2.50초", "drawings_per_second", "camera"):
       assert want in errs, (want, errs)
     assert "2.50초" not in "\n".join(check(d / "bad.json", after_recording=True))
   print("selftest ok")

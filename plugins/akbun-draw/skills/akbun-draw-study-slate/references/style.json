@@ -1,0 +1,31 @@
+{
+  "id": "slate",
+  "source": "akbun-presentation 색상·폰트와 글자 크기·다이어그램 절. 그쪽 값을 고치면 이 파일도 같은 변경에서 고친다",
+  "canvas": {"size": [1920, 1080], "fps": 30, "drawings_per_second": 30, "background": "#252525", "grain": 0},
+  "caption_zone_top": 950,
+  "caption_zone_tolerance_px": 50,
+  "colors": {
+    "BG": "#252525",
+    "TEXT": "#EBEBEB",
+    "LINE": "#FFFFFF",
+    "KEY": "#FFC000",
+    "PROBLEM": "#FF0000",
+    "ON_KEY": "#000000"
+  },
+  "max_key_fills": 1,
+  "max_corner_radius": 0,
+  "stroke_widths": [2, 3, 6],
+  "dasharray": ["10 8"],
+  "font_family_prefix": "'Pretendard'",
+  "font_sizes": {"label_message_caption": [24, 40], "header": [56, 56], "question": [72, 72], "title": [104, 104]},
+  "motion": {
+    "fade": [0.2, 0.35],
+    "draw_px_per_second": 1200,
+    "draw_min": 0.3,
+    "move": [0.5, 0.9],
+    "max_concurrent_builds": 2,
+    "last_build_gap": 1.0,
+    "last_build_gap_after_recording": 0.5,
+    "max_scene": 25
+  }
+}

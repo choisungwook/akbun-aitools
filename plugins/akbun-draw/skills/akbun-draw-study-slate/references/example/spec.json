@@ -1,0 +1,46 @@
+{
+ "size": [
+  1920,
+  1080
+ ],
+ "fps": 30,
+ "drawings_per_second": 30,
+ "background": "#252525",
+ "grain": 0,
+ "scenes": [
+  {
+   "id": "question",
+   "duration": 4.0,
+   "poses": [
+    {
+     "svg": "s1.svg",
+     "at": 0
+    }
+   ]
+  },
+  {
+   "id": "hit",
+   "duration": 8.0,
+   "poses": [
+    {
+     "svg": "s2.svg",
+     "at": 0
+    }
+   ]
+  },
+  {
+   "id": "expire",
+   "duration": 6.5,
+   "poses": [
+    {
+     "svg": "s3_a.svg",
+     "at": 0
+    },
+    {
+     "svg": "s3_b.svg",
+     "at": 1.5
+    }
+   ]
+  }
+ ]
+}
