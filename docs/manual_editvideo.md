@@ -23,6 +23,7 @@
 | 말소리 없는 여행 영상 전체를 편집하고 싶음 | [akbun-davinciresolve-workflow](../plugins/akbun-editvideo/skills/akbun-davinciresolve-workflow/SKILL.md) | 원본 타임라인을 보존하면서 촬영 시간순 타임라인부터 컷, 색보정, 요청된 Look, 개인정보 보호, 자막, 출력까지 단계별로 진행한다. |
 | 어두운 다이어그램 스타일로 설명 영상을 만들고 녹음에 맞추고 싶음 | [akbun-davinciresolve-explainer-dark-diagram](../plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer-dark-diagram/SKILL.md) | 대본을 읽기 시간 기준으로 장면화하고 자막 트랙을 보며 녹음하게 한다. 녹음 후 테이크를 내용으로 장면에 배정해 장면 길이·등장 시점·자막을 실제 목소리에 맞춘다. |
 | 대본으로 그림이 자막에 맞춰 튀어나오는 설명 영상을 만들고, 색 조합·도형 스타일을 고르고 싶음 | [akbun-davinciresolve-explainer](../plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/SKILL.md) | akbun-draw-explain-sora로 장면 그림을 등장 단위 레이어로 만들고, 장면마다 Fusion 클립 하나에서 팝·자라기·페이드·펀치 인으로 움직인다. 발광·후광 없이 색 대비로 강조하고, 코드는 `cat` 프롬프트가 있는 터미널 카드로 보여 준다. `#202020` 단색 배경 위 하드 컷과 Pretendard 자막 트랙(Position Y 85)을 쓴다. |
+| 발표 덱(akbun-presentation)의 단계 슬라이드를 움직이는 설명 영상으로 만들고 싶음 | [akbun-edit-deck-motion](../plugins/akbun-editvideo/skills/akbun-edit-deck-motion/SKILL.md) | 디자인 원천이 export한 렌더 폴더에 시간표만 입힌다. 같은 id 요소는 위치를 보간하고 새 요소는 교차 페이드, 슬라이드가 바뀌면 배경을 거쳐 넘어간다. edit.json·SRT·video.html·콘택트 시트를 만들고, MP4와 Resolve 내보내기는 영상 내보내기 앱이 한다. |
 | 녹음의 숨소리와 빈 시간을 덜어 내고 싶음 | [akbun-davinciresolve-narration-cleanup](../plugins/akbun-editvideo/skills/akbun-davinciresolve-narration-cleanup/SKILL.md) | 주파수 프로필로 숨소리를 찾아 지우고 긴 쉼을 줄인 장면별 음성 파일과 지운 구간 보고서를 만든다. 애매한 구간은 남긴다. |
 | 한 단계만 처리하고 싶음 | 아래의 해당 작업별 스킬 | 전체 workflow를 쓰지 않고 필요한 색보정·컷·자막·오디오·출력만 따로 요청한다. |
 
@@ -139,6 +140,17 @@ Inspector에서 문구·위치·크기와 밑줄/원의 Visibility를 조절한�
 3. `scene.py comp`로 만든 comp를 Fusion 클립에 넣는다. Edit 페이지 Inspector에서 레이어별 보이기·등장 시점과 펀치 인 시점·배율을 고친다.
 4. 장면을 다 넣은 뒤 자막 트랙 잠금을 풀고, 자막 스타일(Pretendard Medium 42, 팔레트 SUB 색, 외곽선 0, Position Y 85)을 Inspector → Track 탭으로 맞춘다.
 5. 스킬을 고치면 서로 다른 주제 5개를 새 agent로 만들어 모두 95% 이상인지 본다(`references/testing.md`).
+
+## 발표 덱을 움직이는 설명 영상으로 (deck-motion)
+
+[akbun-edit-deck-motion](../plugins/akbun-editvideo/skills/akbun-edit-deck-motion/SKILL.md)은 움직임과 타이밍만 맡는다. 색·배치·그리기는 디자인 원천(akbun-presentation)의 렌더 폴더가, 프레임 렌더·MP4·Resolve 내보내기는 영상 내보내기 앱이 맡는다. 보간 규칙은 `scripts/motion.js` 하나에만 있어 영상 앱도 그 파일을 그대로 쓴다.
+
+예: `$akbun-edit-deck-motion 이 발표 덱 렌더 폴더를 단계마다 자막에 맞춰 움직이는 영상 편집본으로 만들어줘.`
+
+1. akbun-presentation에서 `deck.py export`로 렌더 폴더를 만든다.
+2. `motion.py plan`으로 시간표 초안(머무는 시간 = 자막 글자 수 ÷ 초당 7자 + 1초, 전환 0.8초·슬라이드 사이 0.5초)을 만들고 필요하면 고친다.
+3. `motion.py check`로 페이지와 시간을 검사하고, `motion.py sheet`로 전환과 머무는 구간 프레임을 한 장에 모아 본다.
+4. `motion.py srt`로 자막을, `motion.py build`로 영상 앱에 넘길 편집 폴더를 만든다.
 
 ## 설명 영상을 녹음에 맞추기 (dark-diagram)
 

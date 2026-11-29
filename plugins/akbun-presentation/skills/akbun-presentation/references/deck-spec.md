@@ -54,10 +54,20 @@
 | `deck.json`, `deck.js` | 덱(`window.DECK`) |
 | `tokens.json`, `tokens.js` | 디자인 토큰(`window.TOKENS`) |
 
-render.html은 세 함수를 연다. 영상 도구는 두 단계의 상태를 얻어 같은 `id` 요소의 좌표·크기·투명도를 보간한 상태를 만들고 `drawState`로 그린다.
+render.html은 세 함수를 연다. 움직임 도구(akbun-edit-deck-motion)는 두 단계의 상태를 얻어 같은 `id` 요소의 좌표·크기를 보간하고, 나타나거나 모양이 바뀌는 요소는 두 장면을 따로 그려 섞는다. 렌더러는 투명도를 다루지 않는다.
 
 ```javascript
 window.stateAt(slideIndex, stepIndex)  // {slide, step, meta, caption, elements}
 window.drawState(state)                // 1920x1080 캔버스에 그리고 글자 상자 목록을 돌려준다
 window.pageCount(slideIndex)           // 슬라이드의 단계 수(최소 1)
 ```
+
+움직임 도구가 기대는 나머지 약속이다. 바꾸면 움직임 도구도 함께 고친다.
+
+| 약속 | 내용 |
+|---|---|
+| 캔버스 | `<canvas id="c" width="1920" height="1080">` 하나에 그린다 |
+| 준비 신호 | 글꼴을 다 받고 첫 장을 그리면 `document.title`이 `ready`가 된다 |
+| 보고 자리 | `<pre id="report">`가 있다(검사·probe 결과 JSON) |
+| 끝 태그 | `</body>`가 있다(움직임 도구가 그 앞에 script를 붙인다) |
+| 배경색 | `window.TOKENS.colors.BG` |
