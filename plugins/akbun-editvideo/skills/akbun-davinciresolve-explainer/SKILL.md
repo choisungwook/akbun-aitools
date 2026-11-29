@@ -1,6 +1,6 @@
 ---
 name: akbun-davinciresolve-explainer
-description: 대본을 얼굴 없는 설명 영상 DaVinci Resolve 타임라인으로 만든다. 단색 배경 위 그림(사람·컴포넌트 상자·원통·코드 카드·화살표)이 자막에 맞춰 하나씩 튀어나오고, 강조는 점선 상자와 펀치 인으로만 한다. 색 조합(night 기본, apple-orchard, fiery-ocean, akbun)과 도형 스타일(gouache 기본, akbun)은 호출할 때 고른다. 장면은 JSON spec으로 쓰고, 모양·색은 references의 jsonl 라이브러리에서만 가져와 scripts/scene.py가 SVG·레이어 PNG·Fusion comp를 만들고 채점한다. 사용자가 직접 호출할 때만 실행한다.
+description: 대본을 얼굴 없는 설명 영상 DaVinci Resolve 타임라인으로 만든다. 단색 배경 위 그림(사람·컴포넌트 상자·원통·코드 카드·화살표)이 자막에 맞춰 하나씩 튀어나오고, 강조는 점선 상자와 펀치 인으로만 한다. 색 조합(night 기본, apple-orchard, fiery-ocean)과 도형 스타일(gouache)은 호출할 때 고르고, 다른 디자인은 외부 디자인 파일(akbun-presentation tokens.json 등에서 만든 파일)로 받는다. 장면은 JSON spec으로 쓰고, 모양·색은 references의 jsonl 라이브러리에서만 가져와 scripts/scene.py가 SVG·레이어 PNG·Fusion comp를 만들고 채점한다. 사용자가 직접 호출할 때만 실행한다.
 disable-model-invocation: true
 ---
 
@@ -14,8 +14,9 @@ disable-model-invocation: true
 |---|---|
 | 장면에 무엇을, 어느 순서로, 언제 둘지(spec 쓰는 법) | [references/spec.md](references/spec.md) |
 | 모양(사람·상자·원통·코드 카드·화살표·점선 상자·✕·태그)의 치수·색 키·모션 | [references/shapes.jsonl](references/shapes.jsonl) |
-| 색 조합(`night` 기본, `apple-orchard`, `fiery-ocean`, `akbun`)과 색 키마다 쓰는 곳 | [references/palettes.jsonl](references/palettes.jsonl) |
-| 도형 스타일(`gouache` 기본, `akbun` = akbun-presentation-paper 도형 언어) | [references/shape-styles.jsonl](references/shape-styles.jsonl) |
+| 색 조합(`night` 기본, `apple-orchard`, `fiery-ocean`)과 색 키마다 쓰는 곳 | [references/palettes.jsonl](references/palettes.jsonl) |
+| 도형 스타일(`gouache`) | [references/shape-styles.jsonl](references/shape-styles.jsonl) |
+| 외부 디자인(다른 디자인 원천의 색·도형). akbun 다크 발표 디자인은 `scene.py design-from-tokens <akbun-presentation>/references/tokens.json design.json`으로 만들고 spec `theme`에 `{"design": "design.json"}`을 쓴다. 디자인 값은 원천에만 두고 이 skill에 복사하지 않는다 | `scripts/scene.py`의 `TOKEN_ROLES`(역할 대응), [references/spec.md](references/spec.md) `theme` |
 | 가로 배치(row) 위치 | [references/layout.jsonl](references/layout.jsonl) |
 | 합격 여부 | [references/checklist.jsonl](references/checklist.jsonl), `scripts/scene.py check` |
 | Resolve 타임라인·자막 트랙·comp 넣기·확인 | [references/resolve.md](references/resolve.md) |

@@ -74,7 +74,7 @@ function arrow(e) {
   const end = e.head === false ? [bx, by] : [bx - Math.cos(a) * H * 0.8, by - Math.sin(a) * H * 0.8];
   P.slice(1, -1).forEach(p => g.lineTo(...p)); g.lineTo(...end); g.stroke();
   if (e.head !== false) { g.setLineDash([]); g.fillStyle = col(r.stroke); g.beginPath(); g.moveTo(bx, by);
-    g.lineTo(bx - H * Math.cos(a - 0.46), by - H * Math.sin(a - 0.46)); g.lineTo(bx - H * Math.cos(a + 0.46), by - H * Math.sin(a + 0.46)); g.closePath(); g.fill(); }
+    const A = T.geometry.arrowHeadAngle; g.lineTo(bx - H * Math.cos(a - A), by - H * Math.sin(a - A)); g.lineTo(bx - H * Math.cos(a + A), by - H * Math.sin(a + A)); g.closePath(); g.fill(); }
   g.restore();
   if (e.label) txt(e.label, e.labelX ?? (ax + bx) / 2, e.labelY ?? Math.min(ay, by) - px('sub') * LH - 8, { size: 'sub', color: 'BODY', align: 'center', el: true });
 }
@@ -85,7 +85,7 @@ function marker(e) {
   txt(String(e.n), e.cx, e.cy - px(26) * LH / 2, { size: 26, color: r.text, align: 'center', weight: 'emphasis', owner: { id: e.id, x: e.cx - d / 2, y: e.cy - d / 2, w: d, h: d } });
 }
 function cross(e) {
-  const s = (e.size || T.geometry.crossSize) / 2; g.save(); stroke('PROBLEM', 6); g.lineCap = 'round'; g.beginPath();
+  const s = (e.size || T.geometry.crossSize) / 2; g.save(); stroke('PROBLEM', T.geometry.crossStroke); g.lineCap = 'round'; g.beginPath();
   g.moveTo(e.cx - s, e.cy - s); g.lineTo(e.cx + s, e.cy + s); g.moveTo(e.cx + s, e.cy - s); g.lineTo(e.cx - s, e.cy + s); g.stroke(); g.restore();
 }
 function text(e) { txt(e.text, e.x, e.y, { size: e.size || 'label', color: T.textColors[e.color || 'line'], align: e.align || 'left', weight: e.bold ? 'emphasis' : 'base', el: true }); }

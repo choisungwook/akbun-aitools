@@ -9,7 +9,7 @@
 | 필드 | 값 |
 |---|---|
 | `id` | 장면 이름(`s1`, `s2` …). 결과 파일 이름이 된다 |
-| `theme` | `{"palette": palettes.jsonl id, "shape": shape-styles.jsonl id}`. 호출 문장의 "<id> 색"은 palette, "<id> 도형"은 shape다. 말하지 않은 쪽은 기본값(`night`, `gouache`)이고, "akbun 색"만 말했으면 shape는 `gouache`다. `extends`가 없는 모든 장면에 같은 값을 쓰고, `extends` 장면은 이어받으니 쓰지 않는다. 둘 다 기본값이면 생략한다 |
+| `theme` | `{"palette": palettes.jsonl id, "shape": shape-styles.jsonl id}` 또는 `{"design": "<spec 기준 상대 경로>.json"}`. 호출 문장의 "<id> 색"은 palette, "<id> 도형"은 shape다. 말하지 않은 쪽은 기본값(`night`, `gouache`)이다. "akbun 디자인"·"발표 디자인"을 말하면 akbun-presentation tokens.json에서 `design-from-tokens`로 만든 파일을 `design`으로 쓴다(외부 디자인 파일은 `palette`(색 키 전부)와 `shape`(도형 스타일 필드 전부)를 함께 가진다). `extends`가 없는 모든 장면에 같은 값을 쓰고, `extends` 장면은 이어받으니 쓰지 않는다. 둘 다 기본값이면 생략한다 |
 | `dur` | 장면 길이(초). `scene.py timing`이 준 값 |
 | `subs` | `[[시작, 끝, "자막"], …]` 클립 시작 기준 초. 한 줄, 공백 포함 24자 이하(한글·영문·기호 모두 1자). 시각은 `scene.py timing`이 준 값 |
 | `timed` | 녹음 후 실제 발화 시각으로 `subs`·`dur`를 채웠으면 `"recording"`. 그때만 timing 값과 달라도 된다 |
@@ -63,6 +63,6 @@ uv run --python 3.12 scripts/scene.py timing "사용자가 파일을 올립니�
 
 ## 새 모양이 필요할 때
 
-shapes.jsonl에 없는 모양(노트북, 그래프 등)은 spec에 쓰지 않는다. 같은 변경에서 shapes.jsonl 줄(static이면 `prims` 좌표), 필요하면 palettes.jsonl 색 키(모든 팔레트에), `scene.py`의 그리기 분기, checklist.jsonl 항목을 함께 더하고 [testing.md](testing.md) 절차를 통과시킨다.
+shapes.jsonl에 없는 모양(노트북, 그래프 등)은 spec에 쓰지 않는다. 같은 변경에서 shapes.jsonl 줄(static이면 `prims` 좌표), 필요하면 palettes.jsonl 색 키(모든 팔레트에, 그리고 `scene.py`의 `TOKEN_ROLES`에도. 빠지면 외부 디자인 파일이 키 검사에서 떨어진다), `scene.py`의 그리기 분기, checklist.jsonl 항목을 함께 더하고 [testing.md](testing.md) 절차를 통과시킨다.
 
-예시 spec은 [example/](example/)에 있다. `ex1`은 사람 → 컴포넌트 + 코드 카드, `ex2`는 세 대상 흐름 + 이어받은 장면이다.
+예시 spec은 [example/](example/)에 있다. `ex1`은 사람 → 컴포넌트 + 코드 카드, `ex2`는 세 대상 흐름 + 이어받은 장면, `ex3`은 vLLM 요청 대기(스케줄러 → GPU 길이 막혀 줄이 스케줄러에 생김)다. 외부 디자인(`theme.design`)으로 그린 결과는 README의 explainer 색 조합 절에 있다.

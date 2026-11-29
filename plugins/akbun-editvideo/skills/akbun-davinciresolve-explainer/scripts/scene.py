@@ -4,13 +4,15 @@
 # ///
 """explainer 장면 spec(JSON) → SVG·레이어 PNG, 채점, Resolve comp.
 
-모양은 references/shapes.jsonl, 도형 스타일은 shape-styles.jsonl, 색은 palettes.jsonl에서만 읽는다.
-spec은 무엇을 어디에 언제 둘지와 theme(palette·shape 스타일 id)만 정한다.
+모양은 references/shapes.jsonl, 도형 스타일은 shape-styles.jsonl, 색은 palettes.jsonl에서 읽는다.
+spec은 무엇을 어디에 언제 둘지와 theme(palette·shape 스타일 id, 또는 외부 디자인 파일 design)만 정한다.
+외부 디자인 파일은 어떤 디자인 원천에서든 만들 수 있고, 디자인 값은 그 원천에만 둔다(이 skill에 복사하지 않음).
 
   uv run scene.py build spec.json out/          # out/<id>.svg, <id>_still.png, <id>_layers/
   uv run scene.py check out/ spec1.json ...     # references/checklist.jsonl 채점, 95% 미만이면 종료 코드 1
   uv run scene.py comp spec.json out/ [--fps 24] # out/<id>.comp (Template 매크로, Timing 컨트롤). fps = 타임라인 fps(정수)
   uv run scene.py timing "자막1" "자막2"          # 녹음 전 subs·dur
+  uv run scene.py design-from-tokens tokens.json design.json  # 디자인 원천 토큰 → 외부 디자인 파일
   uv run scene.py --selftest
 """
 import argparse, html, importlib.util, json, math, re, sys, tempfile
@@ -20,6 +22,7 @@ from pathlib import Path
 SKILL = Path(__file__).resolve().parents[1]
 REF = SKILL / "references"
 RENDER = SKILL.parents[2] / "akbun-draw/skills/akbun-draw-explain-sora/scripts/render_gouache.py"
+PRESENTATION_TOKENS = SKILL.parents[2] / "akbun-presentation/skills/akbun-presentation/references/tokens.json"  # selftest용 실제 디자인 원천
 NS = "http://www.w3.org/2000/svg"
 FPS = 24
 
@@ -38,6 +41,54 @@ CHECK_TEXT = {c["id"]: c["item"] for c in CHECKS}
 ROW = next(r for r in jsonl("layout.jsonl") if r["id"] == "row")
 
 
+# 디자인 원천 토큰(akbun-presentation tokens.json 형식)의 역할 → 이 skill의 색 키. 값이 아니라 대응 규칙만 둔다.
+TOKEN_ROLES = {"BG": "BG", "SUB": "BODY", "PERSON": "LINE", "LINE": "LINE", "REPLY": "LINE", "EMPH": "ACCENT",
+               "CROSS": "PROBLEM", "TAG_BG": "ACCENT", "TAG_TEXT": "ON_ACCENT",
+               "COMPUTE": "LINE", "COMPUTE_INK": "ON_ACCENT", "ENTRY": "LINE", "ENTRY_INK": "ON_ACCENT",
+               "MESSAGE": "LINE", "MESSAGE_INK": "ON_ACCENT", "EXTERNAL": "LINE", "EXTERNAL_INK": "ON_ACCENT",
+               "DB": "LINE", "DB_CAP": "LINE", "DB_INK": "ON_ACCENT",
+               "CODE_BG": "BG", "CODE_BAR": "INACTIVE", "CODE_TEXT": "LINE", "CODE_DIM": "INACTIVE",  # 원천에 면 색이 없어 코드 카드 본문은 배경과 같다
+               "DOT1": "ACCENT", "DOT2": "PROBLEM", "DOT3": "LINE"}
+
+
+def design_from_tokens(tokens):
+  """토큰의 색·선 값을 외부 디자인 파일로 옮긴다. 선 굵기·점선·화살촉·✕는 토큰 geometry, 강조 점선 굵기는 roles.focus에서 가져온다.
+  모서리 0은 원천 렌더러가 직각 상자만 그리기 때문이다(값이 아니라 원천의 그리기 규칙)."""
+  c, g = tokens["colors"], tokens["geometry"]
+  focus = tokens.get("roles", {}).get("focus", {}).get("strokeWidth", g["boxStroke"])
+  missing = sorted({v for v in TOKEN_ROLES.values()} - set(c))
+  if missing:
+    sys.exit(f"error: 토큰에 색 역할 {missing}이 없다")
+  return {"id": tokens.get("id", "tokens"), "source": "design-from-tokens",
+          "palette": {k: c[v] for k, v in TOKEN_ROLES.items()},
+          "shape": {"texture": False, "fill": False, "stroke": g["boxStroke"], "box_rx": 0,
+                    "arrow": {"stroke": g["flowStroke"], "bend": 0, "head": "solid", "head_len": g["arrowHead"], "head_angle": g["arrowHeadAngle"], "filter": None},
+                    "dashed": {"stroke": focus, "dash": " ".join(str(x) for x in g["dash"]), "rx": 0},
+                    "cross": {"stroke": g["crossStroke"], "filter": None}}}
+
+
+def load_design(path):
+  """외부 디자인 파일({id, palette: 색 키 전부, shape: 도형 스타일 필드 전부})을 읽어 라이브러리 옆에 등록한다.
+  라이브러리 id를 덮지 않도록 'design:<id>'로 등록하고 그 id를 돌려준다."""
+  d = json.loads(Path(path).read_text())
+  if not d.get("id"):
+    sys.exit(f"error: {path}에 id가 없다")
+  bad = sorted(k for k, v in d.get("palette", {}).items() if not re.fullmatch(r"#[0-9A-Fa-f]{6}", str(v)))
+  if bad:
+    sys.exit(f"error: {path} 색 값은 #RRGGBB여야 한다: {bad}")
+  if set(d.get("palette", {})) != set(PAL_KEYS):
+    sys.exit(f"error: {path} palette 키가 palettes.jsonl _keys와 다르다(빠짐 {sorted(set(PAL_KEYS) - set(d.get('palette', {})))})")
+  need = set(STYLES["gouache"]) - {"id", "name", "use"}
+  if not need <= set(d.get("shape", {})):
+    sys.exit(f"error: {path} shape에 {sorted(need - set(d.get('shape', {})))}가 없다")
+  did = f"design:{d['id']}"
+  if did in PALETTES and (PALETTES[did]["colors"] != d["palette"] or {k: v for k, v in STYLES[did].items() if k not in ("id", "name")} != d["shape"]):
+    sys.exit(f"error: 디자인 id {d['id']}가 다른 값으로 이미 쓰였다({path}). 디자인마다 id를 다르게 한다")
+  PALETTES[did] = {"id": did, "name": d["id"], "colors": d["palette"]}
+  STYLES[did] = dict(d["shape"], id=did, name=d["id"])
+  return did
+
+
 def color(spec, key):
   return PALETTES[spec["theme"]["palette"]]["colors"][key]
 
@@ -52,8 +103,17 @@ def load_spec(path):
   path = Path(path)
   spec = json.loads(path.read_text())
   spec["_dir"] = path.parent
+  if "design" in spec.get("theme", {}):   # 정의한 spec 기준으로 풀어 두면 다른 폴더의 extends도 같은 파일을 쓴다
+    spec["theme"]["design"] = str((path.parent / spec["theme"]["design"]).resolve())
   base = load_spec(path.parent / spec["extends"]) if "extends" in spec else None
-  spec["theme"] = {**DEFAULT_THEME, **(base["theme"] if base else {}), **spec.get("theme", {})}
+  inherited = dict(base["theme"]) if base else {}
+  own = spec.get("theme", {})
+  if ("palette" in own or "shape" in own) and "design" not in own:
+    inherited.pop("design", None)          # 자기 spec에 palette·shape를 쓰면 이어받은 외부 디자인을 쓰지 않는다
+  spec["theme"] = {**DEFAULT_THEME, **inherited, **own}
+  if "design" in spec["theme"]:   # 외부 디자인: 그 파일의 색·도형으로 그린다
+    did = load_design(spec["theme"]["design"])
+    spec["theme"].update(palette=did, shape=did)
   if spec["theme"]["palette"] not in PALETTES or spec["theme"]["shape"] not in STYLES:
     sys.exit(f"error: theme {spec['theme']}. palette는 {list(PALETTES)}, shape는 {list(STYLES)} 중 하나")
   if base:
@@ -166,6 +226,8 @@ def layout(spec):
       dx, dy = p1[0] - p0[0], p1[1] - p0[1]
       ln = math.hypot(dx, dy) or 1
       c = ((p0[0] + p1[0]) / 2 + dy / ln * bend, (p0[1] + p1[1]) / 2 - dx / ln * bend)
+      if l.get("lane") == "below":  # 방향과 관계없이 두 대상 아래로 볼록하게(진행 방향 수직을 쓰면 오른→왼에서 위로 휜다)
+        c = ((p0[0] + p1[0]) / 2, max(p0[1], p1[1]) + abs(bend))
       xs, ys = [p0[0], c[0], p1[0]], [p0[1], c[1], p1[1]]
       g[n] = {"p0": p0, "c": c, "p1": p1, "bbox": [min(xs), min(ys), max(xs), max(ys)]}
     elif sh == "dashed-box":
@@ -623,7 +685,49 @@ def selftest():
   assert syllables("PHP가 크기 한도를") == 10 and syllables("Cache") == 2, syllables("PHP가 크기 한도를")
   for pid, p in PALETTES.items():
     assert set(p["colors"]) == set(PAL_KEYS), f"{pid} 팔레트 키가 _keys와 다르다"
+  # 외부 디자인: 실제 디자인 원천(akbun-presentation tokens.json)에서 만든 파일을 spec theme.design으로 쓰고,
+  # 다른 폴더의 extends 장면까지 빌드·채점한다. 토큰 값을 여기 복사하지 않는다
+  toks = json.loads(PRESENTATION_TOKENS.read_text())
+  with tempfile.TemporaryDirectory() as dd:
+    dd = Path(dd)
+    (dd / "design.json").write_text(json.dumps(design_from_tokens(toks)))
+    for f in (REF / "example" / "ex2").iterdir():
+      (dd / f.name).write_text(f.read_text())
+    j = json.loads((dd / "s1.json").read_text())
+    j["theme"] = {"design": "design.json"}
+    (dd / "s1.json").write_text(json.dumps(j, ensure_ascii=False))
+    (dd / "sub").mkdir()
+    k = json.loads((dd / "s2.json").read_text())
+    k["extends"] = "../s1.json"
+    (dd / "sub" / "s3.json").write_text(json.dumps(k, ensure_ascii=False))
+    paths = [dd / "s1.json", dd / "sub" / "s3.json"]
+    for p in paths:
+      build(p, dd / "out")
+    ok, fails = check(dd / "out", paths)
+    assert ok and not fails, ("design", fails)
+    did = load_spec(paths[1])["theme"]["palette"]
+    assert PALETTES[did]["colors"]["EMPH"] == toks["colors"]["ACCENT"] and STYLES[did]["stroke"] == toks["geometry"]["boxStroke"], did
+    # 같은 id에 다른 값, 키가 빠진 파일은 떨어져야 한다
+    other = design_from_tokens(toks)
+    other["palette"]["LINE"] = "#123456"
+    (dd / "other.json").write_text(json.dumps(other))
+    bad = design_from_tokens(toks)
+    del bad["palette"]["EMPH"]
+    (dd / "bad.json").write_text(json.dumps(bad))
+    for f in ("other.json", "bad.json"):
+      try:
+        load_design(dd / f)
+        raise AssertionError(f"{f}가 통과함")
+      except SystemExit:
+        pass
   ex = REF / "example"
+  for p in sorted(ex.glob("*/s*.json")):   # 되돌아오는 화살표(lane below)는 두 끝보다 아래로 볼록해야 한다
+    sp = load_spec(p)
+    geo = layout(sp)
+    for l in sp["layers"]:
+      if l.get("lane") == "below":
+        a = geo[l["name"]]
+        assert a["c"][1] > max(a["p0"][1], a["p1"][1]), (p.name, l["name"], a)
   specs = sorted(ex.glob("*/s*.json"))
   assert specs, "references/example/*/s*.json이 없다"
   with tempfile.TemporaryDirectory() as d:
@@ -666,7 +770,7 @@ def selftest():
 
 if __name__ == "__main__":
   ap = argparse.ArgumentParser()
-  ap.add_argument("cmd", nargs="?", choices=["build", "check", "comp", "timing"])
+  ap.add_argument("cmd", nargs="?", choices=["build", "check", "comp", "timing", "design-from-tokens"])
   ap.add_argument("args", nargs="*")
   ap.add_argument("--fps", type=int, default=24, help="타임라인 fps(정수). 23.976·29.97 같은 정수가 아닌 fps는 지원하지 않는다")
   ap.add_argument("--selftest", action="store_true")
@@ -678,6 +782,9 @@ if __name__ == "__main__":
     build(a.args[0], a.args[1])
   elif a.cmd == "comp":
     comp(a.args[0], a.args[1])
+  elif a.cmd == "design-from-tokens":
+    Path(a.args[1]).write_text(json.dumps(design_from_tokens(json.loads(Path(a.args[0]).read_text())), ensure_ascii=False, indent=1))
+    print(a.args[1])
   elif a.cmd == "timing":
     subs = timing(a.args)
     print(json.dumps({"subs": subs, "dur": subs[-1][1]}, ensure_ascii=False))
@@ -685,4 +792,4 @@ if __name__ == "__main__":
     ok, _ = check(a.args[0], a.args[1:])
     sys.exit(0 if ok else 1)
   else:
-    ap.error("build|check|comp 또는 --selftest")
+    ap.error("build|check|comp|timing|design-from-tokens 또는 --selftest")

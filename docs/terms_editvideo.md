@@ -243,7 +243,8 @@ explainer 스킬들과 [공통 Resolve 구현](../plugins/akbun-editvideo/skills
 | 장면 spec | 장면 하나를 적은 JSON. 자막, 레이어(shape·등장 시점), row 배치, 이어받을 앞 장면, 펀치 인만 정하고 모양·색 값은 쓰지 않는다. |
 | shape 라이브러리 | `references/shapes.jsonl`. 사람·상자·원통·코드 카드·화살표·점선 상자·✕·태그의 치수·색 키·모션을 한 줄씩 정의한 파일. |
 | 색 조합(팔레트) | `references/palettes.jsonl`의 한 줄. 모든 팔레트가 같은 색 키(BG, LINE, EMPH, COMPUTE …)를 가져서 어떤 도형과도 섞어 쓸 수 있다. 기본은 `night`. |
-| 도형 스타일 | `references/shape-styles.jsonl`의 한 줄. `gouache`(기본, 손채색 질감·붓 화살표)와 `akbun`(akbun-presentation-paper의 테두리 상자·곧은 화살표). |
+| 도형 스타일 | `references/shape-styles.jsonl`의 한 줄. `gouache`(손채색 질감·붓 화살표). |
+| 외부 디자인 | 다른 디자인 원천의 색(팔레트 색 키 전부)과 도형 스타일을 담은 JSON. spec `theme.design`으로 준다. akbun-presentation 디자인은 `scene.py design-from-tokens`가 tokens.json의 역할(BG·BODY·LINE·ACCENT·PROBLEM·ON_ACCENT·INACTIVE)과 선 굵기에서 만든다. |
 | 검사표 | `references/checklist.jsonl`. 장면별(S)·장면 사이(X) 항목을 `scene.py check`가 참/거짓으로 채점하고, 95% 이상이어야 통과다. |
 | 레이어 PNG | `scene.py build`가 akbun-draw-explain-sora 렌더러로 등장 단위(대상·화살표·태그·코드 카드·점선 강조 상자)마다 만든 화면 전체 크기의 투명 PNG. 위치 정보가 그림 안에 있어 Fusion에서는 크기 변화의 중심(Pivot)만 준다. |
 | layers.json | 레이어 순서, 파일 이름, 그림 영역(bbox), 크기 변화 중심(pivot, Fusion 좌표), 태그 글자, 자막을 적은 파일. |
