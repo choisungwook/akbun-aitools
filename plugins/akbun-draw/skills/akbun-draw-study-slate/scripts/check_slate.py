@@ -62,7 +62,7 @@ def check_svg(path, duration, gap, errs):
   W, H = STYLE["canvas"]["size"]
   if root.get("width") or root.get("height"):
     errs.append(f"{path.name} <svg>에 width·height 금지")
-  windows, key_fills = [], 0
+  windows, key_units = [], set()
   for el in root.iter():
     tag = el.tag.split("}")[-1]
     where = f"{path.name} <{tag}>"
@@ -79,7 +79,10 @@ def check_svg(path, duration, gap, errs):
       if rx is not None and rx > STYLE["max_corner_radius"]:
         errs.append(f"{where} 모서리 rx {rx} > {STYLE['max_corner_radius']}(직각)")
     if tag in ("rect", "path", "polygon", "ellipse") and color(attr(el, "fill") or "none") == STYLE["colors"]["KEY"]:  # 노랑 글자·단계 마커(원)는 세지 않는다
-      key_fills += 1
+      top = el
+      while parent.get(top) is not None and parent.get(top) is not root:
+        top = parent.get(top)
+      key_units.add(id(top))  # 맨 바깥 요소 하나(아이콘·칸 격자 한 줄)를 노랑 채움 하나로 센다
     sw = attr(el, "stroke-width")
     if sw and num(sw) not in STYLE["stroke_widths"]:
       errs.append(f"{where} stroke-width {sw} 는 {STYLE['stroke_widths']} 밖")
@@ -88,11 +91,13 @@ def check_svg(path, duration, gap, errs):
       errs.append(f"{where} stroke-dasharray {da} 는 {STYLE['dasharray']} 밖")
     if tag in ("text", "tspan"):
       fam = inherited(el, "font-family", parent)
-      if not (fam or "").startswith(STYLE["font_family_prefix"]):
-        errs.append(f"{where} font-family {fam} 는 Pretendard가 아님")
+      if not (fam or "").startswith(tuple(STYLE["font_family_prefix"])):
+        errs.append(f"{where} font-family {fam} 는 Pretendard·D2Coding이 아님")
       fs = num(inherited(el, "font-size", parent))
       if fs is None or not any(lo <= fs <= hi for lo, hi in STYLE["font_sizes"].values()):
         errs.append(f"{where} font-size {fs} 는 {list(STYLE['font_sizes'].values())} 어느 범위에도 없음")
+    if tag == "text" and any(ch in "".join(el.itertext()) for ch in "•◦▪"):
+      errs.append(f"{where} 글머리 기호(•) 금지")
     if el.get("data-write"):
       errs.append(f"{where} data-write 금지")
     if parent.get(el) is not root and any(el.get(n) for n in BUILDS + ("data-show",)):
@@ -116,8 +121,8 @@ def check_svg(path, duration, gap, errs):
       if t1 > duration - gap + EPS:
         errs.append(f"{where} {name} 끝 {t1:.2f}초가 장면 끝 {gap}초 전({duration - gap:.2f})보다 늦음")
       windows.append((t0, t1))
-  if key_fills > STYLE["max_key_fills"]:
-    errs.append(f"{path.name} 노랑 채움 {key_fills}개(최대 {STYLE['max_key_fills']}, 단계 마커 원 제외)")
+  if len(key_units) > STYLE["max_key_fills"]:
+    errs.append(f"{path.name} 노랑 채움 {len(key_units)}개(맨 바깥 요소 기준, 최대 {STYLE['max_key_fills']}, 단계 마커 원 제외)")
   for s, _ in windows:  # 포즈는 이전 빌드를 같은 시각으로 다시 적으므로 포즈마다 세면 그 시점까지의 장면 전체다
     n = sum(1 for a, b in windows if a <= s + EPS and s + EPS < b)
     if n > mo["max_concurrent_builds"]:
@@ -170,12 +175,13 @@ def selftest():
             '<g data-fade="0 0.3"><rect x="400" y="300" width="300" height="120" fill="#FFC000"/>'
             '<text x="550" y="370" font-size="28" font-weight="700" fill="#000">Cache<tspan font-size="24">x</tspan></text></g>'
             '<circle cx="300" cy="360" r="26" fill="#FFC000"/>'
+            '<text x="900" y="300" font-family="\'D2Coding\', monospace" font-size="28" fill="#EBEBEB">$ kubectl get pods</text>'
             '<rect x="800" y="300" width="300" height="120" fill="none" stroke="#FFF" stroke-width="2"/>'
             '<path d="M100 600 L940 600" stroke="#FF0000" stroke-width="3" stroke-dasharray="10 8" data-draw="0.5 1.2"/></svg>')
     bad = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920">'
            '<rect x="0" y="0" width="1920" height="1080" rx="12" fill="#00FF00" stroke="red" stroke-width="5" data-fade="0 1"/>'
            '<rect x="10" y="10" width="50" height="50" fill="#FFC000"/><rect x="90" y="10" width="50" height="50" fill="#FFC000"/>'
-           '<g><text x="10" y="10" font-family="Arial" font-size="45px" data-write="0 1" data-show="0.5">x</text></g>'
+           '<g><text x="10" y="10" font-family="Arial" font-size="45px" data-write="0 1" data-show="0.5">• x</text></g>'
            '<line x1="0" y1="0" x2="9" y2="9" stroke="#FFFFFF" stroke-width="2" data-draw="0 0.4"/>'
            '<path d="M0 0 L9 9" stroke="#FFFFFF" stroke-width="2" data-draw="0 0.4"/>'
            '<path d="M0 0 L9 9" stroke="#FFFFFF" stroke-width="2" data-draw="0 0.3"/>'
@@ -199,7 +205,7 @@ def selftest():
     assert got == ["01_a_2.png 자막 자리(y 950 아래)에 그림 600px"], got
     errs = "\n".join(check(d / "bad.json"))
     for want in ("#00FF00", "stroke red", "stroke-width 5", "width·height", "배경 사각형", "rx 12", "노랑 채움 2개", "Arial", "font-size None",
-                 "data-write", "맨 바깥", "data-draw는 <path>에만", "data-fade 길이 1.00", "동시 진행", "2.50초", "drawings_per_second", "camera"):
+                 "data-write", "글머리 기호", "맨 바깥", "data-draw는 <path>에만", "data-fade 길이 1.00", "동시 진행", "2.50초", "drawings_per_second", "camera"):
       assert want in errs, (want, errs)
     assert "2.50초" not in "\n".join(check(d / "bad.json", after_recording=True))
   print("selftest ok")

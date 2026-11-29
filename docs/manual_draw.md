@@ -13,6 +13,7 @@
 | 비유·대화를 어두운 배경 위 손채색 그림으로 보여 주고 싶음 | [akbun-draw-explain-sora](../plugins/akbun-draw/skills/akbun-draw-explain-sora/SKILL.md) | 외곽선 없는 손채색 사물·인물·막대 인물·말풍선, 핵심 대상 하나만 빛남. 결과는 스틸과 레이어 PNG | - |
 | 코드를 한 줄씩 타이핑하며 짚어 주고 싶음 | [akbun-draw-code-window-lilac](../plugins/akbun-draw/skills/akbun-draw-code-window-lilac/SKILL.md) | 연회색 캔버스, 흰 코드 에디터 창, 연보라 줄 띠·토큰 상자 | - |
 | 공부한 내용을 내가 쓴 대본에 맞춰 영상 화면으로 만들고 목소리는 나중에 녹음하고 싶음 | [akbun-draw-study-slate](../plugins/akbun-draw/skills/akbun-draw-study-slate/SKILL.md) | akbun-presentation 다크 디자인(#252525, 흰 선 다이어그램, 노랑 핵심 하나, 빨강 문제 경로)을 단계별로 빌드하는 영상. 결과는 소리 없는 MP4와 장면 표 | [explainer-slate](../plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer-slate/SKILL.md) |
+| 설명 화면·발표에서 client·cache·DB 같은 대상을 상자 대신 아이콘으로 그리고 싶음 | [akbun-draw-icon-line](../plugins/akbun-draw/skills/akbun-draw-icon-line/SKILL.md) | 굵기가 고른 둥근 선 아이콘 SVG(한 개 2~4KB), 팔레트 색 하나로 칠함. 없는 아이콘은 지정한 이미지 생성 도구로 시트를 그려 SVG로 변환해 추가 | - |
 | 터미널·AI 도구 화면 녹화의 오류 줄·결과 줄을 짚어 주고 싶음 | [akbun-draw-code-nari](../plugins/akbun-draw/skills/akbun-draw-code-nari/SKILL.md) | 연회색 캔버스 위 어두운 창 카드에 실제 녹화, 노란 손그림 화살표·손글씨 라벨·토큰 하이라이트. 결과는 Resolve Fusion 장면 | - |
 | 캐릭터가 연기하는 짧은 낙서 장면이 필요함 | [akbun-draw-motion-doodle](../plugins/akbun-draw/skills/akbun-draw-motion-doodle/SKILL.md) | 흰 종이 검은 잉크 낙서, 포즈 교체로 움직이는 캐릭터. 다른 모션 스킬이 쓰는 렌더러도 여기 있음 | - |
 | 개념을 일상 비유로 풀고 싶고 연필 느낌이 맞음 | [akbun-draw-raon](../plugins/akbun-draw/skills/akbun-draw-raon/SKILL.md) | 연필 막대 인물, 색 소품 하나 | - |

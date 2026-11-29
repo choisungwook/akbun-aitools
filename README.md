@@ -242,6 +242,7 @@ CLAUDE_CONFIG_DIR="$CLAUDE_DIR" claude plugin uninstall akbun-session-meter@akbu
 </tr>
 <tr>
 <td><a href="./plugins/akbun-draw/skills/akbun-draw-study-slate/SKILL.md"><img src="./imgs/akbun-draw-study-slate.jpg" alt="akbun-draw-study-slate" width="260"></a><br><code>akbun-draw-study-slate</code></td>
+<td><a href="./plugins/akbun-draw/skills/akbun-draw-icon-line/SKILL.md"><img src="./imgs/akbun-draw-icon-line.png" alt="akbun-draw-icon-line" width="260"></a><br><code>akbun-draw-icon-line</code></td>
 </tr>
 </table>
 
@@ -320,6 +321,7 @@ $akbun-davinciresolve-explainer 이 대본을 fiery-ocean 색, akbun 도형으�
 | [akbun-draw-motion-doodle](./plugins/akbun-draw/skills/akbun-draw-motion-doodle/) | 흰 종이 낙서 캐릭터가 연기하는 짧은 모션그래픽이 필요할 때 |
 | [akbun-draw-code-window-lilac](./plugins/akbun-draw/skills/akbun-draw-code-window-lilac/) | 코드를 한 줄씩 타이핑하며 짚어 주는 영상 장면이 필요할 때 |
 | [akbun-draw-study-slate](./plugins/akbun-draw/skills/akbun-draw-study-slate/) | 공부한 내용을 내가 쓴 대본에 맞춰 akbun 발표 디자인의 설명 영상 화면으로 만들고 목소리는 나중에 녹음할 때 |
+| [akbun-draw-icon-line](./plugins/akbun-draw/skills/akbun-draw-icon-line/) | 설명 영상·발표에서 client·cache·DB 같은 대상을 상자 대신 알아보기 쉬운 선 아이콘으로 그릴 때 |
 | [akbun-draw-code-nari](./plugins/akbun-draw/skills/akbun-draw-code-nari/) | 터미널·AI 도구 화면 녹화에 화살표·라벨을 붙여 짚는 영상 장면이 필요할 때 |
 | [akbun-draw-explain-sora](./plugins/akbun-draw/skills/akbun-draw-explain-sora/) | 어두운 배경 손채색 그림으로 비유·대화를 보여 주는 설명 장면이 필요할 때 |
 | [akbun-draw-raon](./plugins/akbun-draw/skills/akbun-draw-raon/) | 연필 막대 인물로 개념을 일상 비유로 풀어 줄 때 |

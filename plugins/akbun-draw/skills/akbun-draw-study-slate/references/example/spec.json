@@ -9,36 +9,42 @@
  "grain": 0,
  "scenes": [
   {
-   "id": "question",
-   "duration": 4.0,
+   "id": "restart",
+   "duration": 10.0,
    "poses": [
     {
-     "svg": "s1.svg",
-     "at": 0
-    }
-   ]
-  },
-  {
-   "id": "hit",
-   "duration": 8.0,
-   "poses": [
-    {
-     "svg": "s2.svg",
-     "at": 0
-    }
-   ]
-  },
-  {
-   "id": "expire",
-   "duration": 6.5,
-   "poses": [
-    {
-     "svg": "s3_a.svg",
-     "at": 0
+     "svg": "p1.svg",
+     "at": 0.0
     },
     {
-     "svg": "s3_b.svg",
-     "at": 1.5
+     "svg": "p2.svg",
+     "at": 5.0
+    }
+   ]
+  },
+  {
+   "id": "backoff",
+   "duration": 20.0,
+   "poses": [
+    {
+     "svg": "p3.svg",
+     "at": 0.0
+    },
+    {
+     "svg": "p4.svg",
+     "at": 6.0
+    },
+    {
+     "svg": "p5.svg",
+     "at": 10.0
+    },
+    {
+     "svg": "p6.svg",
+     "at": 15.0
+    },
+    {
+     "svg": "p7.svg",
+     "at": 17.0
     }
    ]
   }
