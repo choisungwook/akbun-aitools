@@ -1,0 +1,12 @@
+{"name": "client", "means": "클라이언트, 브라우저, 사용자 기기에서 도는 앱", "keywords": ["client", "browser", "laptop", "frontend"]}
+{"name": "server", "means": "서버, 애플리케이션 서버, 백엔드", "keywords": ["server", "backend", "api", "app server"]}
+{"name": "database", "means": "데이터베이스, 영구 저장소", "keywords": ["database", "db", "storage", "rdbms"]}
+{"name": "cache", "means": "캐시, 메모리에 둔 빠른 저장소", "keywords": ["cache", "redis", "memcached", "memory"]}
+{"name": "load-balancer", "means": "로드 밸런서, 요청을 여러 대상으로 나눔", "keywords": ["load balancer", "lb", "proxy", "distribute"]}
+{"name": "message-queue", "means": "메시지 큐, 순서대로 쌓아 두고 꺼내는 대기열", "keywords": ["queue", "message queue", "kafka", "broker"]}
+{"name": "container", "means": "컨테이너", "keywords": ["container", "docker", "image"]}
+{"name": "node", "means": "노드, 컨테이너 여러 개를 띄우는 머신", "keywords": ["node", "host", "vm", "kubelet"]}
+{"name": "user", "means": "사람, 사용자, 운영자", "keywords": ["user", "person", "operator"]}
+{"name": "document", "means": "문서, 설정 파일, 로그", "keywords": ["document", "file", "config", "log"]}
+{"name": "lock", "means": "보안, 인증, 잠금", "keywords": ["lock", "security", "auth", "tls"]}
+{"name": "clock", "means": "시간, 대기, 타임아웃", "keywords": ["clock", "time", "timeout", "wait"]}

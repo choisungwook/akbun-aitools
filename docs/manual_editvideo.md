@@ -23,6 +23,7 @@
 | 말소리 없는 여행 영상 전체를 편집하고 싶음 | [akbun-davinciresolve-workflow](../plugins/akbun-editvideo/skills/akbun-davinciresolve-workflow/SKILL.md) | 원본 타임라인을 보존하면서 촬영 시간순 타임라인부터 컷, 색보정, 요청된 Look, 개인정보 보호, 자막, 출력까지 단계별로 진행한다. |
 | 어두운 다이어그램 스타일로 설명 영상을 만들고 녹음에 맞추고 싶음 | [akbun-davinciresolve-explainer-dark-diagram](../plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer-dark-diagram/SKILL.md) | 대본을 읽기 시간 기준으로 장면화하고 자막 트랙을 보며 녹음하게 한다. 녹음 후 테이크를 내용으로 장면에 배정해 장면 길이·등장 시점·자막을 실제 목소리에 맞춘다. |
 | 대본으로 그림이 자막에 맞춰 튀어나오는 설명 영상을 만들고, 색 조합·도형 스타일을 고르고 싶음 | [akbun-davinciresolve-explainer](../plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/SKILL.md) | akbun-draw-explain-sora로 장면 그림을 등장 단위 레이어로 만들고, 장면마다 Fusion 클립 하나에서 팝·자라기·페이드·펀치 인으로 움직인다. 발광·후광 없이 색 대비로 강조하고, 코드는 `cat` 프롬프트가 있는 터미널 카드로 보여 준다. `#202020` 단색 배경 위 하드 컷과 Pretendard 자막 트랙(Position Y 85)을 쓴다. |
+| akbun-draw-study-slate로 만든 발표 디자인 설명 영상을 Resolve에서 글자·등장 시점을 고치며 다듬고 싶음 | [akbun-davinciresolve-explainer-slate](../plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer-slate/SKILL.md) | slate 장면(SVG 포즈)을 장면마다 Fusion 클립 하나로 옮긴다. 글자는 Text+, 그림은 투명 레이어 PNG, 선 그려지기는 PNG 시퀀스로 두고, 나타나기·그려지기·옮기기 시점을 Inspector의 Timing 컨트롤로 바꾼다. 렌더러 기준 프레임과 픽셀 차이로 검사한다. |
 | 녹음의 숨소리와 빈 시간을 덜어 내고 싶음 | [akbun-davinciresolve-narration-cleanup](../plugins/akbun-editvideo/skills/akbun-davinciresolve-narration-cleanup/SKILL.md) | 주파수 프로필로 숨소리를 찾아 지우고 긴 쉼을 줄인 장면별 음성 파일과 지운 구간 보고서를 만든다. 애매한 구간은 남긴다. |
 | 한 단계만 처리하고 싶음 | 아래의 해당 작업별 스킬 | 전체 workflow를 쓰지 않고 필요한 색보정·컷·자막·오디오·출력만 따로 요청한다. |
 
@@ -153,6 +154,18 @@ Inspector에서 문구·위치·크기와 밑줄/원의 Visibility를 조절한�
 5. [akbun-davinciresolve-narration-cleanup](../plugins/akbun-editvideo/skills/akbun-davinciresolve-narration-cleanup/SKILL.md)으로 장면별 음성을 만들고, 장면 길이·등장 시점·자막을 실제 목소리에 맞춰 타임라인을 다시 만든다.
 6. 효과음과 챕터 마커를 넣는다. 챕터 마커는 장면 메모 마커와 다른 색으로 두고, 0:00 시작·3개 이상·각 10초 이상을 검사한 뒤 매번 마지막에 다시 단다.
 7. 첫 렌더 전에 자막을 화면에 구울지 자막 파일로 올릴지, 업로드 채널·카테고리·공개 범위를 한 번에 정한다. 업로드는 YouTube 렌더 프리셋 job으로 하고, 제목·설명·챕터를 채운 설정은 렌더 프리셋으로 저장해 다시 쓴다. 업로드 완료는 Resolve 로그로 확인한다.
+
+## 발표 디자인 설명 영상을 Resolve로 옮기기 (slate)
+
+[akbun-draw-study-slate](../plugins/akbun-draw/skills/akbun-draw-study-slate/SKILL.md)는 공부 자료와 직접 쓴 대본으로 akbun-presentation 다크 디자인의 설명 영상 장면을 만들고 소리 없는 MP4로 렌더한다. [akbun-davinciresolve-explainer-slate](../plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer-slate/SKILL.md)는 그 장면을 Resolve 타임라인으로 옮겨 Resolve 안에서 고칠 수 있게 한다.
+
+예: `$akbun-davinciresolve-explainer-slate slate-output/cache 장면을 새 타임라인으로 옮겨줘.`
+
+1. slate skill로 장면 표·SVG 포즈·spec을 만들고 `check_slate.py`가 `ok`인지 본다.
+2. 새 타임라인의 fps로 `slate_resolve.py build`를 돌려 장면마다 comp와 레이어를 만든다.
+3. 제너레이터 기본 길이를 장면 길이로 임시 변경해 장면마다 Fusion 클립을 넣고 comp를 가져온 뒤 원래 길이로 복원한다.
+4. 장면 스틸과 렌더러 기준 프레임의 평균 픽셀 차이가 2 이하인지, Timing 시점을 바꾸면 움직임이 옮겨지는지 확인한다.
+5. 녹음 뒤 작은 차이는 Inspector의 `등장 시점(초)`로, 장면 길이가 바뀌면 slate 장면을 다시 맞춘 뒤 comp를 다시 가져온다. 자막은 make-caption으로 넣는다.
 
 ## 녹음 숨소리·쉼 정리
 
