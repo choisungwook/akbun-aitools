@@ -1,0 +1,12 @@
+{
+  "name": "akbun-message-queue",
+  "version": "0.1.0",
+  "description": "Claude Code mod that holds messages typed while Claude is working in a queue above the prompt, with Send now, Edit and Cancel buttons you can click",
+  "author": {
+    "name": "akbun"
+  },
+  "repository": "https://github.com/choisungwook/akbun-aitools",
+  "license": "MIT",
+  "keywords": ["mod", "queue", "prompt", "send-now"],
+  "types": "./types/index.d.ts"
+}
