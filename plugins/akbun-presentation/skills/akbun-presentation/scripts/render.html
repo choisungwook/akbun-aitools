@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<!-- akbun-presentation 단일 렌더러. 같은 폴더의 tokens.js(window.TOKENS)와 deck.js(window.DECK)를 읽는다.
+     ?slide=N&step=K 한 장을 그린다. ?check=1 이면 모든 슬라이드·단계를 검사해 #report에 JSON을 쓴다.
+     영상 도구는 window.stateAt(slide, step)으로 상태를 얻고, 보간한 상태를 window.drawState(state)로 그린다. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}#report{display:none}</style>
+<script src="tokens.js"></script><script src="deck.js"></script>
+</head><body><canvas id="c" width="1920" height="1080"></canvas><pre id="report"></pre>
+<script>
+const T = window.TOKENS, D = window.DECK;
+const c = document.getElementById('c'), g = c.getContext('2d');
+const col = k => k ? (T.colors[k] || k) : null;
+const FONT = T.typography.family.render;
+const W8 = w => w === 'emphasis' ? T.typography.weights.emphasis : T.typography.weights.base;
+const px = s => typeof s === 'number' ? s : T.typography.sizes[s];
+const LH = T.typography.lineHeight.default;
+
+// 상태: 슬라이드 정의 + 0..step 단계 변경을 누적한 요소 목록
+function stateAt(si, step) {
+  const s = D.slides[si];
+  const els = new Map((s.elements || []).map(e => [e.id, Object.assign({}, e)]));
+  const steps = s.steps || [];
+  let caption = s.caption || '';
+  for (let k = 0; k <= Math.min(step, steps.length - 1); k++) {
+    const st = steps[k];
+    (st.show || []).forEach(id => { req(els, id, si, k).hidden = false; });
+    (st.hide || []).forEach(id => { req(els, id, si, k).hidden = true; });
+    Object.entries(st.set || {}).forEach(([id, p]) => Object.assign(req(els, id, si, k), p));
+    if (st.caption) caption = st.caption;
+  }
+  const meta = Object.assign({}, s); delete meta.elements; delete meta.steps;
+  return { slide: si, step, meta, caption, elements: [...els.values()].filter(e => !e.hidden) };
+}
+function req(m, id, si, k) { if (!m.has(id)) throw new Error(`slide ${si} step ${k}: 없는 요소 id ${id}`); return m.get(id); }
+const pageCount = si => Math.max(1, (D.slides[si].steps || []).length);
+
+// 그리기 원시 함수. 모든 좌표는 1920x1080 기준 px, 글자 y는 글자 상자의 위쪽.
+const TEXTS = [];   // 검사용: 이번 페이지에 그린 글자 상자. el = 다이어그램 요소가 그린 글자
+function txt(s, x, y, { size = 'label', color = 'LINE', align = 'left', weight = 'base', owner = null, el = false } = {}) {
+  const p = px(size); g.save(); g.fillStyle = col(color); g.textAlign = align; g.textBaseline = 'top';
+  g.font = `${W8(weight)} ${p}px '${FONT}'`; g.fillText(s, x, y);
+  const w = g.measureText(s).width; g.restore();
+  const x0 = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  TEXTS.push({ s, x: x0, y, w, h: p * LH, size: p, owner, el: el || !!owner }); return w;
+}
+function stroke(color, width, dash) { g.strokeStyle = col(color); g.lineWidth = width; g.setLineDash(dash ? T.geometry.dash : []); }
+function box(e) {
+  const r = T.roles[e.role || 'component'];
+  g.save();
+  if (r.fill) { g.fillStyle = col(r.fill); g.fillRect(e.x, e.y, e.w, e.h); }
+  if (r.stroke && r.strokeWidth) { stroke(r.stroke, r.strokeWidth, r.dash); g.strokeRect(e.x, e.y, e.w, e.h); }
+  g.restore();
+  const lines = [].concat(e.label || []);
+  if (!lines.length && !e.sub) return;
+  const pos = e.labelPos || (e.role === 'boundary' ? 'above' : 'center');
+  const ls = e.size || 'label', p = px(ls), sp = px('sub');
+  if (pos === 'center') {
+    const total = lines.length * p * LH + (e.sub ? sp * LH : 0);
+    let y = e.y + (e.h - total) / 2;
+    lines.forEach(l => { txt(l, e.x + e.w / 2, y, { size: ls, color: r.text, align: 'center', weight: e.bold ? 'emphasis' : r.weight, owner: e }); y += p * LH; });
+    if (e.sub) txt(e.sub, e.x + e.w / 2, y, { size: 'sub', color: (r.fill || e.role === 'inactive') ? r.text : 'BODY', align: 'center', owner: e });
+  } else {
+    const pad = T.geometry.labelPad;
+    const x = pos === 'top-right' ? e.x + e.w - pad : e.x + pad, align = pos === 'top-right' ? 'right' : 'left';
+    const y = pos === 'above' ? e.y - T.geometry.boundaryLabelAbove : e.y + pad;
+    txt(lines.join(' '), x, y, { size: ls, color: r.text, align, weight: e.bold ? 'emphasis' : r.weight, owner: pos === 'above' ? null : e, el: true });
+  }
+}
+function arrow(e) {
+  const r = T.roles[e.role || 'flow'], P = e.points, H = T.geometry.arrowHead;
+  g.save(); stroke(r.stroke, r.strokeWidth, r.dash); g.beginPath(); g.moveTo(...P[0]);
+  const [ax, ay] = P[P.length - 2], [bx, by] = P[P.length - 1], a = Math.atan2(by - ay, bx - ax);
+  const end = e.head === false ? [bx, by] : [bx - Math.cos(a) * H * 0.8, by - Math.sin(a) * H * 0.8];
+  P.slice(1, -1).forEach(p => g.lineTo(...p)); g.lineTo(...end); g.stroke();
+  if (e.head !== false) { g.setLineDash([]); g.fillStyle = col(r.stroke); g.beginPath(); g.moveTo(bx, by);
+    g.lineTo(bx - H * Math.cos(a - 0.46), by - H * Math.sin(a - 0.46)); g.lineTo(bx - H * Math.cos(a + 0.46), by - H * Math.sin(a + 0.46)); g.closePath(); g.fill(); }
+  g.restore();
+  if (e.label) txt(e.label, e.labelX ?? (ax + bx) / 2, e.labelY ?? Math.min(ay, by) - px('sub') * LH - 8, { size: 'sub', color: 'BODY', align: 'center', el: true });
+}
+function marker(e) {
+  const r = T.roles[e.role || 'markerOk'], d = T.geometry.markerDiameter;
+  g.save(); g.fillStyle = col(r.fill); g.beginPath(); g.arc(e.cx, e.cy, d / 2, 0, Math.PI * 2); g.fill(); g.restore();
+  // 숫자는 원 안의 라벨이므로 원을 owner로 둔다(박스 테두리 걸침 검사에서 빠진다)
+  txt(String(e.n), e.cx, e.cy - px(26) * LH / 2, { size: 26, color: r.text, align: 'center', weight: 'emphasis', owner: { id: e.id, x: e.cx - d / 2, y: e.cy - d / 2, w: d, h: d } });
+}
+function cross(e) {
+  const s = (e.size || T.geometry.crossSize) / 2; g.save(); stroke('PROBLEM', 6); g.lineCap = 'round'; g.beginPath();
+  g.moveTo(e.cx - s, e.cy - s); g.lineTo(e.cx + s, e.cy + s); g.moveTo(e.cx + s, e.cy - s); g.lineTo(e.cx - s, e.cy + s); g.stroke(); g.restore();
+}
+function text(e) { txt(e.text, e.x, e.y, { size: e.size || 'label', color: T.textColors[e.color || 'line'], align: e.align || 'left', weight: e.bold ? 'emphasis' : 'base', el: true }); }
+
+function drawState(st) {
+  TEXTS.length = 0; const m = st.meta, L = T.layout, S = T.typography.sizes;
+  g.fillStyle = col('BG'); g.fillRect(0, 0, 1920, 1080);
+  if (m.type === 'cover') {
+    txt(m.title, L.cover.x, L.cover.titleY, { size: 'coverTitle', weight: 'emphasis' });
+    if (m.subtitle) txt(m.subtitle, L.cover.x, L.cover.titleY + S.coverTitle * LH + L.cover.subGap, { size: 'coverSub', color: 'BODY' });
+  } else if (m.type === 'question') {
+    const qh = S.question * T.typography.lineHeight.question, total = S.part * LH + L.question.gap + qh;
+    const y0 = (1080 - total) / 2;
+    txt(m.part, 960, y0, { size: 'part', color: 'ACCENT', align: 'center', weight: 'emphasis' });
+    txt(m.question, 960, y0 + S.part * LH + L.question.gap, { size: 'question', align: 'center', weight: 'emphasis' });
+  } else {
+    if (m.header) txt(m.header, L.header.x, L.header.y, { size: 'header', color: 'BODY' });
+    (m.messages || []).forEach((s, i) => txt(L.message.bullet + s, L.message.x, L.message.y + i * L.message.lineGap, { size: 'message', color: 'BODY' }));
+  }
+  for (const e of st.elements) ({ box, arrow, marker, cross, text })[e.type](e);
+  if (m.footnote) txt(m.footnote, L.footnote.x, L.footnote.y, { size: 'footnote', color: 'BODY' });
+  return TEXTS.slice();
+}
+
+// 검사: 숫자로 판정할 수 있는 규칙만 본다. 판단이 필요한 것(구도, 의미)은 사람이 콘택트 시트로 본다.
+function checkPage(si, step) {
+  const st = stateAt(si, step), texts = drawState(st), err = [], where = `slide ${si + 1} step ${step + 1}`;
+  const E = st.elements, R = T.roles, Dg = T.layout.diagram, isContent = !['cover', 'question'].includes(st.meta.type);
+  texts.forEach(t => { if (t.size < T.typography.minPx) err.push(`${where}: 글자 ${t.size}px < ${T.typography.minPx}px "${t.s}"`);
+    if (t.x < 0 || t.x + t.w > 1920 || t.y < 0 || t.y + t.h > 1080) err.push(`${where}: 화면 밖 글자 "${t.s}"`); });
+  for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++) { const a = texts[i], b = texts[j];
+    if (a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h * 0.8 && b.y < a.y + a.h * 0.8) err.push(`${where}: 글자 겹침 "${a.s}" / "${b.s}"`); }
+  texts.filter(t => t.owner).forEach(t => { const o = t.owner;
+    if (t.x < o.x + 4 || t.x + t.w > o.x + o.w - 4) err.push(`${where}: 라벨이 박스(${o.id})보다 넓음 "${t.s}"`);
+    if (t.y < o.y - 2 || t.y + t.h > o.y + o.h + 2) err.push(`${where}: 라벨이 박스(${o.id})보다 높음 "${t.s}"`); });
+  // 박스 밖에서 그린 글자(라벨 아님)가 박스 테두리에 걸치면 안 된다: 완전히 안이거나 완전히 밖
+  const boxes = E.filter(e => e.type === 'box');
+  texts.filter(t => !t.owner).forEach(t => boxes.forEach(b => {
+    const hit = t.x < b.x + b.w && b.x < t.x + t.w && t.y < b.y + b.h && b.y < t.y + t.h;
+    const inside = t.x >= b.x && t.x + t.w <= b.x + b.w && t.y >= b.y && t.y + t.h <= b.y + b.h;
+    if (hit && !inside) err.push(`${where}: 글자가 박스(${b.id}) 테두리에 걸침 "${t.s}"`); }));
+  // 다이어그램 영역: 도형의 x·y 범위와, 요소가 그린 글자(경계 위 라벨 포함)의 상자 전체
+  if (isContent) {
+    const half = T.geometry.markerDiameter / 2;
+    E.forEach(e => {
+      const [xs, ys] = e.type === 'arrow' ? [e.points.map(p => p[0]), e.points.map(p => p[1])]
+        : e.type === 'box' ? [[e.x, e.x + e.w], [e.y, e.y + e.h]]
+        : e.type === 'text' ? [[], []]
+        : [[e.cx - half, e.cx + half], [e.cy - half, e.cy + half]];
+      if (xs.length && (Math.min(...xs) < Dg.left || Math.max(...xs) > Dg.right || Math.min(...ys) < Dg.top || Math.max(...ys) > Dg.bottom))
+        err.push(`${where}: 다이어그램 영역 밖 요소 ${e.id}`); });
+    texts.filter(t => t.el).forEach(t => { if (t.x < Dg.left || t.x + t.w > Dg.right || t.y < Dg.top || t.y + t.h > Dg.bottom)
+      err.push(`${where}: 다이어그램 영역 밖 글자 "${t.s}"`); });
+  }
+  const accent = E.filter(e => e.type === 'box' && R[e.role || 'component'].accentFill).length;
+  if (accent > 1) err.push(`${where}: 노랑 채움 ${accent}개 > 1`);
+  const comps = E.filter(e => e.type === 'box' && ['component', 'hero', 'problem', 'focus'].includes(e.role || 'component') && !e.cell && !e.legend).length;
+  if (comps > 7) err.push(`${where}: 컴포넌트 박스 ${comps}개 > 7 (격자 칸이면 "cell": true)`);
+  const cells = E.filter(e => e.type === 'box' && e.cell).sort((a, b) => a.y - b.y || a.x - b.x);
+  for (let i = 1; i < cells.length; i++) { const a = cells[i - 1], b = cells[i];
+    if (a.y === b.y && b.x - (a.x + a.w) > a.w * (1 - T.geometry.cellFillMin) + 1 && b.x - (a.x + a.w) < a.w * 1.5) err.push(`${where}: 칸 간격이 넓음 ${a.id}→${b.id}`); }
+  if ((st.meta.messages || []).length > T.layout.message.maxLines) err.push(`${where}: 메시지 ${st.meta.messages.length}줄 > ${T.layout.message.maxLines}`);
+  return err;
+}
+
+async function main() {
+  const q = new URLSearchParams(location.search), all = [];
+  D.slides.forEach((s, si) => { all.push(s.title, s.subtitle, s.header, s.part, s.question, s.footnote, ...(s.messages || []).map(m => T.layout.message.bullet + m));
+    (s.elements || []).forEach(e => all.push(...[].concat(e.label || []), e.sub, e.text, e.label));
+    (s.steps || []).forEach(st => Object.values(st.set || {}).forEach(p => all.push(...[].concat(p.label || []), p.text))); });
+  const chars = [...new Set(all.filter(Boolean).join('') + '0123456789')].join('');
+  await Promise.all([500, 700].map(w => document.fonts.load(`${w} 30px '${FONT}'`, chars))); await document.fonts.ready;
+  const loaded = [...document.fonts].some(f => f.family.replace(/['"]/g, '') === FONT && f.status === 'loaded');
+  if (q.get('check')) {
+    const errors = loaded ? [] : [`렌더 글꼴 ${FONT}을 불러오지 못함(네트워크 확인). 대체 글꼴로는 검사하지 않는다`];
+    // id는 덱 전체에서 있어야 하고 겹치면 안 된다: 없거나 겹치면 한 요소가 조용히 사라진다
+    const seen = new Set();
+    D.slides.forEach((s, si) => (s.elements || []).forEach((e, i) => {
+      if (!e.id) errors.push(`slide ${si + 1}: ${i + 1}번째 요소에 id 없음`);
+      else if (seen.has(e.id)) errors.push(`slide ${si + 1}: id 중복 ${e.id}`); else seen.add(e.id); }));
+    if (loaded) D.slides.forEach((s, si) => { for (let k = 0; k < pageCount(si); k++) errors.push(...checkPage(si, k)); });
+    const pages = D.slides.map((s, si) => pageCount(si));
+    document.getElementById('report').textContent = JSON.stringify({ ok: errors.length === 0, pages, errors });
+  } else {
+    drawState(stateAt(+(q.get('slide') || 0), +(q.get('step') || 0)));
+  }
+  document.title = 'ready';
+}
+Object.assign(window, { stateAt, drawState, pageCount });
+main().catch(e => { document.getElementById('report').textContent = JSON.stringify({ ok: false, errors: [String(e)] }); document.title = 'ready'; });
+</script></body></html>

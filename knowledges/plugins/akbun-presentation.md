@@ -4,7 +4,7 @@ title: akbun-presentation
 description: "Technical presentation decks (pptx) and speaker scripts (md): fixed dark design plus paper-style light-sandwich and dark-step styles"
 resource: ../../plugins/akbun-presentation/
 tags: [plugin]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-13T14:20:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T16:00:00Z }
 stale_after: 2027-02-13T00:00:00Z
 sources:
   - id: manifest
@@ -22,6 +22,7 @@ Technical presentation decks (pptx) and speaker scripts (md): fixed dark design 
 ## Where
 
 - Skills: [plugins/akbun-presentation/skills/](../../plugins/akbun-presentation/skills/)
+- Design source: `akbun-presentation` keeps every design value in `references/tokens.json`, decks in `deck.json`, and one renderer `scripts/render.html`; video tools read only the folder `deck.py export` writes. Decision: [0010](../decisions/0010-presentation-is-design-source.md)
 - Three manifests (`.claude-plugin`, `.codex-plugin`, `.antigravity-plugin`), same `version`. Rules: [plugin-versioning](../policies/plugin-versioning.md)
 - Skill list and when to use each: README `## plugin 목록` → `### akbun-presentation` table (source of truth)[^readme]
 
