@@ -225,3 +225,18 @@ generated/
 # akbun-youtube-storyboard-dami 산출물. 대표 예시는 skill의 examples/에 PNG로만 둔다
 storyboard-output/
 *.pptx
+
+# 영상 파일: 저장소 용량을 늘리므로 올리지 않는다. 예시는 PNG·GIF로 둔다(대소문자 모두)
+*.[mM][pP]4
+*.[mM][oO][vV]
+*.[mM]4[vV]
+*.[wW][eE][bB][mM]
+*.[mM][kK][vV]
+*.[aA][vV][iI]
+*.[wW][mM][vV]
+*.[fF][lL][vV]
+*.[mM][pP][gG]
+*.[mM][pP][eE][gG]
+*.[mM][xX][fF]
+*.[bB][rR][aA][wW]
+*.[rR]3[dD]
