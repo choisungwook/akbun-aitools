@@ -39,6 +39,7 @@ plugin의 버전을 올린다. 사용자에게 버전 업데이트 여부를 묻
 - `README.md`에는 plugin·skill 개수처럼 skill을 추가·삭제할 때마다 고쳐야 하는 숫자를 쓰지 않는다.
 - `README.md`는 처음 읽는 사람이 1분 안에 훑는 존댓말(-습니다) 문서다. 설치·재설치 명령은 링크로 넘기지 않고 본문에 쓴다. AGENTS.md·배포 가이드와 겹치는 절은 두지 않는다. skill을 추가했는데 그 plugin에 `### <plugin> 예시` 표가 있으면 `imgs/<skill 이름>.jpg` 또는 `.png`를 그 skill의 `SKILL.md` 링크로 넣는다. 배경 없는 캐릭터 skill은 투명 배경 png를 권장한다. 예시 표는 칸마다 그림과 그 아래 `<code>skill 이름</code>`을 둔다. akbun-draw 예시 표는 한 행에 칸 3개(그림 `width="260"`), 다른 예시 표는 한 행에 칸 하나다. 예시 헤더는 `## plugin 목록`의 `### <plugin>` 헤더와 이름이 겹치지 않게 한다.
 - 기존 skill의 동작을 바꿀 때는 새 절·불릿을 덧붙이지 않고 그 규칙이 원래 있던 문장을 고친다. 바뀐 규칙과 같은 말을 하거나 어긋나는 문장은 같은 변경에서 지운다. 덧붙이기만 하면 skill이 계속 길어지고 규칙끼리 충돌해 망가진다.
+- skill을 만들거나 고칠 때 디자인 값·그리기(렌더) 코드·움직임(보간) 코드·타이밍 계산·규칙 문장 같은 역할마다 원천은 저장소 안 한 곳이다. 다른 skill·plugin에 같은 역할이 있으면 복사하지 않고 그 원천을 출력 폴더 계약 등으로 쓰거나 한 곳으로 합친다. 예: 다크 발표 디자인은 `plugins/akbun-presentation/skills/akbun-presentation/references/tokens.json`·`scripts/render.html`이 원천이다(근거 `knowledges/decisions/0010-presentation-is-design-source.md`). `git commit` 직전에 `.claude/hooks/check-single-source-before-commit.sh`가 `plugins/*/skills/`가 바뀌었으면 이 검사를 시키고, 마친 뒤 `SINGLE_SOURCE_CHECKED=1`을 붙인 명령만 통과시킨다. 세 도구 등록은 읽는 순서 5의 knowledges hook과 같다.
 - skill을 새로 만들면 `SKILL.md` frontmatter에 `disable-model-invocation: true`를 기본으로 넣는다. 모델이
   알아서 부르지 않고 사용자가 직접 호출할 때만 실행되게 한다. 다른 skill이 참조하는 기준 skill이거나
   사용자가 자동 호출을 요청한 경우에만 뺀다.

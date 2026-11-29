@@ -6,3 +6,4 @@
 * [Verification](verification.md) - Run the checks matching the changed paths while editing and put commands and output in the PR verification table
 * [Risk tiers](risk-tiers.md) - Changed paths set the PR risk tier; agents never merge high-tier PRs
 * [Pull request format](pull-request.md) - PR body has three H1s (구현, 검증, 리스크), Korean bullet style, at most 40 lines
+* [Single source per role](single-source.md) - Each role a skill plays has one source in the repo; an AI hook asks for the check before commits touching skills
