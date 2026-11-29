@@ -271,21 +271,22 @@ CLAUDE_CONFIG_DIR="$CLAUDE_DIR" claude plugin uninstall akbun-session-meter@akbu
 </tr>
 </table>
 
-### explainer 색 조합과 도형 스타일
+### explainer 색 조합과 외부 디자인
 
-`akbun-davinciresolve-explainer`는 호출할 때 색 조합과 도형 스타일을 고릅니다. 말하지 않으면 `night` 색과 `gouache` 도형입니다. 각 그림의 왼쪽은 `gouache` 도형(손채색 질감, 붓 화살표), 오른쪽은 `akbun` 도형(akbun-presentation-paper의 테두리 상자와 곧은 화살표)입니다. 색 값은 [palettes.jsonl](./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/references/palettes.jsonl)에 있습니다.
+`akbun-davinciresolve-explainer`는 호출할 때 색 조합을 고릅니다. 말하지 않으면 `night` 색이고, 도형은 `gouache`(손채색 질감, 붓 화살표)입니다. 색 값은 [palettes.jsonl](./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/references/palettes.jsonl)에 있습니다. akbun 다크 발표 디자인처럼 다른 디자인은 그 디자인 원천의 토큰으로 만든 외부 디자인 파일로 받고, 디자인 값은 원천 한 곳에만 둡니다.
 
 | 색 조합 | 색 | 미리보기 |
 |---|---|---|
 | `night` (기본) | 배경 `#202020`, 사람 `#9A9EA6`, 상자 `#F0A040` `#17F0D8` `#FF5F8F` `#91CCA3`, 강조 `#FFD84D` | <img src="./imgs/explainer-palette-night.jpg" alt="night" width="480"> |
 | `apple-orchard` | 배경 `#E8E9E5`, `#796236` `#D2AF7D` `#6A8871` `#907C6C` | <img src="./imgs/explainer-palette-apple-orchard.jpg" alt="apple-orchard" width="480"> |
 | `fiery-ocean` | 배경 `#FDF0D5`, `#780000` `#C1121F` `#003049` `#669BBC` | <img src="./imgs/explainer-palette-fiery-ocean.jpg" alt="fiery-ocean" width="480"> |
-| `akbun` | 배경 `#000000`, 기본 `#FFFFFF`, 강조 주황 `#FF8A00`, 문제 빨강 `#FF3B30` | <img src="./imgs/explainer-palette-akbun.jpg" alt="akbun" width="480"> |
+| 외부 디자인(akbun-presentation 토큰) | [tokens.json](./plugins/akbun-presentation/skills/akbun-presentation/references/tokens.json)의 색·선 굵기를 `scene.py design-from-tokens`로 옮김 | <img src="./imgs/explainer-design-tokens.jpg" alt="akbun-presentation 토큰" width="480"> |
 
-색 조합과 도형 스타일을 정해 호출하는 예입니다.
+색 조합이나 외부 디자인을 정해 호출하는 예입니다.
 
 ```text
-$akbun-davinciresolve-explainer 이 대본을 fiery-ocean 색, akbun 도형으로 만들어줘.
+$akbun-davinciresolve-explainer 이 대본을 fiery-ocean 색으로 만들어줘.
+$akbun-davinciresolve-explainer 이 대본을 akbun 발표 디자인(akbun-presentation 토큰)으로 만들어줘.
 ```
 
 ## plugin 목록

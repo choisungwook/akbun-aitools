@@ -1,0 +1,47 @@
+{
+ "id": "s2",
+ "dur": 6.1,
+ "extends": "s1.json",
+ "subs": [
+  [
+   0.0,
+   3.0,
+   "GPU 메모리가 가득 찼습니다"
+  ],
+  [
+   3.1,
+   6.1,
+   "그래서 줄은 스케줄러에 생깁니다"
+  ]
+ ],
+ "layers": [
+  {
+   "name": "full",
+   "shape": "cross",
+   "on": "arrow-2",
+   "at": 0.0
+  },
+  {
+   "name": "queue",
+   "shape": "dashed-box",
+   "around": [
+    "sched"
+   ],
+   "at": 3.1
+  },
+  {
+   "name": "tag",
+   "shape": "tag",
+   "text": "R4 대기",
+   "on": "queue",
+   "at": 3.1
+  }
+ ],
+ "punch": {
+  "targets": [
+   "sched",
+   "queue",
+   "tag"
+  ]
+ }
+}

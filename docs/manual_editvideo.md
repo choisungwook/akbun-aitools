@@ -131,9 +131,9 @@ Inspector에서 문구·위치·크기와 밑줄/원의 Visibility를 조절한�
 
 ## 대본에서 설명 영상 만들기
 
-[akbun-davinciresolve-explainer](../plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/SKILL.md)은 누가 만들어도 같은 결과가 나오게 설계했다. 장면은 JSON spec(무엇을, 어느 순서로, 언제)으로만 쓰고, 모양·색·배치는 `references/`의 jsonl 라이브러리가 정한다. `scripts/scene.py`가 SVG·레이어 PNG·Fusion comp를 만들고 검사표로 채점한다. 호출할 때 색 조합(`night` 기본, `apple-orchard`, `fiery-ocean`, `akbun`)과 도형 스타일(`gouache` 기본, akbun-presentation-paper 도형 언어인 `akbun`)을 고른다. 모든 장면이 고른 팔레트의 단색 배경이고, 사람은 얼굴 없는 실루엣(큰 원 머리 + 반원 몸통)이다. 강조는 점선 상자와 펀치 인으로만 하고, 코드는 `$ cat <파일>` 프롬프트와 실제 줄만 담은 터미널 카드로 보여 준다. 장면 전환은 하드 컷이다.
+[akbun-davinciresolve-explainer](../plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/SKILL.md)은 누가 만들어도 같은 결과가 나오게 설계했다. 장면은 JSON spec(무엇을, 어느 순서로, 언제)으로만 쓰고, 모양·색·배치는 `references/`의 jsonl 라이브러리가 정한다. `scripts/scene.py`가 SVG·레이어 PNG·Fusion comp를 만들고 검사표로 채점한다. 호출할 때 색 조합(`night` 기본, `apple-orchard`, `fiery-ocean`)과 도형 스타일(`gouache`)을 고른다. akbun 다크 발표 디자인처럼 다른 디자인은 디자인 원천의 토큰으로 만든 외부 디자인 파일(`scene.py design-from-tokens`)을 spec `theme.design`으로 받는다. 모든 장면이 고른 팔레트의 단색 배경이고, 사람은 얼굴 없는 실루엣(큰 원 머리 + 반원 몸통)이다. 강조는 점선 상자와 펀치 인으로만 하고, 코드는 `$ cat <파일>` 프롬프트와 실제 줄만 담은 터미널 카드로 보여 준다. 장면 전환은 하드 컷이다.
 
-예: `$akbun-davinciresolve-explainer 이 대본을 fiery-ocean 색, akbun 도형으로 장면을 나눠 Resolve 타임라인으로 움직여줘.`
+예: `$akbun-davinciresolve-explainer 이 대본을 fiery-ocean 색으로 장면을 나눠 Resolve 타임라인으로 움직여줘.`
 
 1. 대본을 장면 spec(자막·레이어·등장 시점·펀치 인)으로 나누고 확인받는다. 등장 시점은 그 대상을 말하는 자막의 시작 시각이다.
 2. `scene.py build`로 장면마다 SVG와 레이어 PNG를 만들고 `scene.py check`로 채점한다. 장면별·장면 사이 점수가 모두 95% 이상이어야 다음으로 간다.

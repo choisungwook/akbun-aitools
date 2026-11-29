@@ -1,0 +1,54 @@
+{
+ "id": "s1",
+ "dur": 5.7,
+ "subs": [
+  [
+   0.0,
+   2.6,
+   "요청이 스케줄러로 몰립니다"
+  ],
+  [
+   2.7,
+   5.7,
+   "스케줄러가 GPU로 보냅니다"
+  ]
+ ],
+ "row": [
+  "person",
+  "sched",
+  "gpu"
+ ],
+ "layers": [
+  {
+   "name": "person",
+   "shape": "person",
+   "at": 0.0
+  },
+  {
+   "name": "arrow-1",
+   "shape": "arrow",
+   "from": "person",
+   "to": "sched"
+  },
+  {
+   "name": "sched",
+   "shape": "box",
+   "label": "Scheduler",
+   "role": "compute",
+   "at": 0.0
+  },
+  {
+   "name": "arrow-2",
+   "shape": "arrow",
+   "from": "sched",
+   "to": "gpu"
+  },
+  {
+   "name": "gpu",
+   "shape": "box",
+   "label": "GPU",
+   "role": "external",
+   "at": 2.7
+  }
+ ]
+}

@@ -291,8 +291,8 @@ def pptx(deck_path, out_file):
                 run.font.color.rgb = rgb(r["text"])
             elif typ == "cross":
                 h = e.get("size", T["geometry"]["crossSize"]) / 2
-                line(sl, e["cx"] - h, e["cy"] - h, e["cx"] + h, e["cy"] + h, "PROBLEM", 6)
-                line(sl, e["cx"] + h, e["cy"] - h, e["cx"] - h, e["cy"] + h, "PROBLEM", 6)
+                line(sl, e["cx"] - h, e["cy"] - h, e["cx"] + h, e["cy"] + h, "PROBLEM", T["geometry"]["crossStroke"])
+                line(sl, e["cx"] + h, e["cy"] - h, e["cx"] - h, e["cy"] + h, "PROBLEM", T["geometry"]["crossStroke"])
             elif typ == "text":
                 text(sl, e["text"], e["x"], e["y"], e.get("size", "label"), T["textColors"][e.get("color", "line")],
                      e.get("align", "left"), "emphasis" if e.get("bold") else "base")
