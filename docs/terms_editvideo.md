@@ -253,6 +253,19 @@ explainer 스킬들과 [공통 Resolve 구현](../plugins/akbun-editvideo/skills
 | 코드 카드 | 터미널 창 모양 레이어. 첫 줄은 `$ cat <php 파일 이름>`, 그 아래는 실제 파일에서 뽑은 줄만 쓰고 건너뛴 자리는 `...`로 표시한다. 코드 글자는 D2Coding 29px(기본 24px의 1.2배). |
 | 펀치 인 | 장면의 핵심 순간에 강조 대상 중심으로 화면 전체를 0.2초 만에 1.3~1.8배 확대하는 움직임. 장면당 한 번까지이고, 확대한 대상이 자막 자리(y 860)를 덮지 않는 배율까지만 쓴다. |
 
+## 덱 움직임(akbun-edit-deck-motion)
+
+[akbun-edit-deck-motion](../plugins/akbun-editvideo/skills/akbun-edit-deck-motion/SKILL.md)에서 사용하는 용어다.
+
+| 용어 | 뜻 |
+|---|---|
+| 렌더 폴더 | 디자인 원천(akbun-presentation)의 `deck.py export`가 만든 폴더. `render.html`, `deck.json`, `tokens.json`과 그 js 판이 있고, 이 skill과 영상 앱이 읽는 유일한 디자인 입력이다. |
+| 시간표(edit.json) | 페이지(슬라이드·단계)마다 머무는 시간 `hold`, 앞 장면에서 넘어오는 전환 `in`, 이징 `ease`를 적은 파일. `build`가 시작·끝 시각과 자막을 확정해 넣는다. |
+| 위치 보간 | 같은 슬라이드의 다음 단계로 넘어갈 때, 두 단계에 모두 있는 같은 id 요소의 좌표·크기를 이징으로 옮기는 것. |
+| 교차 페이드 | 새로 나타나거나 사라지거나 모양이 바뀌는 요소를 위해, 위치를 보간한 앞뒤 두 장면을 투명도로 섞는 것. |
+| 배경 거쳐 넘기기 | 다른 슬라이드로 갈 때 앞 장면이 배경색으로 사라진 뒤 다음 장면이 나타나는 전환. 두 장면 글자가 겹치지 않는다. |
+| video.html | 편집 폴더의 재생 페이지. `?t=초`로 한 프레임, `?play=1`로 재생, `?probe=초`로 보간된 좌표를 보여 준다. |
+
 ## 녹음 정리와 녹음 맞춤
 
 [akbun-davinciresolve-narration-cleanup](../plugins/akbun-editvideo/skills/akbun-davinciresolve-narration-cleanup/SKILL.md)과 [akbun-davinciresolve-explainer-dark-diagram](../plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer-dark-diagram/SKILL.md)에서 사용하는 용어다.
