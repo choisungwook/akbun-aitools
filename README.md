@@ -241,7 +241,7 @@ CLAUDE_CONFIG_DIR="$CLAUDE_DIR" claude plugin uninstall akbun-session-meter@akbu
 <td><a href="./plugins/akbun-draw/skills/akbun-draw-camera/SKILL.md"><img src="./imgs/akbun-draw-camera.jpg" alt="akbun-draw-camera" width="260"></a><br><code>akbun-draw-camera</code></td>
 </tr>
 <tr>
-<td><a href="./plugins/akbun-draw/skills/akbun-draw-study-linen/SKILL.md"><img src="./imgs/akbun-draw-study-linen.jpg" alt="akbun-draw-study-linen" width="260"></a><br><code>akbun-draw-study-linen</code></td>
+<td><a href="./plugins/akbun-draw/skills/akbun-draw-study-slate/SKILL.md"><img src="./imgs/akbun-draw-study-slate.jpg" alt="akbun-draw-study-slate" width="260"></a><br><code>akbun-draw-study-slate</code></td>
 </tr>
 </table>
 
@@ -267,6 +267,9 @@ CLAUDE_CONFIG_DIR="$CLAUDE_DIR" claude plugin uninstall akbun-session-meter@akbu
 </tr>
 <tr>
 <td><a href="./plugins/akbun-editvideo/skills/akbun-davinciresolve-motion-stamp/SKILL.md"><img src="./imgs/akbun-davinciresolve-motion-stamp.jpg" alt="akbun-davinciresolve-motion-stamp" width="400"></a><br><code>akbun-davinciresolve-motion-stamp</code></td>
+</tr>
+<tr>
+<td><a href="./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer-slate/SKILL.md"><img src="./imgs/akbun-davinciresolve-explainer-slate.jpg" alt="akbun-davinciresolve-explainer-slate" width="400"></a><br><code>akbun-davinciresolve-explainer-slate</code></td>
 </tr>
 </table>
 
@@ -316,7 +319,7 @@ $akbun-davinciresolve-explainer 이 대본을 fiery-ocean 색, akbun 도형으�
 |---|---|
 | [akbun-draw-motion-doodle](./plugins/akbun-draw/skills/akbun-draw-motion-doodle/) | 흰 종이 낙서 캐릭터가 연기하는 짧은 모션그래픽이 필요할 때 |
 | [akbun-draw-code-window-lilac](./plugins/akbun-draw/skills/akbun-draw-code-window-lilac/) | 코드를 한 줄씩 타이핑하며 짚어 주는 영상 장면이 필요할 때 |
-| [akbun-draw-study-linen](./plugins/akbun-draw/skills/akbun-draw-study-linen/) | 공부한 내용을 내가 쓴 대본에 맞춰 크림 종이·보라 강조의 설명 영상 화면으로 만들고 목소리는 나중에 녹음할 때 |
+| [akbun-draw-study-slate](./plugins/akbun-draw/skills/akbun-draw-study-slate/) | 공부한 내용을 내가 쓴 대본에 맞춰 akbun 발표 디자인의 설명 영상 화면으로 만들고 목소리는 나중에 녹음할 때 |
 | [akbun-draw-code-nari](./plugins/akbun-draw/skills/akbun-draw-code-nari/) | 터미널·AI 도구 화면 녹화에 화살표·라벨을 붙여 짚는 영상 장면이 필요할 때 |
 | [akbun-draw-explain-sora](./plugins/akbun-draw/skills/akbun-draw-explain-sora/) | 어두운 배경 손채색 그림으로 비유·대화를 보여 주는 설명 장면이 필요할 때 |
 | [akbun-draw-raon](./plugins/akbun-draw/skills/akbun-draw-raon/) | 연필 막대 인물로 개념을 일상 비유로 풀어 줄 때 |
@@ -451,6 +454,7 @@ $akbun-davinciresolve-explainer 이 대본을 fiery-ocean 색, akbun 도형으�
 | [akbun-vlog-shotsketch](./plugins/akbun-editvideo/skills/akbun-vlog-shotsketch/) | 한 샷의 구도·카메라 위치·빛을 미리 정할 때 |
 | [davinciresolve-style-project](./plugins/akbun-editvideo/skills/davinciresolve-style-project/) | 프로젝트 과정을 기록하는 diary형 영상의 편집 기준이 필요할 때 |
 | [akbun-davinciresolve-explainer-dark-diagram](./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer-dark-diagram/) | 어두운 다이어그램 설명 영상을 만들고 내 녹음에 맞출 때 |
+| [akbun-davinciresolve-explainer-slate](./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer-slate/) | akbun 발표 디자인 설명 영상 장면을 Resolve에서 글자·등장 시점을 고치며 다듬고 싶을 때 |
 | [akbun-davinciresolve-explainer](./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/) | 대본을 그림이 자막에 맞춰 튀어나오는 설명 영상으로 만들고, 색 조합·도형 스타일을 골라 쓰고 싶을 때 |
 | [akbun-davinciresolve-motion-stamp](./plugins/akbun-editvideo/skills/akbun-davinciresolve-motion-stamp/) | 내레이션 영상의 사진 컷을 숫자·키워드 모션그래픽으로 바꿀 때 |
 | [akbun-davinciresolve-narration-cleanup](./plugins/akbun-editvideo/skills/akbun-davinciresolve-narration-cleanup/) | 녹음한 내레이션의 숨소리·긴 쉼을 정리할 때 |

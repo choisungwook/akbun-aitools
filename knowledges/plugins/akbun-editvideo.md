@@ -4,7 +4,7 @@ title: akbun-editvideo
 description: "Video editing skills — plan and run DaVinci Resolve vlog edits: speech-free travel vlogs (cut/stabilize, chronological timeline, color-grading workflow (Log LUT, exposure, white balance, contrast, saturation on labeled nodes), four separate creative looks on new LOOK nodes, and a city montage cut style, face mosaic, Gmarket Sans subtitles, vertical YouTube Shorts) and faceless talking developer vlogs (dialogue/keyword subtitles, project style guide, plus shot sketches)"
 resource: ../../plugins/akbun-editvideo/
 tags: [plugin]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-13T14:20:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T03:30:00Z }
 stale_after: 2027-02-13T00:00:00Z
 sources:
   - id: manifest
@@ -26,6 +26,7 @@ Video editing skills — plan and run DaVinci Resolve vlog edits: speech-free tr
 - Skill list and when to use each: README `## plugin 목록` → `### akbun-editvideo` table (source of truth)[^readme]
 - Manual and glossary: [docs/manual_editvideo.md](../../docs/manual_editvideo.md), [docs/terms_editvideo.md](../../docs/terms_editvideo.md)
 - Extra check: [validate-editvideo](../checks/validate-editvideo.md)
+- `akbun-davinciresolve-explainer-slate`: Resolve pair of akbun-draw-study-slate. It does not design scenes; `slate_resolve.py` converts slate pose SVGs (top-level element = unit) into Text+/layer PNG/PNG-sequence+TimeStretcher/Transform layers with Timing `OnN`/`AtN` controls, then follows the explainer `resolve.md` insertion steps without subtitles. Verified by mean pixel diff ≤ 2 against renderer frames.
 - Decisions: [0006](../decisions/0006-travel-vlog-orchestrator-is-color-workflow.md)
 
 [^manifest]: akbun-editvideo Claude manifest

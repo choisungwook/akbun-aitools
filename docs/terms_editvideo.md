@@ -253,6 +253,18 @@ explainer 스킬들과 [공통 Resolve 구현](../plugins/akbun-editvideo/skills
 | 코드 카드 | 터미널 창 모양 레이어. 첫 줄은 `$ cat <php 파일 이름>`, 그 아래는 실제 파일에서 뽑은 줄만 쓰고 건너뛴 자리는 `...`로 표시한다. 코드 글자는 D2Coding 29px(기본 24px의 1.2배). |
 | 펀치 인 | 장면의 핵심 순간에 강조 대상 중심으로 화면 전체를 0.2초 만에 1.3~1.8배 확대하는 움직임. 장면당 한 번까지이고, 확대한 대상이 자막 자리(y 860)를 덮지 않는 배율까지만 쓴다. |
 
+## 발표 디자인 설명 영상(akbun-davinciresolve-explainer-slate)
+
+[akbun-davinciresolve-explainer-slate](../plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer-slate/SKILL.md)에서 사용하는 용어다.
+
+| 용어 | 뜻 |
+|---|---|
+| 단위 | slate 포즈 SVG의 맨 바깥 요소 하나. 이어지는 포즈에서 글자 그대로 같으면 같은 단위이고, Timing의 `OnN`·`AtN` 컨트롤 한 쌍을 가진다. |
+| 포즈 구간 | 단위가 보이는 시간. 그 단위가 처음 나온 포즈 시각부터 그 단위가 빠진 다음 포즈 시각까지이고, 구간 밖에서는 Blend가 0이다. |
+| 그려지기 시퀀스 | `data-draw` 선이 시작에서 끝까지 그려지는 과정을 프레임마다 뽑은 투명 PNG 묶음. Loader가 시퀀스로 읽고 TimeStretcher의 `SourceTime` 표현식이 시작 시각에 맞춰 넘긴다. |
+| TimeStretcher | 입력 클립의 어느 프레임을 보여 줄지 `SourceTime`으로 정하는 Fusion 노드. 여기서는 `AtN`을 바꾸면 그려지기 시작이 옮겨지게 한다. |
+| 기준 프레임 | 같은 장면·같은 시각을 slate 렌더러로 그린 그림. Resolve 스틸과 평균 픽셀 차이(0~255)를 비교해 2 이하면 같다고 본다. |
+
 ## 녹음 정리와 녹음 맞춤
 
 [akbun-davinciresolve-narration-cleanup](../plugins/akbun-editvideo/skills/akbun-davinciresolve-narration-cleanup/SKILL.md)과 [akbun-davinciresolve-explainer-dark-diagram](../plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer-dark-diagram/SKILL.md)에서 사용하는 용어다.
