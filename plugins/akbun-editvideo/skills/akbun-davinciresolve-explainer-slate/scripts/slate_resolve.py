@@ -116,12 +116,15 @@ def textplus(name, el, parent, root):
   weight = int(inherited(el, pmap, "font-weight", "500"))
   fill = inherited(el, pmap, "fill", "#FFFFFF")
   anchor = ANCHOR[inherited(el, pmap, "text-anchor", "start")]
+  font = inherited(el, pmap, "font-family", "Pretendard").split(",")[0].strip().strip("'\"")
+  font = "Pretendard" if font in ("sans-serif", "monospace", "serif") else font
+  style = STYLE.get(weight, "Regular") if font == "Pretendard" else ("Bold" if weight >= 700 else "Regular")
   text = esc("".join(el.itertext()))
   x, y = float(el.get("x", 0)), float(el.get("y", 0)) + BASELINE * size
   r, g, b = rgb(fill)
   return (f'["{name}"] = TextPlus {{ Inputs = {{ Width = Input {{ Value = {W}, }}, Height = Input {{ Value = {H}, }}, '
           f'UseFrameFormatSettings = Input {{ Value = 1, }}, StyledText = Input {{ Value = "{text}", }}, '
-          f'Font = Input {{ Value = "Pretendard", }}, Style = Input {{ Value = "{STYLE.get(weight, "Regular")}", }}, '
+          f'Font = Input {{ Value = "{font}", }}, Style = Input {{ Value = "{style}", }}, '
           f'Size = Input {{ Value = {size * TEXT_SIZE:.6f}, }}, Center = Input {{ Value = {{ {x / W:.6f}, {1 - y / H:.6f} }}, }}, '
           f'HorizontalJustificationNew = Input {{ Value = 3, }}, HorizontalLeftCenterRight = Input {{ Value = {anchor}, }}, '
           f'VerticalJustificationNew = Input {{ Value = 3, }}, VerticalTopCenterBottom = Input {{ Value = 1, }}, '
@@ -178,13 +181,13 @@ def build(spec_path, out, fps):
       for k, t in enumerate([e for e in el.iter() if e.tag == NS + "text"], 1):
         tools.append(textplus(f"글자_{n:02d}_{k}", t, parent, root))
         outs.append(f"글자_{n:02d}_{k}")
-      if kind == "data-move":  # (cx, cy) 기준 s배 + (dx, dy) 이동, smoothstep
+      if kind == "data-move":  # Pivot (cx, cy) 기준 s배, Center는 0.5가 제자리라 0.5 + 이동량, smoothstep
         t0, t1, dx, dy, s, cx, cy = win
         q = f"min(1, max(0, (time - {start}) / ({t1 - t0} * {fps})))"
         e = f"({q})*({q})*(3 - 2*({q}))"
         for i, src in enumerate(outs):
           tools.append(f'["이동_{n:02d}_{i}"] = Transform {{ Inputs = {{ Pivot = Input {{ Value = {{ {cx / W:.6f}, {1 - cy / H:.6f} }}, }}, '
-                       f'Center = Input {{ Expression = "Point({cx / W:.6f} + {dx / W:.6f} * {e}, {1 - cy / H:.6f} - {dy / H:.6f} * {e})", }}, '
+                       f'Center = Input {{ Expression = "Point(0.5 + {dx / W:.6f} * {e}, 0.5 - {dy / H:.6f} * {e})", }}, '
                        f'Size = Input {{ Expression = "1 + ({s} - 1) * {e}", }}, Input = Input {{ SourceOp = "{src}", Source = "Output", }}, }}, }},')
           outs[i] = f"이동_{n:02d}_{i}"
       label = esc(el.get("id") or "".join(el.itertext()).strip()[:12] or f"그림 {n}")
@@ -269,13 +272,13 @@ def selftest():
     box = '<g data-fade="0.3 0.55"><rect x="200" y="520" width="300" height="140" fill="#FFC000"/><text x="350" y="600" text-anchor="middle" font-size="28" font-weight="700" fill="#000">App "1"</text></g>'
     line = '<path d="M500 560 L790 560" fill="none" stroke="#FFFFFF" stroke-width="3" data-draw="1.0 1.3"/>'
     (d / "a.svg").write_text(head + box + line + "</svg>")
-    (d / "b.svg").write_text(head + box + line + '<text x="66" y="112" font-size="56" fill="#EBEBEB" data-move="2 2.6 0 -40 1 66 100">헤더</text></svg>')
+    (d / "b.svg").write_text(head + box + line + '<text x="66" y="112" font-size="56" fill="#EBEBEB" data-move="2 2.6 0 -40 1 66 100">헤더</text><text x="9" y="9" font-family="\'D2Coding\', monospace" font-size="24">$ ls</text></svg>')
     (d / "spec.json").write_text(json.dumps({"size": [W, H], "fps": 30, "drawings_per_second": 30, "background": "#252525",
                                              "scenes": [{"id": "s", "duration": 4, "poses": [{"svg": "a.svg", "at": 0}, {"svg": "b.svg", "at": 1.5}]}]}))
     build(d / "spec.json", d / "out", 30)
     comp = (d / "out" / "s.comp").read_text()
     for want in ('TextPlus', 'StyledText = Input { Value = "App \\"1\\""', 'Style = Input { Value = "Bold"', 'TimeStretcher', 'max(0, min(9, time',
-                 'Point(', 'Timing.At3', 'time < comp.RenderStart + 4 * 30', 'time >= comp.RenderStart + 1.5 * 30', '["Layer4.Blend"]', 'Template = MacroOperator'):
+                 'Point(0.5 + 0.000000 * ', '0.5 - -0.037037 * ', 'Pivot = Input { Value = { 0.034375, 0.907407 }', 'Timing.At3', 'Font = Input { Value = "D2Coding", }, Style = Input { Value = "Regular"', 'time < comp.RenderStart + 4 * 30', 'time >= comp.RenderStart + 1.5 * 30', '["Layer4.Blend"]', 'Template = MacroOperator'):
       assert want in comp, want
     assert comp.count("= Loader") == 2 and len(list((d / "out" / "s_layers" / "u02").glob("draw_*.png"))) == 10
     first = Image.open(d / "out" / "s_layers" / "u02" / "draw_0000.png").getchannel("A").getbbox()

@@ -45,14 +45,14 @@ disable-model-invocation: true
     ```
 
 3. **넣기.** [explainer resolve.md의 "순서"](../akbun-davinciresolve-explainer/references/resolve.md) 3~6을 따른다. 제너레이터 기본 길이를 장면 프레임 수(round(길이 × fps))로 바꾼 임시 프리셋을 적용하고, 타임라인 끝에 장면마다 `InsertFusionCompositionIntoTimeline()`, 원래 프리셋 복원·대조, 클립마다 `ImportFusionComp(<slate>/resolve/<장면 id>.comp)`. 자막 트랙은 아직 없으므로 그 문서의 자막 단계(2, 7, 8)는 건너뛴다. 장면 시작마다 파란 마커(장면 id, 주장 한 줄), 전환은 하드 컷이다.
-4. **검사.** 장면마다 마지막 빌드가 끝난 프레임과 포즈가 바뀌기 직전 프레임에서 `ExportCurrentFrameAsStill`로 스틸을 뽑고, 같은 시각의 렌더러 기준 프레임과 비교한다. 평균 픽셀 차이가 2 이하여야 한다. 첫 캡처가 검게 나오면 1초 기다려 다시 뽑는다.
+4. **검사.** 장면마다 마지막 빌드가 끝난 프레임, 포즈가 바뀌기 직전 프레임, `data-move`가 끝난 직후 프레임(있으면)에서 `ExportCurrentFrameAsStill`로 스틸을 뽑고, 같은 시각의 렌더러 기준 프레임과 비교한다. 평균 픽셀 차이가 2 이하여야 한다. 첫 캡처가 검게 나오면 1초 기다려 다시 뽑는다.
 
     ```bash
     uv run --python 3.12 <skill>/scripts/slate_resolve.py ref <slate>/spec.json <장면 id> <초> <slate>/resolve/ref.png
     uv run --python 3.12 <skill>/scripts/slate_resolve.py diff <스틸>.png <slate>/resolve/ref.png
     ```
 
-    2를 넘으면 원인을 다음 순서로 본다: 글자 크기·위치(Text+ Size·Center), 그려지기 시퀀스(Loader `TOOLIT_Clip_Length`가 시퀀스 장수인지), 포즈 구간.
+    2를 넘으면 원인을 다음 순서로 본다: 글자 크기·위치(Text+ Size·Center), 옮겨 간 단위의 자리(`이동_NN_k` Transform. Center는 0.5가 제자리), 그려지기 시퀀스(Loader `TOOLIT_Clip_Length`가 시퀀스 장수인지), 포즈 구간.
 5. **시점 컨트롤 확인.** 한 장면에서 `Timing.AtN`을 1초 앞당겨 `그리기_NN`의 `SourceTime`이나 `LayerN.Blend` 값이 그만큼 옮겨지는지 `GetInput(<입력>, <프레임>)`으로 읽고 원래 값으로 되돌린다.
 6. **녹음 뒤.** 작은 차이는 Inspector의 `등장 시점(초)`로 고친다. 장면 길이가 바뀌면 slate skill에서 시각을 다시 맞춘 뒤 2~4를 다시 하고, 같은 클립에 `ImportFusionComp`로 덮어쓴다(길이가 바뀐 장면 뒤는 다시 배치한다).
 7. **완료 보고.** 타임라인 이름·fps·길이, 장면 시작 프레임, 장면별 `diff` 값, 시점 컨트롤 확인 결과, 제너레이터 길이 복원 결과. 재생·청취처럼 확인하지 못한 것은 따로 적는다.
