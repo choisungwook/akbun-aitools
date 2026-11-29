@@ -100,10 +100,11 @@ Claude Code 화면에 정보를 더하는 hooks module입니다. Claude Code에�
 | mod | 하는 일 |
 |---|---|
 | [akbun-session-meter](mods/akbun-session-meter/README.md) | 세션 ID, 예상 비용, 토큰, 컨텍스트 사용률, 에이전트 목록, 변경 파일 diff 표시 |
+| [akbun-message-queue](mods/akbun-message-queue/README.md) | Claude가 일하는 동안 보낸 메시지를 입력창 위 대기열에 두고 Send now·Edit·Cancel 버튼으로 다룸 |
 
 ### mod 설치
 
-두 방법 중 하나를 고릅니다.
+두 방법 중 하나를 고릅니다. 아래 명령은 `akbun-session-meter` 기준이고, 다른 mod는 이름만 바꿉니다.
 
 | 방법 | 설치 위치 | 이럴 때 |
 |---|---|---|

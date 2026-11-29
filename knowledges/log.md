@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-11-29
+
+* **Created**: akbun-message-queue mod 0.1.0 keeps prompts typed while Claude works in its own queue above the prompt with clickable Send now, Edit and Cancel buttons (3-cell gaps), sending the first queued prompt when the main turn ends unaborted; the mod API cannot edit Claude Code's own queue, so it drops mid-turn composer text prompts and resubmits them. 결정 없음: 새 mod 추가뿐이고 삭제로 되돌릴 수 있음.
+
 ## 2026-11-26
 
 * **Created**: akbun-thinking plugin 1.0.0 collects short thinking principles as `akbun-thinking-<proper noun>` skills: akbun-thinking-holmes (evidence leads the conclusion, not the other way) and akbun-thinking-dennett (principle of charity before judging). 결정 없음: 새 plugin 추가뿐이고 삭제로 되돌릴 수 있음.

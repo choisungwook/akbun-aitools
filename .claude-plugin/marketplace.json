@@ -85,6 +85,12 @@
       "source": "./mods/akbun-session-meter",
       "description": "Claude Code mod — session ID, estimated cost, tokens, context window usage, the agent list and a git diff view in panes and the status line",
       "strict": true
+    },
+    {
+      "name": "akbun-message-queue",
+      "source": "./mods/akbun-message-queue",
+      "description": "Claude Code mod — holds messages typed while Claude works in a queue above the prompt with clickable Send now, Edit and Cancel buttons",
+      "strict": true
     }
   ]
 }
