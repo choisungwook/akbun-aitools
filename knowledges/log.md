@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-11-30
+
+* **Created**: akbun-draw-recap-nuri builds image-generation prompts for a light summary card (pale blue pill headers led by navy numbered circles, cream-yellow quote bubble and tip box, thin-gray-grid tables with pale green total and pale sky final rows, small flat row icons); lettering is drawn by the image model with bold rounded sans strokes, layout is left to the content; akbun-draw 1.1.16. Not tested with image models in this session. 결정 없음: 새 skill 추가뿐이고 삭제로 되돌릴 수 있음.
+
 ## 2026-11-29
 
 * **Updated**: akbun-editvideo 1.3.8 removes the `akbun` palette and `akbun` shape style from akbun-davinciresolve-explainer (they had drifted from akbun-presentation: black background and orange accent vs `#252525` and yellow) and lets specs take an external design file via `theme.design`; `scene.py design-from-tokens` builds one from a design source tokens.json (role mapping only, values stay in the source; arrowhead angle and cross stroke moved into akbun-presentation 1.3.2 `tokens.json` geometry so render.html, pptx and the explainer share them). Also fixes `lane: below` reply arrows bulging upward when they run right to left, and adds a vLLM queueing example (`references/example/ex3`). 결정 없음: 역할마다 원천 한 곳 규칙(AGENTS.md)과 ADR 0010을 적용한 것이고 라이브러리 줄 복원으로 되돌릴 수 있음.
