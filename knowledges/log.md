@@ -2,7 +2,7 @@
 
 ## 2026-11-30
 
-* **Created**: akbun-draw-recap-nuri builds image-generation prompts for a light summary card (pale blue pill headers led by navy numbered circles, cream-yellow quote bubble and tip box, thin-gray-grid tables with pale green total and pale sky final rows, small flat row icons); lettering is drawn by the image model with bold rounded sans strokes, layout is left to the content; akbun-draw 1.1.16. Not tested with image models in this session. 결정 없음: 새 skill 추가뿐이고 삭제로 되돌릴 수 있음.
+* **Created**: akbun-draw-recap-nuri builds image-generation prompts for a calm, readable summary card: fixed layout (type scale and gaps as a share of the short side, shared edges, numbered sections, pale-fill emphasis) plus per-card variation from 4 color families (by topic) and 3 shape sets (by title length); lettering is drawn by the image model; akbun-draw 1.1.16. Tables and icons only when the content needs them. Tested with two models. 결정 없음: 새 skill 추가뿐이고 삭제로 되돌릴 수 있음.
 
 ## 2026-11-29
 
