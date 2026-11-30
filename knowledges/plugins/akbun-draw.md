@@ -4,7 +4,7 @@ title: akbun-draw
 description: "Image drawing skills by akbun — image-generation prompts and editable SVGs in fixed akbun styles"
 resource: ../../plugins/akbun-draw/
 tags: [plugin]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T16:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-01T00:20:00Z }
 stale_after: 2027-02-13T00:00:00Z
 sources:
   - id: manifest
@@ -23,7 +23,7 @@ Image drawing skills by akbun — image-generation prompts and editable SVGs in 
 
 - Skills: [plugins/akbun-draw/skills/](../../plugins/akbun-draw/skills/)
 - Agent: [akbun-draw-review-loupe](../../plugins/akbun-draw/agents/akbun-draw-review-loupe.md) judges composition of result images against `akbun-draw-template-cartoon/references/composition.jsonl`
-- Camera: [akbun-draw-camera](../../plugins/akbun-draw/skills/akbun-draw-camera/SKILL.md) owns camera values in `references/cameras.jsonl`; cartoon, maru, comedy, dotori and wash load them through `scripts/camera_prompt.py`
+- Camera: [akbun-draw-camera](../../plugins/akbun-draw/skills/akbun-draw-camera/SKILL.md) owns camera values in `references/cameras.jsonl`; cartoon, maru, comedy, dotori, wash and crumb load them through `scripts/camera_prompt.py`
 - Three manifests (`.claude-plugin`, `.codex-plugin`, `.antigravity-plugin`), same `version`. Rules: [plugin-versioning](../policies/plugin-versioning.md)
 - Skill list and when to use each: README `## plugin 목록` → `### akbun-draw` table (source of truth)[^readme]
 - Choosing a draw skill: [docs/manual_draw.md](../../docs/manual_draw.md)
@@ -31,6 +31,7 @@ Image drawing skills by akbun — image-generation prompts and editable SVGs in 
 - `akbun-draw-mermaid-database-garam`: outputs Mermaid code, not an image prompt, headed by the fixed `references/theme.md` frontmatter (beige rounded nodes, terracotta text, blue pill edge labels via `themeCSS`; GRANT SQL labels are wrapped in `<code>` and drawn as plain text above the arrow because Mermaid labels carry no edge id). Line style encodes state (solid = already granted/run, dotted = SQL still to verify) and results are never drawn so readers check them in the lab.
 - `akbun-draw-folk`: like storybook-vintage, the model writes only a spec and `folk_prompt.py` assembles the prompt from `style.jsonl`/`palettes.jsonl`. Fixed style: thick impasto relief, even near-black outline around every shape and every repeated dab, flat frontal shapes with floors/tabletops as flat bands, one local color per shape, no people or text. Palette picked in order (night → `dusk`, warm-dominant day → `terracotta`, else `cobalt`); canvas `16:9` or `3:4`.
 - `akbun-draw-recap-nuri`: readable summary cards. Fixed: type scale and gaps as a share of the short side, shared edges, numbered sections, pale-fill emphasis. Varies per card: 4 color families (by topic) × 3 shape sets (by title length). Tables and icons only when the content needs them; style lines for unused parts are deleted from the prompt because leftover lines make image models draw those parts; shape-set phrases are fixed English pasted verbatim because Korean phrases in the English prompt got mixed or mistranslated
+- `akbun-draw-crumb`: the model writes only a spec and `crumb_prompt.py` assembles the prompt from `style.jsonl`/`palettes.jsonl`/`canvases.jsonl`. Fixed style: crumbly crayon outline, dry pencil fill with paper flecks, eyes without whites; eyes, brows and mouth per character from `expressions.jsonl` chosen from the input, no cheek color or comic marks, zigzag ground scribble, plain white background. A user photo is only read for clothes, hair, species, markings, pose and held objects, never passed to the image tool.
 - Decisions: [0002](../decisions/0002-reference-image-is-not-pixel-target.md), [0008](../decisions/0008-explainer-svg-reduced-to-chalkboard.md)
 
 [^manifest]: akbun-draw Claude manifest

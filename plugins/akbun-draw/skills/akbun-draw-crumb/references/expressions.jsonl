@@ -1,0 +1,16 @@
+{"id": "deadpan", "use": "입력에 감정이 없거나 무심·시큰둥·체념", "look": true, "prompt": "deadpan: eyes are half-moons with a flat cut top under one heavy lid line; brows short and level; mouth one very short straight line"}
+{"id": "happy", "use": "기쁨·만족·반가움·설렘", "look": false, "prompt": "happy: eyes are two upward-curving arcs; brows lifted in soft arches; mouth a small open U"}
+{"id": "laugh", "use": "폭소·신남", "look": false, "prompt": "laughing: eyes squeezed into two tight arcs; brows raised high and slanted outward; mouth a wide open half circle with the head tipped back"}
+{"id": "sad", "use": "슬픔·실망·서운함", "look": false, "prompt": "sad: eyes are tall drooping ovals cast down; brows tilted up at the inner ends; mouth a small downturned arc"}
+{"id": "cry", "use": "울음·오열", "look": false, "prompt": "crying: eyes shut into downward-curving arcs with one plain teardrop under each; brows steeply tilted up at the inner ends; mouth a wavy open shape"}
+{"id": "angry", "use": "화남·짜증·분노·질투·분함", "look": true, "prompt": "angry: eyes are narrow wedges cut by a slanted top edge; brows thick and slanted down to the center, touching the eyes; mouth a tight zigzag line"}
+{"id": "surprised", "use": "놀람·충격·당황", "look": true, "prompt": "surprised: eyes are wide round dots, twice as large as in a calm face; brows arched very high, well clear of the eyes; mouth a small open O"}
+{"id": "scared", "use": "무서움·불안·긴장", "look": true, "prompt": "scared: eyes are very small round dots set apart; both brows tilted up at the inner ends and wobbly; mouth a trembling wavy line"}
+{"id": "worried", "use": "걱정·초조·미안함", "look": true, "prompt": "worried: eyes are medium ovals; brows uneven, one raised and one bent up at the inner end; mouth a short crooked slanting line"}
+{"id": "sleepy", "use": "졸림·잠듦", "look": false, "prompt": "sleepy: eyes are closed flat lines with two short lashes; brows relaxed and low on the forehead; mouth a tiny open oval to one side"}
+{"id": "tired", "use": "피곤·밤샘·지침", "look": true, "prompt": "tired: eyes are half-closed ovals, each with one short sagging line beneath; brows sloping down to the outer ends; mouth a slack, slightly open flat shape"}
+{"id": "smug", "use": "우쭐·얄미움·장난", "look": true, "prompt": "smug: eyes are half-closed slits; one brow cocked high and one low; mouth a one-sided curl"}
+{"id": "focused", "use": "집중·진지·결심", "look": true, "prompt": "focused: eyes are firm round dots under a straight lid; brows drawn level and close together, low over the eyes; mouth pressed into a short firm line pulled to one side"}
+{"id": "curious", "use": "호기심·궁금·기대", "look": true, "prompt": "curious: eyes are large round dots; one brow arched up and the other relaxed; mouth a tiny closed curve, head slightly tilted"}
+{"id": "confused", "use": "헷갈림·의아·어이없음", "look": true, "prompt": "confused: eyes are unequal, one wide dot and one narrowed half-moon; brows one up, one down and bent; mouth a small squiggle"}
+{"id": "shy", "use": "부끄러움·머쓱", "look": false, "prompt": "shy: eyes are small ovals turned away and down; brows softly tilted up at the inner ends; mouth a tiny pursed curve"}
