@@ -15,13 +15,13 @@ description: >
 
 ## 출력
 
-- 카드 한 장마다 영어 프롬프트 `text` 코드 블록 하나. 그림 속 글자는 한국어 원문 그대로 넣는다.
+- 카드 한 장마다 영어 프롬프트 `text` 코드 블록 하나. 그림 속 글자는 번역하지 않고 한국어로 줄여 쓰며, 인용문·수치·고유명사는 원문 그대로 둔다.
 - 이미지는 사용자가 쓰는 이미지 생성 도구에 프롬프트 전문을 그대로 넣어 만든다.
-- 비율은 사용자가 정한 값을 쓰고, 없으면 그림 속 글자 합(공백·구역 번호·표 머리·따옴표까지 CONTENT의 표시 글자 전부)으로 정한다. 250자 이상이면 세로 5:7, 150자 이상 250자 미만이면 4:5, 150자 미만이면 1:1이다. 450자를 넘거나 구역이 4개를 넘으면 장을 나누고(450자·4개까지 한 장), 모든 장에 같은 READABILITY·STYLE·LETTERING 블록을 쓴다.
+- 비율은 사용자가 정한 값을 쓰고, 없으면 그림 속 글자 합(공백·구역 번호·표 머리·따옴표까지 CONTENT의 표시 글자 전부)으로 정한다. 250자 이상이면 세로 5:7, 150자 이상 250자 미만이면 4:5, 150자 미만이면 1:1이다. 450자를 넘거나 구역이 4개를 넘으면 장을 나누고(450자·4개까지 한 장), 모든 장에 같은 색 가족·모양 세트와 READABILITY·STYLE·LETTERING 문장을 쓰되 없는 부품의 말은 장마다 뺀다.
 
 ## 내용 고르기
 
-1. 자료를 구역 2~4개로 나눈다. 구역 하나는 번호 머리줄 하나와 부품 하나(문장, 불릿, 표, 말풍선, 팁 상자, 사진 조각)이다. 말풍선은 자기 머리줄 아래에 두고 이어지는 문장 하나를 붙일 수 있다. 머리줄 없이 둘 수 있는 것은 맨 끝의 팁 상자와, 다른 짧은 구역 옆의 사진 조각이다. 불릿 하나뿐인 구역은 만들지 않고 이웃 구역에 합친다.
+1. 카드마다 구역을 2~4개 둔다. 구역 하나는 번호 머리줄 하나와 부품 하나(문장, 불릿, 표, 말풍선, 팁 상자, 사진 조각)이다. 말풍선은 자기 머리줄 아래에 두고 이어지는 문장 하나를 붙일 수 있다. 머리줄 없이 둘 수 있는 것은 맨 끝의 팁 상자와, 다른 짧은 구역 옆의 사진 조각이다. 불릿 하나뿐인 구역은 만들지 않고 이웃 구역에 합친다.
 2. 부품은 내용이 정하고, 모든 카드에 다 쓰지 않는다. 기본은 문장과 불릿이다. 표는 항목 3개 이상의 값을 행끼리 견주거나 찾아 읽어야 할 때만 쓰고, 불릿으로 풀어도 똑같이 읽히면 쓰지 않는다. 누가 실제로 한 말이면 말풍선(글쓴이의 요약·목표는 아님), 서술이면 불릿, 글이 낸 결론이면 팁 상자. 아이콘과 그림은 뜻을 더 빨리 알게 할 때만 쓰고 자리를 채우려고 만들지 않는다. 그림이 하나도 없는 카드도 된다. 내용에 없는 부품은 만들지 않고, 문제나 원인처럼 글을 이해하는 데 필요한 사실을 빼지 않는다. 자료에 없는 값·출처도 만들지 않는다.
 3. 한 구역은 한 가지 질문에만 답하고, 머리줄은 12자(공백 포함) 이내 명사구로 쓴다. 머리줄만 읽어도 흐름이 통해야 한다.
 4. 길이(공백·문장부호 포함): 제목 12자, 부제 24자, 불릿 하나 60자·두 줄, 표 한 행의 칸 글자 합 34자(행 이름에 다른 열 값을 되풀이하지 않고, 단위나 열 뜻이 다른 값은 그 표에 넣지 않음), 말풍선 30자·두 줄, 팁 상자 60자·두 줄 이내. 불릿은 구역당 2~5개, 표는 머리 행 제외 8행·4열 이내, 한 행 합을 넘으면 열을 줄인다. 줄이더라도 불릿과 팁 상자는 앞뒤 사정(누가·왜·얼마나)이 남은 완결된 문장으로 쓴다. 토막 낱말은 읽는 사람이 다시 짜 맞춰야 해서 오히려 읽기 어렵다. 제목은 주제가 드러나는 말로 쓴다.
@@ -36,12 +36,12 @@ description: >
 | 제목 | 5.5% S, 한 줄, 카드 너비의 65% 이하 | 아주 굵게 |
 | 구역 머리줄 | 3% S | 굵게 |
 | 말풍선·팁 상자·표 강조 행 | 2.7% S | 굵게 |
-| 본문(불릿·표 칸)·부제 | 2.2% S | 보통 |
+| 본문(문장·불릿·표 칸)·부제 | 2.2% S | 보통 |
 | 각주 | 1.8% S | 보통 |
 
 - **본문은 작고 가늘게**: 굵은 글자는 위 표의 굵게 칸과 표 머리 행뿐이다. 빈자리가 남으면 글자를 키우지 않고 구역 간격과 상자 안쪽 여백을 고르게 넓혀, 마지막 부품(각주가 있으면 각주)의 아래 끝이 카드 아래 변에서 4% S 이상 7% S 이하가 되게 한다.
 - **한 줄기로 읽기**: 세로·정사각 카드는 구역을 위에서 아래로 한 열로 쌓는다. 짧은 구역 둘(사진 조각·말풍선·불릿 3개 이하)은 같은 높이로 한 행에 나란히 둘 수 있다. 가로 카드는 한 열에 들어가면 한 열, 아니면 같은 너비 두 열까지만 나눠 두 열의 끝 높이를 맞추고 팁 상자는 맨 아래 전체 너비로 둔다.
-- **같은 선에 맞추기**: 머리줄·표·판·팁 상자의 양 끝을 같은 두 선(두 열이면 열마다 두 선)에 맞춘다. 바깥 여백은 네 변 모두 4% S 이상, 상자 안쪽 여백은 3% S 이상. 말풍선만 글자 길이에 맞는 너비로 줄이고 시작 선에 맞춘다.
+- **같은 선에 맞추기**: 머리줄·문장·불릿·표·팁 상자의 양 끝을 같은 두 선(두 열이면 열마다 두 선)에 맞춘다. 바깥 여백은 네 변 모두 4% S 이상, 상자 안쪽 여백은 3% S 이상. 말풍선만 글자 길이에 맞는 너비로 줄이고 시작 선에 맞춘다.
 - **간격으로 묶기**: 머리줄과 자기 부품 사이 1.5% S, 구역 사이 3% S. 머리줄 높이 5% S, 표 행 높이 4.2% S, 줄 간격은 글자 높이의 1.5배, 불릿과 불릿 사이는 글자 높이의 1.8배. 이 항목의 값은 모두 최소값이다.
 - **겹치지 않기**: 부품끼리 겹치거나 상자 안에 다른 상자를 넣지 않는다. 말풍선 꼬리도 다른 부품에 닿지 않는다.
 - **표 정렬**: 글자 열은 왼쪽, 숫자 열은 오른쪽 정렬하되 칸 끝에 붙이지 않는다. 합계·최종 행의 이름과 아이콘도 다른 행과 같은 세로선에 맞춘다.
@@ -59,18 +59,18 @@ description: >
 | 살구 | 사람·감정·음식 | `#FCE6DA` | `#F8D0BB` | `#5A2A22` | `#EAF3F0` | `#E07A4F` |
 | 청록 | 여행·학습·그 밖 | `#DCEFF2` | `#BEE0E6` | `#143F4C` | `#F7EBDD` | `#2C8FA3` |
 
-모양 세트는 제목의 글자 수(공백 제외, 한글·영문·숫자·문장부호를 각각 한 글자로)를 3으로 나눈 나머지로 고른다. 여러 장이면 첫 장의 제목으로 센다. 프롬프트 앞에 `글자 수 → 나머지 → 세트`와 색 가족을 한 줄로 적고 그 세트 행의 모양만 쓴다.
+모양 세트는 제목의 글자 수(공백 제외, 한글·영문·숫자·문장부호를 각각 한 글자로)를 3으로 나눈 나머지로 고른다. 여러 장이면 첫 장의 제목으로 센다. `글자 수 → 나머지 → 세트`와 색 가족을 코드 블록 밖에 한 줄로 적고(이미지 생성 도구에는 넣지 않음) 그 세트 행의 모양만 쓴다.
 
 | 나머지 | 세트 | 머리줄 | 팁 상자 | 불릿 표시 | 표 |
 |---|---|---|---|---|---|
 | 0 | 밑줄 | 면 없이 진한 큰 숫자와 제목, 아래에 양 끝까지 가는 중간 면 색 선, 숫자 밑 부분만 두껍게 | 메모 면 상자, 시작 변에 두꺼운 점 색 막대, 작은 깃발(선택) | 작은 꽉 찬 네모 | 가로선만, 세로선·외곽선 없음 |
-| 1 | 꼬리표 | 글자 길이에 맞는 옅은 면 탭, 안에 모서리 둥근 네모 번호, 탭 아래 양 끝까지 가는 선 | 메모 면 쪽지, 위 모서리 하나 접힘, 작은 핀(선택) | 작은 체크 | 둥근 외곽선, 세로선 없음, 한 행씩 아주 옅은 줄무늬 |
+| 1 | 꼬리표 | 글자 길이에 맞는 옅은 면 탭, 안에 모서리 둥근 진한 네모와 흰 숫자, 탭 아래 양 끝까지 가는 선 | 메모 면 쪽지, 위 모서리 하나 접힘, 작은 핀(선택) | 작은 체크 | 둥근 외곽선, 세로선 없음, 한 행씩 아주 옅은 줄무늬 |
 | 2 | 칸 | 전체 너비 옅은 면 띠, 제목 앞 한쪽에만 띠 높이 그대로인 진한 네모 칸과 흰 숫자, 모서리 살짝 둥글게 | 흰 상자에 점 색 점선 외곽선, 작은 돋보기(선택) | 짧은 가로줄 | 외곽선과 가는 칸 선 |
 
 ## 공통 스타일
 
-- 바탕은 흰색 `#FFFFFF`(카드 면적 55% 이상). 본문 글자는 `#1A1A1A`, 굵은 글자는 색 가족의 진한 글자색, 선과 외곽선은 `#C3C8CC` 1px.
-- 강조는 옅은 면으로 하고, 강조하려고 다른 색 글자를 쓰지 않는다. 채도 높은 색은 점 색(불릿·막대·점선·번호 네모·아이콘)뿐이다. 아이콘은 점 색과 진한 글자색 두 색의 플랫, 본문 글자 높이의 1.4배 이하.
+- 바탕은 흰색 `#FFFFFF`(카드 면적 55% 이상). 본문 글자는 `#1A1A1A`, 굵은 글자는 색 가족의 진한 글자색, 모양 세트가 색을 정하지 않은 선과 외곽선은 `#C3C8CC`, 두께 약 0.1% S.
+- 강조는 옅은 면으로 하고, 강조하려고 다른 색 글자를 쓰지 않는다. 채도 높은 색은 점 색(불릿·막대·점선·아이콘)뿐이다. 아이콘은 점 색과 진한 글자색 두 색의 플랫, 본문 글자 높이의 1.4배 이하.
 - 표 머리 행은 중간 면. 항목을 더한 값의 행은 옅은 면, 독자가 가져갈 마지막 값의 행은 메모 면에 굵은 글자. 표마다 많아야 한 행씩이고 그런 값이 없으면 쓰지 않는다. 행 앞 아이콘은 행마다 뜻이 다른 그림이 바로 떠오를 때만 모든 행에 하나씩 두고, 같은 아이콘을 되풀이하게 되면 모두 뺀다.
 - 제목과 부제는 시작 선에 왼쪽 정렬. 부제는 면 없이 보통 굵기 한 줄, 제목 아래. 제목 끝의 플랫 아이콘은 선택이고 하나만(높이는 제목의 1.3배 이하, 로고·브랜드 금지). 그 밖의 장식은 쓰지 않는다.
 - 말풍선은 메모 면 둥근 사각형(반지름은 짧은 변의 약 15%)과 바깥 아래쪽 작은 삼각 꼬리 하나, 큰따옴표 포함. 문장과 불릿은 상자 없이 흰 바탕에 바로 쓰고 넘어간 줄은 앞줄 글자 시작에 맞춘다. 팁 상자 글자는 왼쪽 정렬.
@@ -88,19 +88,26 @@ Create a clean, calm, flat digital summary card that reads like a well-organized
 CONTENT (render exactly these strings, spelled exactly as given, and no other text)
 - Title: "[title]"; subtitle: "[subtitle]"[optional: ; small flat icon after the title: [object]]
 - Section: number "[n]", header "[header]"
-  - plain sentences "[...]" / speech bubble "“[quote]”" / table with columns "[col1]" | "[col2]" and rows [optional icon + label | value]; total row [...]; final row [...] / bullets "[...]" / tip box "[...]" / the attached image as an unchanged rounded photo fragment
+  [keep exactly one of the next lines; a speech bubble may keep one plain sentence after it]
+  - plain sentences "[...]"
+  - bullets "[...]" / "[...]"
+  - table with columns "[col1]" | "[col2]" and rows [optional icon + label | value]; [if used: total row ...; final row ...]
+  - speech bubble "“[quote]”"
+  - tip box "[...]"
+  - the attached image as an unchanged rounded photo fragment
+- [only if used without a header: closing tip box "[...]"]
 - Footnote at bottom right: "[note]"
 
 ARRANGEMENT
 [Order and placement of the sections for this content.]
 
 READABILITY
-A quiet reading document, not a poster. Never enlarge text to fill the card; spread spare room evenly over section gaps and padding so the last element ends 4-7% of the short side above the bottom edge. Letter heights as a share of the card's short side: title 5.5% on one line and at most 65% of the card width, section headers 3%, speech bubble, tip box and highlighted table rows 2.7%, subtitle, body text and other table cells 2.2%, footnote 1.8%. Only the title, section headers, bubble, tip box, table header and highlighted table rows are bold; everything else is regular weight, clearly lighter. Headers, tables, bullet text blocks and tip boxes (not the speech bubble) share the same left edge and the same right edge within each column; parts placed side by side have equal height. At least 4% clear margin on all four sides and 3% padding inside boxes. Header height at least 5%; at least 1.5% gap from a header to its own part and 3% between sections. Table rows at least 4.2% tall; line pitch 1.5 times letter height, 1.8 times between bullets. Nothing overlaps and no box sits inside another box.
+A quiet reading document, not a poster. Never enlarge text to fill the card; spread spare room evenly over section gaps and padding so the last element ends 4-7% of the short side above the bottom edge. Letter heights as a share of the card's short side: title 5.5% on one line and at most 65% of the card width, section headers 3%, speech bubble, tip box and highlighted table rows 2.7%, subtitle, plain sentences, bullets and other table cells 2.2%, footnote 1.8%. Only the title, section headers, bubble, tip box, table header and highlighted table rows are bold; everything else is regular weight, clearly lighter. Headers, tables, plain sentences, bullet text blocks and tip boxes (not the speech bubble) share the same left edge and the same right edge within each column; parts placed side by side have equal height. At least 4% clear margin on all four sides and 3% padding inside boxes. Header height at least 5%; at least 1.5% gap from a header to its own part and 3% between sections. Table rows at least 4.2% tall; line pitch 1.5 times letter height, 1.8 times between bullets. Nothing overlaps and no box sits inside another box.
 
 STYLE
 Palette: pale fill [pale], mid fill [mid], deep ink [deep], note fill [note], accent [accent], hairlines #C3C8CC, body text #1A1A1A. Emphasis comes from pale fills, not colored text.
 Title and regular-weight subtitle left-aligned, no shape behind them.
-Section headers: [header shape of the chosen set]; each number and each string appears exactly once.
+Section headers: [header shape of the chosen set]; each CONTENT entry is drawn exactly once, and equal values in different entries are all kept.
 Plain sentences: regular weight, directly on white, no box.
 Bullets: [bullet mark of the chosen set] in accent, text directly on white with no panel, wrapped lines aligned with the first line's text.
 Table: [table lines of the chosen set], mid-fill header row, left-aligned labels, right-aligned numbers kept away from the cell edge. [if used: total row in pale fill, final row in note fill, labels aligned with the rows above] [if used: one small flat two-tone (accent and deep ink) icon before each row label on one vertical line]
@@ -111,7 +118,7 @@ LETTERING
 Letters are drawn as part of the image: plain, even-width upright sans strokes with only slightly softened ends and normal spacing, like clear printed notes; not chubby, not rounded-bubbly. Deep ink for bold text, near-black for regular text.
 
 DO NOT
-No extra text, no misspelled or invented characters, no oversized lettering, no logos or brand icons, no people's faces, no icons or illustrations beyond those listed, no gradients, no shadows, no paper texture, no dark background.
+No extra text, no misspelled or invented characters, no oversized lettering, no logos or brand icons, no people's faces, no icons or illustrations beyond those described above, no gradients, no shadows, no paper texture, no dark background.
 ```
 
 ## 완료 전 확인
