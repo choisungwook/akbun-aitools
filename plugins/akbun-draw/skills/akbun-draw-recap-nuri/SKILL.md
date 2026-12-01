@@ -59,13 +59,15 @@ description: >
 | 살구 | 사람·감정·음식 | `#FCE6DA` | `#F8D0BB` | `#5A2A22` | `#EAF3F0` | `#E07A4F` |
 | 청록 | 여행·학습·그 밖 | `#DCEFF2` | `#BEE0E6` | `#143F4C` | `#F7EBDD` | `#2C8FA3` |
 
-모양 세트는 제목의 글자 수(공백 제외, 한글·영문·숫자·문장부호를 각각 한 글자로)를 3으로 나눈 나머지로 고른다. 여러 장이면 첫 장의 제목으로 센다. `글자 수 → 나머지 → 세트`와 색 가족을 코드 블록 밖에 한 줄로 적고(이미지 생성 도구에는 넣지 않음) 그 세트 행의 모양만 쓴다.
+모양 세트는 제목의 글자 수(공백 제외, 한글·영문·숫자·문장부호를 각각 한 글자로)를 3으로 나눈 나머지로 고른다. 여러 장이면 첫 장의 제목으로 센다. 눈대중으로 틀리기 쉬우니 공백을 지운 제목을 먼저 쓰고 그 글자마다 번호를 붙여 세고(예: `첫 달 예산, 끝 → 첫달예산,끝 → 첫1 달2 예3 산4 ,5 끝6 → 나머지 0 → 밑줄`), 이 줄과 색 가족을 코드 블록 밖에 적는다(이미지 생성 도구에는 넣지 않음). 아래 영어 구절은 옮기거나 줄이지 않고 고른 세트 행의 것을 그대로 틀에 붙인다.
 
-| 나머지 | 세트 | 머리줄 | 팁 상자 | 불릿 표시 | 표 |
+| 나머지 | 세트 | header | tip | bullet | table |
 |---|---|---|---|---|---|
-| 0 | 밑줄 | 면 없이 진한 큰 숫자와 제목, 아래에 양 끝까지 가는 중간 면 색 선, 숫자 밑 부분만 두껍게 | 메모 면 상자, 시작 변에 두꺼운 점 색 막대, 작은 깃발(선택) | 작은 꽉 찬 네모 | 가로선만, 세로선·외곽선 없음 |
-| 1 | 꼬리표 | 글자 길이에 맞는 옅은 면 탭, 안에 모서리 둥근 진한 네모와 흰 숫자, 탭 아래 양 끝까지 가는 선 | 메모 면 쪽지, 위 모서리 하나 접힘, 작은 핀(선택) | 작은 체크 | 둥근 외곽선, 세로선 없음, 한 행씩 아주 옅은 줄무늬 |
-| 2 | 칸 | 전체 너비 옅은 면 띠, 제목 앞 한쪽에만 띠 높이 그대로인 진한 네모 칸과 흰 숫자, 모서리 살짝 둥글게 | 흰 상자에 점 색 점선 외곽선, 작은 돋보기(선택) | 짧은 가로줄 | 외곽선과 가는 칸 선 |
+| 0 | 밑줄 | `a large bare deep-ink number followed by the header text, placed directly on white with no fill and no box behind them; under them one thin mid-fill line across the full column width, thicker only under the number` | `a note-fill rectangle with one thick accent bar along its starting edge, no folded corner, no outline` | `a small solid square` | `thin horizontal lines only, no vertical lines, no outer border` |
+| 1 | 꼬리표 | `a short pale-fill tab that ends right after the header text and leaves the rest of the row white, holding a rounded deep-ink square with a white number; under the tab one separate thin line across the full column width` | `a note-fill paper note with one top corner folded over, no accent bar, no outline` | `a small check mark` | `a rounded outer border, no vertical lines, very pale stripes on every other row` |
+| 2 | 칸 | `a pale-fill band across the full column width with slightly rounded corners; one deep-ink square cell as tall as the band, at the band's starting edge only, holds a white number, and the header text follows it` | `a white box with a dotted accent outline, no fill, no accent bar, no folded corner` | `a short horizontal dash` | `an outer border and thin cell lines` |
+
+팁 상자에 작은 그림이 뜻을 더하면 세트에 맞는 하나만 tip 문구 끝에 붙인다: 밑줄 `, with a small flag`, 꼬리표 `, with a small pin`, 칸 `, with a small magnifier`.
 
 ## 공통 스타일
 
@@ -107,12 +109,12 @@ A quiet reading document, not a poster. Never enlarge text to fill the card; spr
 STYLE
 Palette: pale fill [pale], mid fill [mid], deep ink [deep], note fill [note], accent [accent], hairlines #C3C8CC, body text #1A1A1A. Emphasis comes from pale fills, not colored text.
 Title and regular-weight subtitle left-aligned, no shape behind them.
-Section headers: [header shape of the chosen set]; each CONTENT entry is drawn exactly once, and equal values in different entries are all kept.
+Section headers: [header phrase of the chosen set]; each CONTENT entry is drawn exactly once, and equal values in different entries are all kept.
 Plain sentences: regular weight, directly on white, no box.
-Bullets: [bullet mark of the chosen set] in accent, text directly on white with no panel, wrapped lines aligned with the first line's text.
-Table: [table lines of the chosen set], mid-fill header row, left-aligned labels, right-aligned numbers kept away from the cell edge. [if used: total row in pale fill, final row in note fill, labels aligned with the rows above] [if used: one small flat two-tone (accent and deep ink) icon before each row label on one vertical line]
+Bullets: [bullet phrase of the chosen set] in accent, text directly on white with no panel, wrapped lines aligned with the first line's text.
+Table: [table phrase of the chosen set], mid-fill header row, left-aligned labels, right-aligned numbers kept away from the cell edge. [if used: total row in pale fill, final row in note fill, labels aligned with the rows above] [if used: one small flat two-tone (accent and deep ink) icon before each row label on one vertical line]
 Speech bubble: note-fill rounded rectangle only as wide as its text needs, starting at the left edge, one small triangular tail pointing outside below.
-Tip box: [tip shape of the chosen set], left-aligned text.
+Tip box: [tip phrase of the chosen set], left-aligned text.
 
 LETTERING
 Letters are drawn as part of the image: plain, even-width upright sans strokes with only slightly softened ends and normal spacing, like clear printed notes; not chubby, not rounded-bubbly. Deep ink for bold text, near-black for regular text.
@@ -128,11 +130,12 @@ No extra text, no misspelled or invented characters, no oversized lettering, no 
 - 그림 속 글자가 정확한 문자열로 모두 있고 길이 한도를 지켰는가? 글자 수 합에 맞는 비율인가?
 - 불릿과 팁 상자가 그것만 읽어도 뜻이 통하는 문장인가?
 - 구역마다 번호 머리줄 하나와 부품 하나인가? 내용에 없는 부품·값이 없는가? 표와 아이콘을 하나씩 빼 보고 똑같이 읽히면 뺐는가?
-- 색 가족을 주제로, 모양 세트를 제목 글자 수로 골랐는가? 다른 가족·세트의 값이 섞이지 않았는가? CONTENT에 없는 부품의 말이 STYLE·READABILITY에 남지 않았는가?
+- 색 가족을 주제로, 모양 세트를 제목 글자 수로 골랐는가? STYLE의 세트 구절이 표와 한 글자도 다르지 않은가? CONTENT에 없는 부품의 말이 STYLE·READABILITY에 남지 않았는가?
 - 폰트 이름, 로고, 사람 얼굴이 없는가? 알려진 서비스 화면과 닮지 않았는가?
 
 이미지를 만든 뒤, 하나라도 어긋나면 같은 프롬프트로 다시 생성한다. 한글이 계속 틀리면 문구를 줄인다.
 
 - 본문이 제목 높이의 절반보다 작고, 본문과 굵은 글자가 한눈에 구분되는가?
+- 머리줄과 팁 상자가 고른 세트의 모양인가?
 - 머리줄·표·상자의 양 끝이 맞고, 겹치거나 카드 밖으로 잘린 것이 없는가?
 - 한글·숫자가 프롬프트와 한 글자도 다르지 않고, 같은 글자나 프롬프트에 없는 부품이 더 그려지지 않았는가?
