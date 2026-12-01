@@ -243,6 +243,7 @@ CLAUDE_CONFIG_DIR="$CLAUDE_DIR" claude plugin uninstall akbun-session-meter@akbu
 </tr>
 <tr>
 <td><a href="./plugins/akbun-draw/skills/akbun-draw-recap-nuri/SKILL.md"><img src="./imgs/akbun-draw-recap-nuri.jpg" alt="akbun-draw-recap-nuri" width="260"></a><br><code>akbun-draw-recap-nuri</code></td>
+<td><a href="./plugins/akbun-draw/skills/akbun-draw-crumb/SKILL.md"><img src="./imgs/akbun-draw-crumb.jpg" alt="akbun-draw-crumb" width="260"></a><br><code>akbun-draw-crumb</code></td>
 </tr>
 </table>
 
@@ -332,6 +333,7 @@ $akbun-davinciresolve-explainer 이 대본을 akbun 발표 디자인(akbun-prese
 | [akbun-draw-sena](./plugins/akbun-draw/skills/akbun-draw-sena/) | 사람 없는 장면을 바랜 옛 필름 사진처럼 담은 이미지가 필요할 때 |
 | [akbun-draw-storybook-vintage](./plugins/akbun-draw/skills/akbun-draw-storybook-vintage/) | 사물·동물 장면을 옛 그림책 수채 삽화처럼 그린 이미지가 필요할 때 |
 | [akbun-draw-folk](./plugins/akbun-draw/skills/akbun-draw-folk/) | 장면을 두꺼운 물감과 짙은 윤곽선의 소박한 유화처럼 그린 이미지가 필요할 때 |
+| [akbun-draw-crumb](./plugins/akbun-draw/skills/akbun-draw-crumb/) | 사람·동물의 한 순간을 입력한 감정에 맞는 표정으로 흰 배경 위 크레용 낙서로 그린 이미지가 필요할 때 |
 | [akbun-draw-gaon](./plugins/akbun-draw/skills/akbun-draw-gaon/) | 가는 펜 선으로 세부 많은 건물과 얼굴 없는 작은 인물이 있는 거리·장소 풍경을 낮이나 밤으로 그리고 싶을 때 |
 | [akbun-draw-title-nib](./plugins/akbun-draw/skills/akbun-draw-title-nib/) | 이미 있는 그림에 옛 그림책 표지 같은 손글씨 제목을 그려 넣고 싶을 때 |
 | [akbun-draw-title-pastel](./plugins/akbun-draw/skills/akbun-draw-title-pastel/) | 그림이나 사진 위에 크레용으로 덧그린 듯한 굵은 손글씨 제목을 넣고 싶을 때 |

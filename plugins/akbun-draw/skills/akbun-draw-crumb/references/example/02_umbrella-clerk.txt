@@ -1,0 +1,15 @@
+A small hand-drawn doodle in crayon and dry colored pencil, flat 2D, plain and unfussy. square 1:1.
+
+MOMENT: A clerk discovers that the umbrella has just flipped inside out.
+
+CHARACTERS (1): 1. a clerk with a short black bob, a sage raincoat and rubber boots, lifts the ruined umbrella with both hands. EXPRESSION surprised: eyes are wide round dots, twice as large as in a calm face; brows arched very high, well clear of the eyes; mouth a small open O. Looking at the ruined umbrella.
+
+PROPS (nothing else): an inside-out umbrella.
+
+COLORS: paper #FFFFFF; ink #3A2C24; skin #F3DCC6; wood #DEBA96; stone #8E8A86; sage #A9B08C; mauve #C3A6C0; butter #E8CB78; floor #B4B4B4; smudge #E9A08C. Any other color is faded to the same softness.
+
+STYLE: Outlines are crumbly crayon strokes in warm dark #3A2C24, about 6 px at 1080 px width, never pure black, with a dry grainy edge and a few short breaks. Inner lines such as folds and patterns are about half that weight. No smooth vector lines. People and upright animals are about two heads tall: a big head wider than the shoulders, short limbs, blunt simple hands and feet. Four-legged animals keep their true ears, muzzle and markings but are simplified into one rounded, compact mass. Faces are drawn with few strokes but clearly readable: each character has exactly the eye shape, brows and mouth given in its own EXPRESSION, exaggerated enough to tell apart at a glance, and no two different expressions may look alike. Open eyes are solid #3A2C24 shapes with no white of the eye and one tiny paper-colored dot placed on the side the character is looking toward; closed eyes are single strokes. Cheeks are left uncolored; only the tip of the nose has one small #E9A08C smudge. Each area is one muted color rubbed in with dry pencil so tiny flecks of the white paper show through. Use the object's true color, faded one step. No gradients, no gloss, no modeled shadows. Instead of a soft cast shadow, there is one quick zigzag scribble in #B4B4B4 right under whatever touches the ground. The whole background is pure white #FFFFFF, flat and even from edge to edge, not cream, ivory, pink or grey, with no paper texture, tint or vignette: no walls, rooms, sky, panels or colored shapes. Screens, signs, papers and packaging have blank plain surfaces with no icons, marks or symbols, even on a test sheet or a computer. No comic marks at all: no surprise ticks, sweat, sparkles, hearts, music notes or sleep marks. Emotion shows only through eyes, brows, mouth and posture; teardrops appear only where an EXPRESSION names them.
+
+TEXT: no words, letters or numbers anywhere.
+
+DO NOT: no photographic or realistic faces, no 3D, no smooth vector look, no gradients, no scenery even if the moment names a place, time or weather, no white eyeballs, no cheek blush, no existing mascots or known cartoon characters, no signature, no watermark.
