@@ -44,6 +44,7 @@
 | 여행지 거리를 카메라 스냅 사진이나 짧은 반복 영상으로 보여 주고 싶음 | [akbun-draw-juno](../plugins/akbun-draw/skills/akbun-draw-juno/SKILL.md) | 무광 베이지·올리브 색 보정, 얼굴 없는 뒷모습 인물 거리 스냅 프롬프트와 2×2 시트를 이은 mp4(spec을 스크립트가 조립·채점) |
 | 다정한 제목 한 줄과 그 뒤 웃긴 속사정을 보여 주는 개그 한 컷을 원하는 그림체로 그리고 싶음 | [akbun-draw-template-comedy](../plugins/akbun-draw/skills/akbun-draw-template-comedy/SKILL.md) | 고른 akbun-draw 그림체로 한국어 제목과 두 캐릭터 무표정 개그 한 컷 프롬프트(spec을 스크립트가 조립·검사) |
 | 논문·학습 자료를 이미지와 설명 대본으로 바꾸고 싶음 | [akbun-draw-learning-mono](../plugins/akbun-draw/skills/akbun-draw-learning-mono/SKILL.md) | 흑백 16:9 학습 이미지와 대본 |
+| 글·스크린샷·표 자료를 한 장에서 훑어 읽는 요약 카드로 만들고 싶음 | [akbun-draw-recap-nuri](../plugins/akbun-draw/skills/akbun-draw-recap-nuri/SKILL.md) | 작은 본문과 고른 여백으로 읽히는 요약 카드 이미지 생성 프롬프트. 레이아웃은 같고 색 가족 4개·모양 세트 3개로 변주. 글자도 이미지 모델이 직접 씀 |
 | IT·여행 글이나 영상의 유튜브·티스토리 썸네일을 포스터처럼 만들고 싶음 | [akbun-draw-thumbnail-retro](../plugins/akbun-draw/skills/akbun-draw-thumbnail-retro/SKILL.md) | 70년대 필름 사진 위 레트로 디스플레이 글자 썸네일 프롬프트(16:9·1:1) |
 | 블로그·유튜브 썸네일을 흰 종이 낙서 그림으로 만들고 싶음 | [akbun-draw-thumbnail-doodle](../plugins/akbun-draw/skills/akbun-draw-thumbnail-doodle/SKILL.md) | 낙서 그림체 썸네일 프롬프트(16:9·4:3), 요청 시 이미지 생성 도구로 만들어 ~/Downloads에 저장 |
 | 시스템 구조·개념을 설명 영상·슬라이드용 16:9 그림 한 장으로 만들고 싶음 | [akbun-draw-chalkboard](../plugins/akbun-draw/skills/akbun-draw-chalkboard/SKILL.md) | 1920×1080 SVG 코드. 다크 그린 칠판 위 분필 선 그림체(`styles/chalkboard.json`)만 고정하고 배치는 내용이 정함 |
