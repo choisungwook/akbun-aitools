@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-03
+
+* **Updated**: akbun-draw-diagram-haru lettering changed from rounded uneven hand-lettering to clean upright sans-serif printed strokes like a report or presentation slide, with Korean hangul in the same even strokes as English and slightly heavier shape names; outlines stay hand-drawn; no font name in the prompt (image model draws the letters); akbun-draw 1.1.18. 결정 없음: style.jsonl 한 줄 변경이고 되돌리기 쉬움.
+
 ## 2026-12-01
 
 * **Created**: akbun-draw-crumb builds crayon-doodle prompts (crumbly outline, eyes without whites, per-character expression from `expressions.jsonl`, two-heads-tall bodies, plain white background, no comic marks) from a spec via `crumb_prompt.py`; one palette, canvas `square`/`portrait`/`wide`, optional hand-lettered caption; camera values and lettering text come from akbun-draw-camera and akbun-draw-template-cartoon; akbun-draw 1.1.17. 결정 없음: 새 skill 추가뿐이고 삭제로 되돌릴 수 있음.
