@@ -2,7 +2,7 @@
 
 ## 2026-12-03
 
-* **Updated**: akbun-draw-diagram-haru lettering changed from rounded uneven hand-lettering to clean upright sans-serif printed strokes like a report or presentation slide, with Korean hangul in the same even strokes as English and slightly heavier shape names; outlines stay hand-drawn; no font name in the prompt (image model draws the letters); akbun-draw 1.1.18. 결정 없음: style.jsonl 한 줄 변경이고 되돌리기 쉬움.
+* **Updated**: akbun-draw-diagram-haru lettering changed from rounded uneven hand-lettering to clean upright even-weight printed strokes without stroke-end hooks like a report or presentation slide, with Korean hangul in the same even strokes as English and slightly heavier shape names; outlines stay hand-drawn; no font name in the prompt (image model draws the letters); akbun-draw 1.1.18. 결정 없음: style.jsonl 한 줄 변경이고 되돌리기 쉬움.
 
 ## 2026-12-01
 
