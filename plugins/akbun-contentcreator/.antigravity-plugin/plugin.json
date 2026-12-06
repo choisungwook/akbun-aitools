@@ -1,8 +1,8 @@
 {
   "name": "akbun-contentcreator",
   "displayName": "akbun Content Creator",
-  "version": "1.0.1",
-  "description": "Content creation skills for the faceless study channel 악분일상 — pick experiment-sized video topics, turn Obsidian study notes into problem→expectation→experiment→result scripts with 15-second hooks, interview the creator and critique a script against viewer expectation, choose which script segments become motion graphics and fix their style, run the video workflow from script to edit and upload, and build the upload kit from a finished script: honest titles and thumbnail text, a Tistory post cross-linked with the video, and under-60-second Shorts",
+  "version": "1.0.2",
+  "description": "Content creation skills for the faceless study channel 악분일상 — pick experiment-sized video topics, turn Obsidian study notes into problem→expectation→experiment→result scripts with 15-second hooks, interview the creator and critique a script against viewer expectation, plan motion-graphics scenes from a script with layered assets, prompts and transitions, render intent-first paper-collage scenes from a four-frame sketch, run the video workflow from script to edit and upload, and build the upload kit from a finished script: honest titles and thumbnail text, a Tistory post cross-linked with the video, and under-60-second Shorts",
   "author": {
     "name": "akbun",
     "url": "https://github.com/choisungwook"

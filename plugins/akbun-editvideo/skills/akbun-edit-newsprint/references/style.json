@@ -1,0 +1,27 @@
+{
+  "id": "newsprint",
+  "concept": "공식문서의 인용 문단을 신문 기사 조각처럼 흑백 잉크로 바꿔 신문지 위에 깊이를 두고 흩어 놓고, 종이가 찢기듯 드러난 기사에 형광펜을 긋는 다큐멘터리 지면 연출. 초당 12장으로 끊고, 깜빡임·결·렌즈 휨으로 영사기 화면처럼 보이게 한다.",
+  "canvas": {"width": 1920, "height": 1080, "fps": 30},
+  "motion": {"fps": 12},
+  "paper": {"color": "#e6dfcf", "blotch": 10, "fiber": 7, "rule": "#cfc6b2", "columns": 6, "far_z": 2400, "size": [2700, 1600]},
+  "ink": {"color": "#1d1b18", "levels": [80, 215], "spread": 0.7, "grain": 0.18, "res": 1.6, "pad": 10},
+  "camera": {"focal": 1000, "drift": 0.04, "pull_from": 1.35, "push_dur": 0.8},
+  "reveal": {"dur": {"tear": 0.5, "ink": 0.7}, "jag": 0.07, "seed": 11},
+  "marks": {
+    "highlight": {"color": "#f2cd36", "opacity": 0.9, "rough": 3.0, "pad": 4, "dur": 0.6},
+    "pen": {"color": "#c8283c", "width": 7, "dur": {"underline": 0.5, "circle": 0.7}},
+    "seed": 5
+  },
+  "dof": {"per_z": 0.009, "max": 9},
+  "fx": {
+    "flash": {"gain": 1.9, "rise": 0.08, "fall": 0.2},
+    "breath": {"lead": 0.4, "radius": 6},
+    "flicker": {"fps": 6, "amp": 0.035},
+    "barrel": 0.05,
+    "smudge": {"opacity": 0.22, "wiggle": 10},
+    "grain": {"amount": 9, "frames": 6},
+    "vignette": 0.38
+  },
+  "match": {"word_h": 100, "left": 0.333, "hold": 0.33, "hl_dur": 0.4, "hl_pad": 14, "blur": 8, "feather": 160, "wiggle": 5, "max_upscale": 3.0, "min_cuts": 2, "max_cuts": 6},
+  "checks": {"intent_max_chars": 60, "marks_per_clip": 2, "min_box": 20, "min_text_px": 44, "onscreen": 0.95, "max_gap": 3.5, "flash_every": 5.0, "cue_window": [1.0, 0.3], "tail_min": 0.5, "read_cps": 6.5}
+}
