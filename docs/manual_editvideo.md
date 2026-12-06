@@ -84,13 +84,13 @@
 
 ## 재사용 자막 템플릿
 
-`$akbun-davinciresolve-make-caption`에 문구·표시 시간을 준다. 외형 지정이 없으면 `Akbun Cinema`가 기본이다. 하단 중앙·흰 글자·검은 외곽선이며 애니메이션·효과음은 없다. Source Han Sans KR Regular, 한 줄 우선·최대 두 줄을 사용하고 대표 자막의 가독성을 확인한다. 타이핑·키워드를 요청하면 참고 영상/구간을 줄 수 있다. AI가 `/tmp`에 직접 캡처해 글자 공개 순서·정렬·색을 분석한다. 문장형 `Akbun Typewriter`와 큰 세리프 키워드형 `Akbun Keyword`는 Text+·도형으로 구성해 문구와 강조를 다시 편집할 수 있다.
+`$akbun-davinciresolve-make-caption`에 문구·표시 시간을 준다. 외형 지정이 없으면 `Akbun Cinema`가 기본이다. 하단 중앙·흰 글자·검은 외곽선이며 애니메이션·효과음은 없다. Source Han Sans KR Regular, 한 줄(약 32자)을 사용하고 대표 자막의 가독성을 확인한다. 타이핑·키워드를 요청하면 참고 영상/구간을 줄 수 있다. AI가 `/tmp`에 직접 캡처해 글자 공개 순서·정렬·색을 분석한다. 문장형 `Akbun Typewriter`와 큰 세리프 키워드형 `Akbun Keyword`는 Text+·도형으로 구성해 문구와 강조를 다시 편집할 수 있다.
 
 템플릿만 요청하면 `~/Downloads/Akbun-Caption/<내용해시>/`의 `.drfx`·setting 3개·`readme.md` 사용설명서를 받는다. Finder에서 더블클릭해 Resolve에 설치하고 Edit → Effects → Titles에서 찾아 본편 위의 별도 비디오 트랙에 드래그한다. 이 설치는 다음 프로젝트에도 유지되며 폰트는 별도다. 원본 패키지는 백업한다.
 
 Inspector에서 문구·위치·크기와 밑줄/원의 Visibility를 조절한다. 문장형 Reveal Duration은 클립 길이에 대한 비율이며 기본 0.65다. 타이핑·키워드의 글꼴은 오뮤 다예쁨체·나눔명조를 기본으로 확인하고 OFL 대안으로 나눔손글씨 펜을 안내한다. 문구 변경 뒤 강조 위치는 다시 맞춘다. Epidemic Sound 연결이 안 되면 효과음의 분·초·길이·검색어·오디오 트랙을 채팅으로 받는다.
 
-"자막 트랙", "SRT", "렌더 시 자막 굽기"를 말하면 Text+ 대신 Resolve Subtitle 트랙을 쓴다. 전사를 표준어로 다듬고 1초 미만 cue는 이웃 cue와 합쳐 최대 2줄로 표시한다. Track 스타일(Gmarket Sans Medium, Position Y 175, 반투명 검정 배경)을 트랙 전체에 적용한다. 빈 최종 타임라인에 SRT를 먼저 넣고 편집본을 중첩하며, 내부 타임라인 자막은 지워 이중 burn-in을 막는다.
+"자막 트랙", "SRT", "렌더 시 자막 굽기"를 말하면 Text+ 대신 Resolve Subtitle 트랙을 쓴다. 전사를 표준어로 다듬되 시제는 발화 그대로 두고, 자막은 한 줄(약 32자)로 최소 3초·최대 5초 표시한다. Track 스타일(Gmarket Sans Medium, 자막 중심이 하단에서 10~15% 위, 반투명 검정 배경)을 트랙 전체에 적용한다. 편집된 타임라인에 SRT를 넣으면 끝에 붙으므로 `MoveItems`로 제자리에 옮기고, 컷을 바꾸면 단어 전사를 새 컷에 다시 매핑해 SRT를 교체한다. 중첩 타임라인을 쓰면 내부 타임라인 자막은 지워 이중 burn-in을 막는다.
 
 호출명 변경: `davinciresolve-caption-template`·`akbun-davinciresolve-caption-template` → `akbun-davinciresolve-make-caption`. 여행 자막 `davinciresolve-subtitle-travelnote`와 대사 자막 `davinciresolve-subtitle-devtalk`는 이 스킬로 합쳤다. 이전 호출명 대신 새 이름을 사용한다.
 

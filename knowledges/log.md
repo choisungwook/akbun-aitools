@@ -2,6 +2,8 @@
 
 ## 2026-12-06
 
+* **Updated**: akbun-davinciresolve-make-caption captions are one line (about 32 chars, two-line captions read as noise), keep the spoken tense instead of paraphrasing, and restore key words the transcript dropped; dialogue cues show 3 to 5 s and close gaps under 8 frames; subtitle track mode moves SRT items appended at the track end with `Timeline.MoveItems` (21.2.1), places the caption center 10 to 15% above the bottom (Y ≈ 134 at size 58, 1080p), drag-scrubs number fields that ignore typing, and retimes after a recut by remapping word transcripts through clip source ranges; akbun-editvideo 1.3.11. 결정 없음: 기존 문장 수정이고 되돌리기 쉬움.
+
 * **Deleted**: 16 akbun-editvideo skills removed — the travel vlog workflow and its sub-skills (akbun-davinciresolve-workflow, timeline-chrono, davinciresolve-cut-travelflow, cut-new-york, logconvert, exposure, whitebalance, contrast, sky, four looks, davinciresolve-face-privacy, davinciresolve-face-mosaic) and akbun-vlog-shotsketch; `exposure_scope.py` moved into akbun-davinciresolve-saturation, which imported it; ADR 0006 marked deprecated; akbun-editvideo 1.3.10. 결정 없음: skill 삭제는 git으로 되돌릴 수 있고 트레이드오프가 없음.
 * **Updated**: akbun-edit-quote-cards-lilac scenes now carry a one-line source credit fixed to the bottom-left (default) or top-left corner; plan key `source` in the shared `resolve_cards.py` adds a Text+ `SOURCE_TEXT` after `CAMERA` so it does not move with the camera, and title mode exposes `Source Text/Position`; SKILL.md lists what to write per source kind (web, news, book, paper, talk, post). Plans without `source` build as before. 결정 없음: opt-in plan key on an existing skill, reversible by removing the key.
 
