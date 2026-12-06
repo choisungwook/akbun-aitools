@@ -1,6 +1,6 @@
 {
   "name": "akbun-message-queue",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Claude Code mod that holds messages typed while Claude is working in a queue above the prompt, with Send now, Edit and Cancel buttons you can click",
   "author": {
     "name": "akbun"
