@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-06
+
+* **Updated**: akbun-edit-quote-cards-lilac scenes now carry a one-line source credit fixed to the bottom-left (default) or top-left corner; plan key `source` in the shared `resolve_cards.py` adds a Text+ `SOURCE_TEXT` after `CAMERA` so it does not move with the camera, and title mode exposes `Source Text/Position`; SKILL.md lists what to write per source kind (web, news, book, paper, talk, post). Plans without `source` build as before. 결정 없음: opt-in plan key on an existing skill, reversible by removing the key.
+
 ## 2026-12-03
 
 * **Updated**: akbun-draw-diagram-haru lettering changed from rounded uneven hand-lettering to clean upright even-weight printed strokes without stroke-end hooks like a report or presentation slide, with Korean hangul in the same even strokes as English and slightly heavier shape names; outlines stay hand-drawn; no font name in the prompt (image model draws the letters); akbun-draw 1.1.18. 결정 없음: style.jsonl 한 줄 변경이고 되돌리기 쉬움.

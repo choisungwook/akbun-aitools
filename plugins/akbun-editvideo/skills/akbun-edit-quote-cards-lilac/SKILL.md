@@ -1,6 +1,6 @@
 ---
 name: akbun-edit-quote-cards-lilac
-description: 글·게시물·기사·댓글·이슈 스크린샷을 연회색 캔버스 위 브라우저 창 카드로 2~4장 겹쳐 쌓고, 말하는 구절에 연보라 형광펜이 왼쪽에서 오른쪽으로 칠해지며 카메라가 천천히 흐르는 인용 카드 장면 quote-cards를 DaVinci Resolve 안에서 Fusion 노드로 만든다. 본편을 가리는 전체 화면 장면이다. 사용자가 Fusion 페이지에서 카드·형광펜의 위치·색을 고칠 수 있게 노드에 이름을 붙이고, 녹음 후에는 단어 시각으로 시점만 다시 맞춘다. 사용자가 직접 호출할 때만 실행한다.
+description: 글·게시물·기사·댓글·이슈 스크린샷을 연회색 캔버스 위 브라우저 창 카드로 2~4장 겹쳐 쌓고, 말하는 구절에 연보라 형광펜이 왼쪽에서 오른쪽으로 칠해지며 카메라가 천천히 흐르고 화면 왼쪽 아래나 왼쪽 위에 출처(웹 주소·뉴스·책 등)가 한 줄로 붙는 인용 카드 장면 quote-cards를 DaVinci Resolve 안에서 Fusion 노드로 만든다. 본편을 가리는 전체 화면 장면이다. 사용자가 Fusion 페이지에서 카드·형광펜의 위치·색을 고칠 수 있게 노드에 이름을 붙이고, 녹음 후에는 단어 시각으로 시점만 다시 맞춘다. 사용자가 직접 호출할 때만 실행한다.
 disable-model-invocation: true
 ---
 
@@ -48,6 +48,25 @@ disable-model-invocation: true
 - 강조색은 연보라뿐이다. 카드마다 다른 색을 쓰지 않는다.
 - 창 제목줄 글자는 Pretendard(없으면 Noto Sans KR)다. 설치돼 있지 않으면 받기 전에 사용자에게 묻는다(공식 배포처).
 
+### 출처 표기
+
+인용 카드 장면에는 출처 한 줄을 반드시 넣는다. plan의 `source`에 적으면 화면 모서리에 고정되고 카메라가 움직여도 그대로 있다.
+
+| 출처 종류 | 적는 것 | 예 |
+|---|---|---|
+| 웹 글·블로그·문서 | 사이트 이름 · 글 제목 · 주소(도메인과 앞 경로) | `출처: AWS 기술 블로그 · AWS Emulator 시작하기 · aws.amazon.com/ko/blogs/tech` |
+| 뉴스 | 매체 · 기사 제목 · 보도 날짜 | `출처: ○○일보 · 기사 제목 · 2026-11-12` |
+| 책 | 저자, 『제목』, 출판사, 출간 연도, 쪽 | `출처: 저자 이름, 『책 제목』, ○○출판, 2024, 132쪽` |
+| 논문·보고서 | 저자나 기관, 제목, 연도 | `출처: ○○ 연구소, 보고서 제목, 2025` |
+| 영상·발표 | 채널이나 발표자 · 제목 · 날짜 | `출처: 행사 이름 · 발표 제목 · 2026-12-01` |
+| 게시물·댓글·이슈 | 사이트 · 저장소나 게시판 이름 · 날짜 | `출처: GitHub · owner/repo 이슈 · 2026-11-20` |
+
+- `출처:`로 시작하는 한 줄이고 폭은 화면 절반(960px, 한글 약 32자) 안이다. 길면 주소의 뒤 경로, 그다음 제목 순으로 줄인다.
+- 자리는 왼쪽 아래(`bottom-left`)가 기본이다. 자막이나 형광펜 줄과 겹치면 왼쪽 위(`top-left`)로 옮긴다. 한 영상 안에서는 한쪽으로 통일한다.
+- 글자는 Pretendard Medium 30px `#3C3C3C`, 뒤에 흰 둥근 띠가 깔린다. 연보라를 쓰지 않는다.
+- 출처 화면에서 확인한 것만 적는다. 날짜·저자·쪽을 모르면 그 항목을 뺀다. 댓글·게시물 작성자 개인 이름은 적지 않는다.
+- 출처가 다른 카드가 쌓이는 장면은 사이트 이름만 쉼표로 나열한다(예: `출처: Hacker News, Reddit, GitHub`).
+
 ### 쌓기
 
 | 항목 | 규칙 |
@@ -80,7 +99,7 @@ disable-model-invocation: true
 1. **장면 표**: 장면마다 "언제 쓰나"의 행, 카드 순서(출처 URL·찍은 날짜), 형광펜 구절과 신호 단어·시각을 적는다.
 2. **스크린샷**: 출처 화면을 2배로 찍거나 사용자에게 받는다. 카드 하나에 필요한 부분만 `crop`으로 고른다.
 3. **자산**: 카드마다 `frame` 명령으로 틀을 만든다(카드 크기·위치는 위 쌓기 규칙). 캔버스 영상은 타임라인 fps로 만든다.
-4. **plan.json**: 카드는 등장 순서대로 `cards`에 적는다(뒤 카드가 위에 그려진다). 형광펜 좌표는 `where`로 계산한다.
+4. **plan.json**: 카드는 등장 순서대로 `cards`에 적는다(뒤 카드가 위에 그려진다). 형광펜 좌표는 `where`로 계산하고, `source`에 출처 한 줄과 자리를 적는다.
 5. **빌드·검증·녹음 후**: page-tour와 같은 `build` → `grab` → `retime` 순서다. 트랙 이름은 `QUOTE_CARDS`다.
 
 예시 plan과 Resolve에서 만든 결과 시트는 [references/example/](references/example/)에 있다. 스타일 확인용이며 좌표·문구를 그대로 쓰지 않는다.
@@ -105,10 +124,11 @@ Edit 페이지에서 `QUOTE_CARDS` 트랙의 클립을 고르고 Fusion 페이�
 | 형광펜 색 | `MARK_01_COLOR` → Color |
 | 형광펜 하나 숨기기 | `MARK_01` → Blend 0 |
 | 카메라 흐름 | `CAMERA` → Size·Center 키프레임 |
+| 출처 글자·자리 | `SOURCE_TEXT` → Text, Center |
 
 캔버스 클립 모드에서는 Edit 페이지 Inspector에 이 값들이 나오지 않는다(21.1.1 실측).
 
-**Edit Inspector에서 고치고 싶을 때(title 모드)**: plan에 `"mode": "title"`을 넣고 `build`하면 장면이 장면 전용 타임라인(`title_timeline`) 끝에 Fusion 타이틀로 붙는다. 그 클립을 고르고 Inspector → Video → Title 탭에서 `Mark 01 Color`·`Mark 01 Position`·`Mark 01 Width/Height`·`Card 01 Position/Size`·`Callout 01 Text/Position`을 바로 바꾼다. 대가는 장면이 본편 위 트랙이 아니라 별도 타임라인에 있어 사용자가 본편으로 복사해 붙여야 하고, `retime`이 안 돼 녹음 후에는 클립을 지우고 다시 `build`한다는 점이다(Inspector에서 고친 값은 plan 값으로 돌아간다). 자세한 절차는 [fusion-cards.md의 Edit Inspector 모드](../akbun-edit-page-tour-lilac/references/fusion-cards.md#edit-inspector-모드-title)다.
+**Edit Inspector에서 고치고 싶을 때(title 모드)**: plan에 `"mode": "title"`을 넣고 `build`하면 장면이 장면 전용 타임라인(`title_timeline`) 끝에 Fusion 타이틀로 붙는다. 그 클립을 고르고 Inspector → Video → Title 탭에서 `Mark 01 Color`·`Mark 01 Position`·`Mark 01 Width/Height`·`Card 01 Position/Size`·`Callout 01 Text/Position`·`Source Text/Position`을 바로 바꾼다. 대가는 장면이 본편 위 트랙이 아니라 별도 타임라인에 있어 사용자가 본편으로 복사해 붙여야 하고, `retime`이 안 돼 녹음 후에는 클립을 지우고 다시 `build`한다는 점이다(Inspector에서 고친 값은 plan 값으로 돌아간다). 자세한 절차는 [fusion-cards.md의 Edit Inspector 모드](../akbun-edit-page-tour-lilac/references/fusion-cards.md#edit-inspector-모드-title)다.
 
 완료 보고에 어느 모드로 만들었는지와 해당 표(또는 Inspector 컨트롤 목록)를 적는다.
 
@@ -120,6 +140,7 @@ Edit 페이지에서 `QUOTE_CARDS` 트랙의 클립을 고르고 Fusion 페이�
 - 카메라 키 첫 `at` 0, 마지막 `at` = 장면 길이, 멈춘 구간 없음.
 - 카드 글자 높이가 화면에서 18px 이상이다(스크린샷 글자 높이 × 배율).
 - 출처 화면이 사용자가 준 것과 같고, 문구를 고친 곳이 없다.
+- 장면 처음·형광펜·끝 프레임 모두에서 출처 한 줄이 같은 모서리에 잘리지 않고 보이고, 자막·형광펜 줄과 겹치지 않는다.
 
 ## 완료 보고
 
@@ -128,5 +149,5 @@ Edit 페이지에서 `QUOTE_CARDS` 트랙의 클립을 고르고 Fusion 페이�
 ## 하지 말 것
 
 - 출처 화면의 글자를 고치거나 지어낸 게시물을 만들지 않는다.
-- 카드에 밑줄·원·효과음을 붙이지 않는다.
+- 카드에 밑줄·원·효과음을 붙이지 않는다. 출처 없는 인용 장면을 만들지 않는다.
 - 원본 타임라인과 본편 트랙을 고치지 않는다. 표현식에 `comp.RenderStart`를 쓰지 않는다.
