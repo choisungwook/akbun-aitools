@@ -1,6 +1,6 @@
 {
   "name": "akbun-editvideo",
-  "version": "1.3.12",
+  "version": "1.3.13",
   "description": "Video editing skills for DaVinci Resolve — explainer and motion scenes (deck motion, page tours, quote cards, motion stamps), subtitles and chapter markers, narration cleanup, saturation top-up on a labeled SAT node, project style guide and vertical YouTube Shorts",
   "author": {
     "name": "akbun",
@@ -50,7 +50,8 @@
       "어두운 다이어그램 스타일로 설명 영상을 만들고, 내가 녹음하면 실제 목소리에 맞춰 장면을 다시 맞춰줘 (akbun-davinciresolve-explainer-dark-diagram)",
       "02:25:02~02:25:10이 숨소리야. 이 주파수 패턴으로 녹음 전체 숨소리를 지우고 긴 쉼을 줄여줘 (akbun-davinciresolve-narration-cleanup)",
       "내가 편집한 타임라인 녹음 클립의 숨소리와 긴 쉼을 잘라 새 판으로 만들어줘 (akbun-davinciresolve-narration-cleanup)",
-      "이 타임라인을 비공개로 YouTube에 올려줘. 설명에는 마커로 목차를 넣어 (akbun-davinciresolve-publish-youtube)"
+      "이 타임라인을 비공개로 YouTube에 올려줘. 설명에는 마커로 목차를 넣어 (akbun-davinciresolve-publish-youtube)",
+      "업로드 전에 이 타임라인을 내 편집 습관으로 검수해줘. 고치지 말고 표로만 (akbun-video-postedit)"
     ],
     "brandColor": "#7C3AED",
     "screenshots": []
