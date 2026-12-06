@@ -60,9 +60,9 @@
 ## AI agent 호출
 
 ```text
-$akbun-davinciresolve-make-caption로 이 문장을 기본 영화식 자막으로 만들어줘.
-$akbun-davinciresolve-make-caption로 0분 12초부터 3초간 본편 위 비디오 트랙에 자막을 넣어줘.
-$akbun-davinciresolve-make-caption로 타이핑 자막과 빨간 밑줄을 만들어줘.
+$akbun-davinciresolve-make-subtitle로 이 문장을 기본 영화식 자막으로 만들어줘.
+$akbun-davinciresolve-make-subtitle로 0분 12초부터 3초간 본편 위 비디오 트랙에 자막을 넣어줘.
+$akbun-davinciresolve-make-subtitle로 타이핑 자막과 빨간 밑줄을 만들어줘.
 ```
 
 플러그인 설치 후 새 호출명을 사용한다. 대사 자막에는 전사 또는 자막 문구·시간을 함께 준다. 템플릿만 요청하면 프로젝트 본편에 자동 배치하지 않는다.
