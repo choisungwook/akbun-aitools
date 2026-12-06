@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # akbun-davinciresolve-make-caption
 
-Codex·Claude 등 agent가 요청에 맞는 모드 하나를 골라 편집 가능한 자막을 만든다. 영상 주제(여행·개발자 등)나 workflow가 자동으로 고른 편집 스타일은 모드 지정으로 보지 않는다. 사용자가 style skill(예: `davinciresolve-style-project`)을 명시하면 그 글자 표의 글꼴·색·위치·크기로 Text+를 놓는다.
+Codex·Claude 등 agent가 요청에 맞는 모드 하나를 골라 편집 가능한 자막을 만든다. 영상 주제(여행·개발자 등)는 모드 지정으로 보지 않는다. 사용자가 style skill(예: `davinciresolve-style-project`)을 명시하면 그 글자 표의 글꼴·색·위치·크기로 Text+를 놓는다.
 
 | 모드 | 고르는 조건 | 만드는 것 |
 |---|---|---|
@@ -151,7 +151,7 @@ python3 scripts/textplus.py remove --timeline "<작업 타임라인>" --at 01:00
 - 클립을 직접 지울 때는 직전에 `GetItemListInTrack`으로 다시 읽은 핸들만 `DeleteClips`에 넘긴다. 오래된 핸들로 지우면 Resolve가 종료된다(21.1 실측).
 - 스크립트를 고치면 `uv run --python 3.12 scripts/textplus.py selftest`로 확인한다.
 
-### 챕터 제목과 마커 (workflow에서 부르거나 요청 시)
+### 챕터 제목과 마커 (요청 시)
 
 - 챕터 제목은 장면 시작 0.5초 뒤 3초 동안 좌하단(여백 8%)에 Text+로 표시하고, 크기는 자막의 약 1.3배로 둔다. 챕터 제목이 표시되는 동안 자막을 넣지 않는다.
 - 장소(장소가 없는 영상은 주제)가 바뀌는 지점에 Blue 타임라인 마커 `CHAPTER <이름>`을 넣는다. 첫 마커는 타임라인 첫 프레임, 간격 10초 이상, 3개 이상(YouTube 챕터 조건)이다. 3개 미만이면 만들지 않고 `확인 필요`로 남긴다. 자막 트랙 모드에서는 렌더할 최종 타임라인에 찍는다.
@@ -163,7 +163,7 @@ python3 scripts/textplus.py remove --timeline "<작업 타임라인>" --at 01:00
 
 ### 작업 로그
 
-workflow 작업 로그 `자막·챕터` 절에 남기는 형식이다.
+작업 로그 `자막·챕터` 절에 남기는 형식이다.
 
 ```markdown
 확정값: 모드 Cinema, 글꼴 Source Han Sans KR Regular, 글자 높이 86px(화면 높이 4.0%), Center 0.5·0.1

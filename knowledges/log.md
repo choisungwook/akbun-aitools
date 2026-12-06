@@ -2,6 +2,7 @@
 
 ## 2026-12-06
 
+* **Deleted**: 16 akbun-editvideo skills removed — the travel vlog workflow and its sub-skills (akbun-davinciresolve-workflow, timeline-chrono, davinciresolve-cut-travelflow, cut-new-york, logconvert, exposure, whitebalance, contrast, sky, four looks, davinciresolve-face-privacy, davinciresolve-face-mosaic) and akbun-vlog-shotsketch; `exposure_scope.py` moved into akbun-davinciresolve-saturation, which imported it; ADR 0006 marked deprecated; akbun-editvideo 1.3.10. 결정 없음: skill 삭제는 git으로 되돌릴 수 있고 트레이드오프가 없음.
 * **Updated**: akbun-edit-quote-cards-lilac scenes now carry a one-line source credit fixed to the bottom-left (default) or top-left corner; plan key `source` in the shared `resolve_cards.py` adds a Text+ `SOURCE_TEXT` after `CAMERA` so it does not move with the camera, and title mode exposes `Source Text/Position`; SKILL.md lists what to write per source kind (web, news, book, paper, talk, post). Plans without `source` build as before. 결정 없음: opt-in plan key on an existing skill, reversible by removing the key.
 
 ## 2026-12-03

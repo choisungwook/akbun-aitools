@@ -3,12 +3,15 @@ type: Architecture Decision Record
 title: "0006 Travel vlog orchestrator is the color workflow skill"
 description: "akbun-davinciresolve-workflow owns the full order from cut to render"
 tags: [decision]
+status: deprecated
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T18:00:00Z }
 ---
 
 # 여행 브이로그 편집 오케스트레이터는 색보정 workflow skill 하나다
 
 Scope: akbun-editvideo / akbun-davinciresolve-workflow
+
+> Deprecated 2026-12-06: `akbun-davinciresolve-workflow` and its travel vlog sub-skills (timeline-chrono, cut, exposure, WB, Log, contrast, sky, looks, face privacy) were deleted. Only `akbun-davinciresolve-saturation` remains, standalone.
 
 ## Decision
 

@@ -1,7 +1,7 @@
 {
   "name": "akbun-editvideo",
-  "description": "Video editing skills — plan and run DaVinci Resolve vlog edits: speech-free travel vlogs (cut/stabilize, chronological timeline, color-grading workflow (Log LUT, exposure, white balance, contrast, saturation on labeled nodes), four separate creative looks on new LOOK nodes, and a city montage cut style, face mosaic, Gmarket Sans subtitles, vertical YouTube Shorts) and faceless talking developer vlogs (dialogue/keyword subtitles, project style guide, plus shot sketches)",
-  "version": "1.3.9",
+  "description": "Video editing skills for DaVinci Resolve — explainer and motion scenes (deck motion, page tours, quote cards, motion stamps), subtitles and chapter markers, narration cleanup, saturation top-up on a labeled SAT node, project style guide and vertical YouTube Shorts",
+  "version": "1.3.10",
   "author": {
     "name": "akbun"
   },
@@ -13,7 +13,6 @@
     "editing",
     "color",
     "subtitle",
-    "mosaic",
     "audio",
     "youtube",
     "4k",
