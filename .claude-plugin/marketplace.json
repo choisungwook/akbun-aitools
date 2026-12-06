@@ -59,7 +59,7 @@
     {
       "name": "akbun-editvideo",
       "source": "./plugins/akbun-editvideo",
-      "description": "Video editing skills — DaVinci Resolve vlog edits: speech-free travel vlogs (cut/stabilize, exposure/white balance, face mosaic, Gmarket Sans subtitles) and faceless talking developer vlogs (subtitles, project style guide, shot sketches)",
+      "description": "Video editing skills for DaVinci Resolve — explainer and motion scenes, subtitles, narration cleanup, saturation top-up, project style guide and vertical YouTube Shorts",
       "strict": true
     },
     {

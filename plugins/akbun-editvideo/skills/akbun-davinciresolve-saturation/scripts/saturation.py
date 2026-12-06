@@ -12,7 +12,6 @@ import json
 import os
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "akbun-davinciresolve-exposure", "scripts"))
 import exposure_scope as X  # noqa: E402
 
 KEYWORDS = ("sat",)
@@ -76,7 +75,7 @@ def zone_chroma(path, size=320):
 
 def write_log(out, clips, dry):
     stamp = dt.datetime.now().strftime("%Y%m%d_%H%M")
-    L = ["## 4d. 채도", "", "측정: Resolve 출력 스틸 평균 채도(max-min), 10비트. 모드: " + ("dry-run" if dry else "적용"), "",
+    L = ["## 채도", "", "측정: Resolve 출력 스틸 평균 채도(max-min), 10비트. 모드: " + ("dry-run" if dry else "적용"), "",
          "| 파일명 | 시작 TC | 시간대 | 대역 | 채도 전→후 | 양끝/중간 채도 전→후 | 조정 | 판정 |", "|---|---|---|---|---|---|---|---|"]
     for c in clips:
         lo, hi = BANDS[c["bucket"]]

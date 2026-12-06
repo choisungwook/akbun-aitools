@@ -6,9 +6,9 @@ disable-model-invocation: true
 
 # akbun-davinciresolve-saturation
 
-대비를 준 뒤 부족한 채도만 보충한다. 실행 수단은 [`scripts/saturation.py`](scripts/saturation.py)다. 측정·세션·노드 규칙·시간대 구분은 `akbun-davinciresolve-exposure`의 `exposure_scope.py`를 가져다 쓴다.
+대비를 준 뒤 부족한 채도만 보충한다. 실행 수단은 [`scripts/saturation.py`](scripts/saturation.py)다. 측정·세션·노드 규칙·시간대 구분은 같은 폴더의 [`scripts/exposure_scope.py`](scripts/exposure_scope.py)를 가져다 쓴다.
 
-색 작업 순서에서 이 skill은 `CONTRAST` 다음, 마지막이다. 하늘만 따로 만지려면 이 뒤에 `akbun-davinciresolve-sky`를 단독으로 부른다.
+대비를 준 노드 뒤, 색 작업의 마지막에 쓴다.
 
 ## 측정과 대역
 
@@ -27,7 +27,7 @@ disable-model-invocation: true
 
 ## 노드 규칙
 
-Color 페이지에서 `CONTRAST` 뒤에 새 노드를 만들고 라벨 `SAT`(또는 `05_Saturation`)를 단다. 스크립트는 라벨에 `sat`가 들어간 노드만 쓴다. 절차는 `akbun-davinciresolve-exposure`의 노드 규칙과 같다.
+Color 페이지에서 대비 노드 뒤에 Append a Node로 새 노드를 만들고 Label Selected Node로 라벨 `SAT`(또는 `05_Saturation`)를 단다. 스크립트는 라벨에 `sat`가 들어간 노드만 쓴다.
 
 ## 실행 순서
 
@@ -50,7 +50,7 @@ python3 scripts/saturation.py --out "<출력 폴더>" --timeline "<작업 타임
 
 ## 작업 로그
 
-`<출력 폴더>/saturation_<YYYYMMDD_HHMM>.md`를 작업 로그 `4d. 채도` 절에 넣는다.
+`<출력 폴더>/saturation_<YYYYMMDD_HHMM>.md`를 작업 로그 `채도` 절에 넣는다.
 
 ```markdown
 | 파일명 | 시작 TC | 시간대 | 대역 | 채도 전→후 | 양끝/중간 채도 전→후 | 조정 | 판정 |
@@ -62,5 +62,5 @@ python3 scripts/saturation.py --out "<출력 폴더>" --timeline "<작업 타임
 
 - 채도 낮추기
 - 상한 1.25를 넘는 보충
-- 피부색 별도 보호(필요하면 `SKY`처럼 색상 범위 DCTL로 따로 만든다)
+- 피부색 별도 보호(필요하면 색상 범위 DCTL로 따로 만든다)
 - 라벨 없는 노드·기존 그레이드 노드에 쓰기

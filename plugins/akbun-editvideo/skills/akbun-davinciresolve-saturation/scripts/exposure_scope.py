@@ -250,7 +250,7 @@ def collect(sess, track):
 
 def write_log(out, clips, targets, dry):
     stamp = dt.datetime.now().strftime("%Y%m%d_%H%M")
-    L = ["## 4. 노출(밝기)", "", "측정: Resolve 출력 스틸 휘도 중앙값, 10비트 스케일. 모드: " + ("dry-run(적용 안 함)" if dry else "적용"), "",
+    L = ["## 노출(밝기)", "", "측정: Resolve 출력 스틸 휘도 중앙값, 10비트 스케일. 모드: " + ("dry-run(적용 안 함)" if dry else "적용"), "",
          "| 파일명 | 시작 TC | 촬영 시각 | 시간대 | 목표 대역 | 중앙값 전→후 | p99 전→후 | 클리핑% 전→후 | 조정 | 판정 |", "|---|---|---|---|---|---|---|---|---|---|"]
     for c, t in zip(clips, targets):
         lo, hi = BANDS[c["bucket"]]
