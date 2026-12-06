@@ -315,8 +315,11 @@ def build_comp(comp, plan, fps):
     made.append(f"CARD_{cid}_LAYOUT")
   camera = add(comp, "Transform", "CAMERA", 14, 0)
   camera.ConnectInput("Input", base)
-  comp.FindTool("MediaOut1").ConnectInput("Input", camera)
   made.append("CAMERA")
+  if plan.get("source"):
+    camera = add_source(comp, plan["source"], camera)
+    made.append("SOURCE")
+  comp.FindTool("MediaOut1").ConnectInput("Input", camera)
   apply_timing(comp, plan, fps)
   comp.Unlock()
   return made
@@ -368,6 +371,32 @@ def add_callout(comp, call, top, col, row):
   merge_label.ConnectInput("Background", merge_arrow)
   merge_label.ConnectInput("Foreground", label)
   return merge_label
+
+
+SOURCE_POS = {"bottom-left": (56, H - 52), "top-left": (56, 52)}
+
+
+def source_pos(source):
+  corner = source.get("corner", "bottom-left")
+  if corner not in SOURCE_POS:
+    sys.exit(f"source.corner는 {' | '.join(SOURCE_POS)} 중 하나: {corner}")
+  return SOURCE_POS[corner]
+
+
+def add_source(comp, source, camera):
+  """출처 표기. CAMERA 뒤에 얹어 카메라가 움직여도 화면 모서리에 그대로 있다.
+  글자 뒤에 Text+ 둘째 음영 요소(Border Fill)로 밝은 띠를 깔아 카드가 밑에 와도 읽힌다."""
+  r, g, b = hex_rgb(source.get("color", "#3C3C3C"))
+  br, bg, bb = hex_rgb(source.get("back", "#FFFFFF"))
+  label = add(comp, "TextPlus", "SOURCE_TEXT", 15, 2, StyledText=source["text"], Font=source.get("font", "Pretendard"),
+              Style=source.get("style", "Medium"), Size=source.get("size", 30) / W, Center=norm(*source_pos(source)),
+              HorizontalLeftCenterRight=-1, Red1=r, Green1=g, Blue1=b, Width=W, Height=H,
+              Enabled2=1, ElementShape2=2, Level2=1, ExtendHorizontal2=0.25, ExtendVertical2=0.35, Round2=0.4,
+              Red2=br, Green2=bg, Blue2=bb, Alpha2=0.92)
+  merge = add(comp, "Merge", "SOURCE", 15, 0)
+  merge.ConnectInput("Background", camera)
+  merge.ConnectInput("Foreground", label)
+  return merge
 
 
 def apply_timing(comp, plan, fps):
@@ -473,6 +502,10 @@ def template_inputs(plan):
     pos = norm(*call["pos"])
     inp(f"CALLOUT_{call['id']}_LABEL", "StyledText", f"Callout {call['id']} Text")
     inp(f"CALLOUT_{call['id']}_LABEL", "Center", f"Callout {call['id']} Position", DefaultX=round(pos[1], 4), DefaultY=round(pos[2], 4))
+  if plan.get("source"):
+    pos = norm(*source_pos(plan["source"]))
+    inp("SOURCE_TEXT", "StyledText", "Source Text")
+    inp("SOURCE_TEXT", "Center", "Source Position", DefaultX=round(pos[1], 4), DefaultY=round(pos[2], 4))
   return [f"Input{i} = {row}" for i, row in enumerate(rows, 1)]
 
 
@@ -501,8 +534,9 @@ def wrap_template(text, plan):
   if not media_out or not inner:
     sys.exit("comp에서 MediaOut1이나 노드를 찾지 못함: ExportFusionComp 텍스트 형식이 다름")
   inputs = ",\n".join("\t\t\t\t" + row for row in template_inputs(plan))
+  out_op = "SOURCE" if plan.get("source") else "CAMERA"
   macro = ("\t\tTemplate = MacroOperator {\n\t\t\tCtrlWZoom = false,\n\t\t\tInputs = ordered() {\n" + inputs + "\n\t\t\t},\n"
-           '\t\t\tOutputs = { MainOutput1 = InstanceOutput { SourceOp = "CAMERA", Source = "Output" } },\n'
+           '\t\t\tOutputs = { MainOutput1 = InstanceOutput { SourceOp = "' + out_op + '", Source = "Output" } },\n'
            "\t\t\tViewInfo = GroupInfo { Pos = { 0, 0 } },\n\t\t\tTools = ordered() {\n" + ",\n".join(inner) + "\n\t\t\t},\n\t\t},\n")
   return head + "\tTools = ordered() {\n" + "".join(c + ",\n" for c in outside) + macro + media_out + "\n" + tail
 
@@ -726,6 +760,9 @@ def selftest():
   assert ['Mark 01 Color', 'Mark 01 Position', 'Mark 01 Width', 'Mark 01 Height', 'Card 01 Position', 'Card 01 Size', 'Callout 01 Text',
           'Callout 01 Position'] == [r.split('Name = "')[1].split('"')[0] for r in names]
   assert "DefaultX = 0.55, DefaultY = 0.45" in names[1] and "Default = 0.1" in names[2]
+  sourced = {**plan, "source": {"text": "출처: example.com", "corner": "top-left"}}
+  assert 'SourceOp = "SOURCE", Source = "Output"' in wrap_template(comp, sourced) and "Source Position" in template_inputs(sourced)[-1]
+  assert source_pos({}) == (56, H - 52), "기본은 왼쪽 아래"
   print("selftest ok")
 
 

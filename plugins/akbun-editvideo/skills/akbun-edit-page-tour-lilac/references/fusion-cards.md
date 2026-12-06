@@ -40,7 +40,8 @@
      "size": 46, "font": "Gaegu", "style": "Bold", "color": "#FFD84D", "start": 5.0}
   ],
   "camera": [{"at": 0, "zoom": 1}, {"at": 1.3}, {"at": 2.0, "zoom": 1.6, "x": 800, "y": 690},
-             {"at": 3.6}, {"at": 4.3, "zoom": 1.8, "x": 1372, "y": 454}, {"at": 8.0, "zoom": 1.84, "ease": "linear"}]
+             {"at": 3.6}, {"at": 4.3, "zoom": 1.8, "x": 1372, "y": 454}, {"at": 8.0, "zoom": 1.84, "ease": "linear"}],
+  "source": {"text": "출처: example.com/post/1", "corner": "bottom-left"}
 }
 ```
 
@@ -52,6 +53,7 @@
 | `marks[].kind` | `highlight`(밝은 화면, Multiply 형광펜), `fill`(어두운 화면, 반투명 채움, `alpha`), `box`(외곽 상자, `border` px) |
 | `marks[].sweep` | 왼쪽→오른쪽으로 쓸어 나타남. 기본은 `highlight`만 true. false면 `len` 동안 페이드 |
 | `callouts[]` | `arrow` 명령으로 만든 화살표 PNG + Text+ 라벨(`pos`는 라벨 가운데). 화살표가 `start`에, 라벨이 0.25초 뒤 나타난다 |
+| `source` | 선택. 화면 모서리에 고정되는 출처 한 줄. `corner`는 `bottom-left`(기본) 또는 `top-left`. `size`(기본 30px)·`color`·`back`·`font`·`style`로 바꾼다 |
 | `camera[]` | `at`, `zoom`, `x`·`y`(가운데에 올 캔버스 점). 빠진 값은 앞 키 값. 키 사이는 ease-in-out, `"ease": "linear"`이면 그 키로 가는 구간이 등속 |
 
 표시·주석 좌표는 눈대중으로 정하지 않는다. 스크린샷에서 대상의 픽셀 사각형을 재고 `where` 명령으로 캔버스 좌표로 바꾼다.
@@ -76,6 +78,7 @@
 | `CALLOUT_01_LABEL` | Text+ | 라벨 글자·글꼴·크기·색·위치 |
 | `CARD_01_LAYOUT` | Merge | 카드 전체 위치(Center)·크기(Size). Blend에는 등장 표현식이 있다 |
 | `CAMERA` | Transform | 카메라 키프레임(Size, Center). Spline 창에서 고친다 |
+| `SOURCE_TEXT` | Text+ | 출처 글자·크기·색·위치(Center). 밝은 띠는 Shading 탭 2번 요소. `CAMERA` 뒤 `SOURCE` Merge에 얹혀 카메라와 같이 움직이지 않는다 |
 
 - 위치·색·크기 입력에는 표현식·키프레임을 걸지 않는다. 시각은 `CARD_*_LAYOUT`·`MARK_*`·`CALLOUT_*`의 Blend 표현식, `MARK_*_REVEAL`의 Center 표현식, `CAMERA` 키프레임에만 있다.
 - 인계할 때 "트랙 이름 → 클립 → Fusion 페이지 → 노드 라벨 → Inspector 항목"으로 적는다. 예: `PAGE_TOUR / 01:00:12:00 클립 → Fusion → MARK_01_COLOR → Color`.
