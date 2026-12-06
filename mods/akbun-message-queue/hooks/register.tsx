@@ -37,6 +37,28 @@ async function send($: EngineInterface, item: QueuedMessage) {
   }
 }
 
+// drop 뒤 엔진이 입력창을 되돌렸는지 보는 간격과 횟수. 최대 1초 본다.
+const CLEAR_POLL_MS = 50
+const CLEAR_POLL_TIMES = 20
+
+// 입력창에 대기열에 넣은 글이 되돌아오면 비운다. 사용자가 다른 글을 쓰고 있으면 그만 본다.
+async function clearDraft($: EngineInterface, text: string) {
+  for (let i = 0; i < CLEAR_POLL_TIMES; i += 1) {
+    await $.clock.sleep(CLEAR_POLL_MS)
+    const draft = await $.prompt.read()
+
+    if (draft.text === text) {
+      await $.prompt.fill({ text: '', mode: 'replace' })
+
+      return
+    }
+
+    if (draft.text !== '') {
+      return
+    }
+  }
+}
+
 export const register: Register = on => {
   on('turn.start', async ($, e, next) => {
     if (e.agentId === undefined) {
@@ -72,6 +94,9 @@ export const register: Register = on => {
         void send($, item)
       }
     }
+
+    // drop하면 엔진이 보낸 글을 입력창에 되돌려 둔다. 대기열에 넣었으니 입력창을 비운다.
+    void clearDraft($, e.text).catch(() => undefined)
 
     return { drop: QUEUED_NOTICE }
   })

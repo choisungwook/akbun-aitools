@@ -172,3 +172,42 @@ test('보낸 메시지가 막히면 대기열 맨 앞에 되돌린다', async ($
 
   expect(values.queue).toEqual(QUEUE)
 })
+
+// 일하는 중에 입력창에서 Enter를 누른 것처럼 prompt.submit을 올린다.
+async function typeMidTurn($: Engine, text: string) {
+  return $.prompt.submit({ text, turnId: 'turn-1', wait: false, origin: { kind: 'composer' } })
+}
+
+// 입력창이 읽을 때마다 drafts 순서대로 보인다. 마지막 값은 계속 유지된다.
+const CASES = [
+  { name: '바로 되돌아오면 비운다', drafts: ['third message'], fills: [''] },
+  { name: '늦게 되돌아와도 비운다', drafts: ['', '', 'third message'], fills: [''] },
+  { name: '다른 글을 쓰고 있으면 그대로 둔다', drafts: ['typed after enter'], fills: [] },
+]
+
+for (const c of CASES) {
+  test(`대기열에 넣은 뒤 입력창이 ${c.name}`, async ($, on) => {
+    const values = fakeState(on, { queue: [], runningTurnId: 'turn-1' })
+    const fills: string[] = []
+    let reads = 0
+    on('prompt.read', () => {
+      const text = c.drafts[Math.min(reads, c.drafts.length - 1)]
+      reads += 1
+
+      return { value: { text, cursor: 0 } }
+    })
+    on('prompt.fill', (_, e) => (fills.push(e.text), { isFilled: true }))
+    on('clock.now', () => ({ value: 1 }))
+    on('clock.sleep', () => ({ value: undefined }))
+
+    const result = await typeMidTurn($, 'third message')
+    await waitFor(() => (values.queue as unknown[]).length === 1)
+    // 비우기가 고장 나도 멈추지 않게 최대 1초만 기다린다.
+    for (let i = 0; i < 100 && (reads < c.drafts.length || fills.length < c.fills.length); i += 1) {
+      await new Promise(wake => setTimeout(wake, 10))
+    }
+
+    expect(result).toEqual({ drop: 'Queued. Use Send now, Edit or Cancel above the prompt.' })
+    expect(fills).toEqual(c.fills)
+  })
+}

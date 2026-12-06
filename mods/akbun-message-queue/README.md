@@ -20,7 +20,7 @@ second message                        [ Send now ]   [ Edit ]   [ Cancel ]
 
 ## 동작
 
-- Claude가 일하는 중에 입력창에서 Enter로 보낸 텍스트 메시지만 대기열에 넣습니다. 그때 `Queued. Use Send now, Edit or Cancel above the prompt.` 안내가 표시됩니다.
+- Claude가 일하는 중에 입력창에서 Enter로 보낸 텍스트 메시지만 대기열에 넣습니다. 그때 `Queued. Use Send now, Edit or Cancel above the prompt.` 안내가 표시되고 입력창은 비워집니다.
 - turn이 답변으로 끝나면 대기열의 첫 메시지를 사용자가 쓴 말 그대로 자동으로 보냅니다. 메시지가 여러 개면 turn마다 하나씩 보냅니다.
 - Esc로 멈추거나 오류·거절로 끝난 turn 뒤에는 자동으로 보내지 않습니다. 버튼으로 보내거나, 다음 turn이 답변으로 끝나면 다시 하나씩 자동으로 보냅니다.
 - 다른 hook이 전송을 막으면 메시지를 대기열 맨 앞에 되돌립니다.
