@@ -1,0 +1,269 @@
+{
+  "id": "sendmessage",
+  "duration": 12.5,
+  "intent": "Smithy 명세에는 요청·응답·오류만 있고 동작 칸은 비어 있다",
+  "narration": "Smithy는 AWS가 API를 적어 둔 인터페이스 정의 언어입니다. 여기에는 요청, 응답, 오류만 적혀 있고, 동작은 없습니다.",
+  "transition": "rip",
+  "camera": [
+    {
+      "t": 0,
+      "z": 1.0
+    },
+    {
+      "t": 9.6,
+      "z": 1.04
+    },
+    {
+      "t": 10.4,
+      "z": 1.3,
+      "x": 1000,
+      "y": 690
+    }
+  ],
+  "frames": [
+    {
+      "t": 4.2,
+      "focus": "def",
+      "see": "Smithy: AWS API를 적어 둔 인터페이스 정의 언어"
+    },
+    {
+      "t": 9.0,
+      "focus": "doc",
+      "see": "명세 서식에는 요청·응답·오류 칸만 채워진다"
+    },
+    {
+      "t": 10.5,
+      "focus": "slot",
+      "see": "카메라가 비어 있는 동작 칸으로 다가간다"
+    },
+    {
+      "t": 11.5,
+      "focus": "empty",
+      "see": "빈 칸에 금색 동그라미와 '없음'"
+    }
+  ],
+  "layers": [
+    {
+      "id": "title",
+      "kind": "title",
+      "text": "Smithy",
+      "size": 120,
+      "x": 330,
+      "y": 420,
+      "in": {
+        "at": 0.2,
+        "how": "drop"
+      },
+      "out": {
+        "at": 9.5,
+        "how": "fade"
+      },
+      "cue": "Smithy는"
+    },
+    {
+      "id": "ul",
+      "kind": "mark",
+      "shape": "underline",
+      "target": "title",
+      "in": {
+        "at": 1.4,
+        "how": "draw"
+      },
+      "cue": "AWS가"
+    },
+    {
+      "id": "def",
+      "kind": "caption",
+      "text": "인터페이스 정의 언어",
+      "x": 330,
+      "y": 530,
+      "in": {
+        "at": 3.3,
+        "how": "type"
+      },
+      "cue": "인터페이스",
+      "out": {
+        "at": 9.7,
+        "how": "fade"
+      }
+    },
+    {
+      "id": "doc",
+      "kind": "cutout",
+      "src": "assets/doc.png",
+      "label": "명세 문서",
+      "w": 640,
+      "aspect": 0.75,
+      "x": 960,
+      "y": 590,
+      "r": -2,
+      "in": {
+        "at": 5.4,
+        "how": "rise"
+      },
+      "cue": "여기에는"
+    },
+    {
+      "id": "req",
+      "kind": "caption",
+      "text": "요청",
+      "x": 790,
+      "y": 450,
+      "in": {
+        "at": 6.5,
+        "how": "type"
+      },
+      "cue": "요청,"
+    },
+    {
+      "id": "res",
+      "kind": "caption",
+      "text": "응답",
+      "x": 790,
+      "y": 540,
+      "in": {
+        "at": 7.1,
+        "how": "type"
+      },
+      "cue": "응답,"
+    },
+    {
+      "id": "err",
+      "kind": "caption",
+      "text": "오류",
+      "x": 790,
+      "y": 630,
+      "in": {
+        "at": 7.7,
+        "how": "type"
+      },
+      "cue": "오류만"
+    },
+    {
+      "id": "in-bar",
+      "kind": "box",
+      "solid": true,
+      "w": 140,
+      "h": 14,
+      "x": 950,
+      "y": 455,
+      "in": {
+        "at": 8.4,
+        "how": "slide",
+        "from": [
+          -60,
+          0
+        ]
+      },
+      "cue": "적혀 있고"
+    },
+    {
+      "id": "in-bar2",
+      "kind": "box",
+      "solid": true,
+      "w": 140,
+      "h": 14,
+      "x": 1110,
+      "y": 455,
+      "in": {
+        "at": 8.4,
+        "how": "slide",
+        "from": [
+          -60,
+          0
+        ]
+      },
+      "cue": "적혀 있고",
+      "with": "in-bar"
+    },
+    {
+      "id": "out-bar",
+      "kind": "box",
+      "solid": true,
+      "w": 300,
+      "h": 14,
+      "x": 1030,
+      "y": 545,
+      "in": {
+        "at": 8.4,
+        "how": "slide",
+        "from": [
+          -60,
+          0
+        ]
+      },
+      "cue": "적혀 있고",
+      "with": "in-bar"
+    },
+    {
+      "id": "err-bar",
+      "kind": "box",
+      "solid": true,
+      "w": 300,
+      "h": 14,
+      "x": 1030,
+      "y": 635,
+      "in": {
+        "at": 8.4,
+        "how": "slide",
+        "from": [
+          -60,
+          0
+        ]
+      },
+      "cue": "적혀 있고",
+      "with": "in-bar"
+    },
+    {
+      "id": "act",
+      "kind": "caption",
+      "text": "동작",
+      "x": 790,
+      "y": 760,
+      "in": {
+        "at": 9.4,
+        "how": "type"
+      },
+      "cue": "동작은"
+    },
+    {
+      "id": "slot",
+      "kind": "box",
+      "w": 330,
+      "h": 90,
+      "x": 1045,
+      "y": 760,
+      "in": {
+        "at": 9.4,
+        "how": "fade"
+      },
+      "with": "act",
+      "cue": "동작은"
+    },
+    {
+      "id": "ring",
+      "kind": "mark",
+      "shape": "circle",
+      "target": "slot",
+      "color": "accent",
+      "in": {
+        "at": 10.0,
+        "how": "draw"
+      },
+      "cue": "없습니다"
+    },
+    {
+      "id": "empty",
+      "kind": "tag",
+      "text": "없음",
+      "size": 60,
+      "x": 1045,
+      "y": 760,
+      "in": {
+        "at": 10.6,
+        "how": "pop"
+      },
+      "cue": "없습니다"
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "id": "hanji",
+  "concept": "구겨진 회색 종이 위에 흑백 망점 사진 오림을 한 장씩 올리는 신문 콜라주. 색은 금색과 코발트 두 가지만 강조에 쓴다.",
+  "canvas": {"width": 1920, "height": 1080, "fps": 30},
+  "colors": {
+    "paper": "#cdc9c0",
+    "paper_dark": "#b3aea4",
+    "print": "#f2efe8",
+    "ink": "#161514",
+    "accent": "#d9a92e",
+    "cobalt": "#2a52a8",
+    "placeholder": "#8f8b84",
+    "placeholder_photo": "#a28f78"
+  },
+  "colorRoles": {
+    "layer": ["ink", "print", "accent", "cobalt"],
+    "accent_names": ["accent", "cobalt"],
+    "meaning": {
+      "paper": "바탕. 영상 내내 같음",
+      "print": "오림의 흰 테두리, 표시 상자 안 글자",
+      "ink": "망점, 제목, 캡션, 선",
+      "accent": "장면에서 가장 중요한 하나(원판, 동그라미, 표시 상자)",
+      "cobalt": "두 번째 강조. 결론·이름표 상자에만"
+    }
+  },
+  "fonts": {
+    "title": {"file": "NanumMyeongjo-ExtraBold.ttf", "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/nanummyeongjo/NanumMyeongjo-ExtraBold.ttf", "size": 124, "license": "SIL OFL"},
+    "caption": {"file": "NanumGothicCoding-Bold.ttf", "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/nanumgothiccoding/NanumGothicCoding-Bold.ttf", "size": 34, "license": "SIL OFL"},
+    "tag": {"file": "BlackHanSans-Regular.ttf", "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/blackhansans/BlackHanSans-Regular.ttf", "size": 72, "pad_ratio": 0.35, "license": "SIL OFL"}
+  },
+  "texture": {"seed": 5, "crumple": 0.10, "fiber": 0.05, "grain": 6.0, "vignette": 0.55},
+  "cutout": {"border_ratio": 0.022, "dot_ratio": 0.012, "contrast": 1.35, "shadow_offset": [10, 14], "shadow_blur": 12, "shadow_alpha": 0.38},
+  "marks": {"width": 7, "circle_turns": 1.08, "circle_pad": 1.18, "dash": [22, 14]},
+  "motion": {
+    "move": 0.7,
+    "in": {
+      "none": {"dur": 0},
+      "rise": {"dur": 0.65, "ease": "back", "dist": 0.35},
+      "pop": {"dur": 0.45, "ease": "back"},
+      "drop": {"dur": 0.4, "ease": "out", "from_scale": 1.25, "from_rot": 4},
+      "slide": {"dur": 0.5, "ease": "out"},
+      "fade": {"dur": 0.4, "ease": "out"},
+      "type": {"dur": 0.6, "ease": "linear"},
+      "draw": {"dur": 0.5, "ease": "out"},
+      "accent": {"dur": 0.35, "ease": "back", "hold": 0.4, "fade": 0.8},
+      "odometer": {"dur": 0.7, "ease": "linear", "flips": 24}
+    },
+    "out": {
+      "fade": {"dur": 0.3, "ease": "in"},
+      "fall": {"dur": 0.4, "ease": "in", "dist": 0.45},
+      "pop": {"dur": 0.3, "ease": "in"}
+    },
+    "transition": {
+      "cut": null,
+      "rip": {"dur": 0.45, "ease": "in"},
+      "slide": {"dur": 0.4, "ease": "inout"},
+      "flash": {"dur": 0.25, "ease": "out"}
+    }
+  },
+  "backdrop": {"black": 78, "white": 228, "opacity": 0.32, "blur": 1.5},
+  "composition": {
+    "hero_area": 0.18,
+    "scale_ratio": 2.0,
+    "text_chars": 24,
+    "coverage": 0.6,
+    "move_ratio": 0.1,
+    "zoom_step": 0.08,
+    "scale_step": 0.2
+  },
+  "sound": {
+    "dir": "../sounds/sfx",
+    "lead": 0.08,
+    "min_gap": 0.25,
+    "ambience": {"file": "room-tone", "db": -34},
+    "transition": {"rip": "paper-rip", "slide": "slide", "flash": "shutter"},
+    "picture_in": {"rise": ["whoosh-low", "paper-move"], "drop": ["whoosh-low", "paper-move"], "pop": ["whoosh-low", "paper-move"], "slide": ["slide"], "fade": ["paper-move"]},
+    "picture_minor": "paper-move",
+    "mark": {"circle": "marker", "underline": "marker", "arrow": "tick", "route": "tick"},
+    "tag": "click",
+    "camera_shift": "whoosh-low",
+    "db": {"whoosh-low": -14, "paper-move": -18, "paper-rip": -12, "slide": -14, "marker": -14, "tick": -20, "shutter": -12, "click": -16},
+    "minor_db": -6
+  },
+  "checks": {
+    "intent_max_chars": 60,
+    "entrance_gap": 0.3,
+    "max_still": 2.5,
+    "tail_min": 0.5,
+    "read_cps": 6.5,
+    "cue_window": [1.0, 0.3],
+    "accent_layers": 2,
+    "safe_margin": 0.05,
+    "sample_step": 0.25,
+    "text_max": {"title": 12, "caption": 28, "tag": 10}
+  }
+}
