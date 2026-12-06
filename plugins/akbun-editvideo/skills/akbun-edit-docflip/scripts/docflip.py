@@ -10,7 +10,7 @@ uv run --python 3.12 --with pillow --with numpy python scripts/docflip.py selfte
 
 색·크기·움직임 값은 references/style.json 하나에서 읽는다.
 """
-import json, math, os, random, shutil, subprocess, sys, tempfile
+import json, math, os, random, re, shutil, subprocess, sys, tempfile, urllib.request
 from pathlib import Path
 
 import numpy as np
@@ -22,6 +22,7 @@ W, H = STYLE["canvas"]["width"], STYLE["canvas"]["height"]
 FPS = STYLE["canvas"]["fps"]
 PG, TURN, MK, CK = STYLE["page"], STYLE["turn"], STYLE["marks"], STYLE["checks"]
 PW, PH = PG["w"], PG["h"]
+FONT_DIR = Path(os.environ.get("DOCFLIP_FONT_DIR", Path.home() / ".cache" / "akbun-docflip" / "fonts"))
 
 
 def hexrgb(h):
@@ -131,11 +132,45 @@ def mark_points(m, sx, oy, seed):
     fx, fy = fx * sx, (fy - oy) * sx
     tx, ty = x0 - 14, cy
     pts = [(fx + (tx - fx) * i / 20 + 10 * math.sin(i / 20 * math.pi) + wob(), fy + (ty - fy) * i / 20 + wob()) for i in range(21)]
-    ang = math.atan2(ty - pts[-3][1], tx - pts[-3][0])
-    for d in (2.6, -2.6):
-      pts_head = [(tx, ty), (tx + 34 * math.cos(ang + d), ty + 34 * math.sin(ang + d))]
-      m.setdefault("_head", []).append(pts_head)
   return pts
+
+
+def arrow_head(pts):
+  """화살표 끝의 채운 삼각형. 굵은 선 끝에서도 방향이 보이게 크게 그린다."""
+  (bx, by), (tx, ty) = pts[-4], pts[-1]
+  L = math.hypot(tx - bx, ty - by) or 1
+  ux, uy = (tx - bx) / L, (ty - by) / L
+  hl, hw = MK["head"]["length"], MK["head"]["width"] / 2
+  ex, ey = tx + ux * hl * 0.35, ty + uy * hl * 0.35
+  return [(ex, ey), (ex - ux * hl - uy * hw, ey - uy * hl + ux * hw), (ex - ux * hl + uy * hw, ey - uy * hl - ux * hw)]
+
+
+def note_font():
+  f = STYLE["note"]
+  path = FONT_DIR / f["file"]
+  if not path.exists():
+    FONT_DIR.mkdir(parents=True, exist_ok=True)
+    urllib.request.urlretrieve(f["url"], path)
+  return ImageFont.truetype(str(path), f["size"])
+
+
+def draw_note(im, d, m, pts, t):
+  """표시를 다 그은 뒤 그 이유를 손글씨로 한 글자씩 쓴다. 화살표는 꼬리 아래, 다른 표시는 상자 오른쪽."""
+  q = (t - m["at"] - MK["dur"][m["shape"]]) / STYLE["note"]["dur"]
+  if q <= 0:
+    return
+  txt = m["note"][:max(1, math.ceil(len(m["note"]) * min(1.0, q)))]
+  font = note_font()
+  w = d.textlength(m["note"], font=font)
+  if m["shape"] == "arrow":
+    x, y = pts[0][0] - w / 2, pts[0][1] + 14
+  else:
+    x, y = max(p[0] for p in pts) + 24, sum(p[1] for p in pts) / len(pts) - STYLE["note"]["size"] / 2
+  x = min(max(16, x), im.width - w - 16)
+  y = min(max(16, y), im.height - STYLE["note"]["size"] - 16)
+  bb = d.textbbox((x, y), txt, font=font)
+  d.rectangle((bb[0] - 10, bb[1] - 6, bb[2] + 10, bb[3] + 8), fill=hexrgb(PG["paper"]))
+  d.text((x, y), txt, fill=hexrgb(MK["color"]), font=font)
 
 
 def page_at(pg, base_dir, t, idx):
@@ -155,9 +190,10 @@ def page_at(pg, base_dir, t, idx):
     d.line(pts[:n], fill=col, width=wd, joint="curve")
     for x, y in (pts[0], pts[n - 1]):
       d.ellipse((x - wd / 2, y - wd / 2, x + wd / 2, y + wd / 2), fill=col)
-    if q >= 1:
-      for hd in m.get("_head", []):
-        d.line(hd, fill=col, width=wd)
+    if m["shape"] == "arrow" and q >= 0.85:
+      d.polygon(arrow_head(pts), fill=col)
+    if m.get("note"):
+      draw_note(im, d, m, pts, t)
   return im
 
 
@@ -309,6 +345,13 @@ def check(spec, base_dir, quiet=False):
       x0, y0, x1, y1 = m["box"]
       ok(f"{tag} {m['shape']} cue", m.get("cue") and m["cue"] in narr, m.get("cue"))
       near(f"{tag} {m['shape']}", m["at"], m.get("cue"))
+      if m.get("note"):
+        nt = m["note"]
+        miss = [w for w in re.findall(r"[가-힣]+", nt) if (w[:-1] if len(w) > 1 else w) not in narr]
+        miss += [w for w in re.findall(r"[A-Za-z0-9_]+", nt) if w not in narr]
+        ok(f"{tag} 이유 글 {CK['note_max']}자 이하, 대본 낱말", len(nt) <= CK["note_max"] and not miss, f"{nt} {miss}")
+        if wins:
+          ok(f"{tag} 이유 글이 넘기기 전에 다 쓰임", m["at"] + MK["dur"][m["shape"]] + STYLE["note"]["dur"] <= wins[i][1], m["at"])
       ok(f"{tag} {m['shape']} 크기", x1 - x0 >= CK["min_box"] and y1 - y0 >= CK["min_box"] / 2, m["box"])
       if img:
         cx0, cy0, cx1, cy1 = crop_box(img, pg)
@@ -418,7 +461,7 @@ def selftest():
           "pages": [
             {"src": "p0.png", "y": 0, "cue": "두 번째 문서도", "marks": [{"shape": "underline", "box": [60, 150, 360, 200], "cue": "요청 한도를"}]},
             {"src": "p1.png", "y": 100, "cue": "세 번째 문서는", "marks": [{"shape": "circle", "box": [60, 160, 460, 200], "cue": "같은 값을"}]},
-            {"src": "p2.png", "y": 0, "marks": [{"shape": "box", "box": [60, 150, 560, 200], "cue": "예외 조건을"}, {"shape": "arrow", "box": [60, 404, 900, 420], "cue": "따로"}]}]}
+            {"src": "p2.png", "y": 0, "marks": [{"shape": "box", "box": [60, 150, 560, 200], "cue": "예외 조건을"}, {"shape": "arrow", "box": [60, 404, 900, 420], "cue": "따로", "note": "예외 조건"}]}]}
   for pg in spec["pages"]:
     if pg is not spec["pages"][-1]:
       pg["turn"] = round(cue_time(spec, pg["cue"]) - 0.6, 2)

@@ -637,6 +637,10 @@ def check(spec, base_dir):
             bad.append(word)
         bad += [w for w in re.findall(r"[A-Za-z0-9]+", l["text"]) if w not in narr]
     ok("화면 글자는 대본 낱말", not bad, f"{bad}")
+  ids = {l["id"]: l for l in spec["layers"]}
+  ofs = lambda l: [l["of"]] if isinstance(l.get("of"), str) else l.get("of") or []
+  unnamed = [l["id"] for l in spec["layers"] if l["kind"] in ("caption", "tag") and (not ofs(l) or any(o not in ids or ids[o]["kind"] in ("caption", "tag", "mark") for o in ofs(l)))]
+  ok("글자는 그림·제목의 이름표(of)", not unnamed, f"{unnamed}")
   for l in spec["layers"]:
     if l["kind"] in TEXT_ROLE:
       lim = c["text_max"][l["kind"]]
@@ -724,10 +728,27 @@ def composition(spec, base_dir):
       ok(f"프레임 {n} 크기 대비(≥{c['scale_ratio']}배)", pics[0] >= c["scale_ratio"] * pics[1], f"{pics[0]:.0%} vs {pics[1]:.0%}")
     chars = sum(len(re.sub(r"\s", "", text_of(l, st))) for l, b, st in v.values() if l["kind"] in TEXT_ROLE)
     ok(f"프레임 {n} 글자 {c['text_chars']}자 이하", chars <= c["text_chars"], f"{chars}자")
+    full = lambda b: (b[2] - b[0]) * (b[3] - b[1]) / (W * H)
+    cut = [l["id"] for l, b, _ in v.values() if b and cam["z"] < 1.1 and l["kind"] in ("cutout", "photo") and area(b) < c["onscreen"] * full(b)]
+    ok(f"프레임 {n} 그림이 화면 안({c['onscreen']:.0%} 이상)", not cut, f"{cut}")
     cov = sum(area(b) for l, b, _ in v.values() if b and l["kind"] in PICTURE)
     ok(f"프레임 {n} 여백(그림 ≤{c['coverage']:.0%})", cov <= c["coverage"], f"{cov:.0%}")
     over = [l["id"] for l, b, _ in v.values() if b and l["kind"] == "title" and any(pb and pl["kind"] in ("cutout", "photo") and hit(b, pb) for pl, pb, _ in v.values())]
     ok(f"프레임 {n} 제목은 종이 위에", not over, f"{over}")
+    caps = [(l["id"], b) for l, b, _ in v.values() if b and l["kind"] == "caption" and l.get("color", "ink") == "ink"]
+    if caps:
+      lum = np.asarray(frame(spec, f["t"], base_dir).convert("L"), np.float32)
+      dark = [lid for lid, b in caps if np.percentile(lum[max(0, int(b[1])):max(1, int(b[3])), max(0, int(b[0])):max(1, int(b[2]))], 75) < c["caption_bg"]]
+      ok(f"프레임 {n} 캡션 바탕이 밝음(≥{c['caption_bg']})", not dark, f"{dark}")
+    order = {l["id"]: k for k, l in enumerate(spec["layers"])}
+    hidden = [l["id"] for l, b, _ in v.values() if b and l["kind"] in TEXT_ROLE
+              and any(pb and pl["kind"] in PICTURE and order[pl["id"]] > order[l["id"]] and hit(b, pb) for pl, pb, _ in v.values())]
+    ok(f"프레임 {n} 글자가 그림에 가리지 않음", not hidden, f"{hidden}")
+    gap = lambda a, b: max(0, a[0] - b[2], b[0] - a[2], a[1] - b[3], b[1] - a[3])
+    ofs = lambda l: [l["of"]] if isinstance(l.get("of"), str) else l.get("of") or []
+    far = [l["id"] for l, b, _ in v.values() if b and l["kind"] in ("caption", "tag") and ofs(l)
+           and not any(v.get(o) and v[o][1] and gap(b, v[o][1]) <= c["label_gap"] for o in ofs(l))]
+    ok(f"프레임 {n} 이름표는 그 대상 곁에(≤{c['label_gap']}px)", not far, f"{far}")
     if i >= 2:
       foc = v.get(f["focus"])
       fb = foc[1] if foc else None

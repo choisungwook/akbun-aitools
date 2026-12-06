@@ -25,7 +25,7 @@
   },
   "fonts": {
     "title": {"file": "NanumMyeongjo-ExtraBold.ttf", "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/nanummyeongjo/NanumMyeongjo-ExtraBold.ttf", "size": 124, "license": "SIL OFL"},
-    "caption": {"file": "NanumGothicCoding-Bold.ttf", "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/nanumgothiccoding/NanumGothicCoding-Bold.ttf", "size": 34, "license": "SIL OFL"},
+    "caption": {"file": "NanumGothicCoding-Bold.ttf", "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/nanumgothiccoding/NanumGothicCoding-Bold.ttf", "size": 52, "license": "SIL OFL"},
     "tag": {"file": "BlackHanSans-Regular.ttf", "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/blackhansans/BlackHanSans-Regular.ttf", "size": 72, "pad_ratio": 0.35, "license": "SIL OFL"}
   },
   "texture": {"seed": 5, "crumple": 0.10, "fiber": 0.05, "grain": 6.0, "vignette": 0.55},
@@ -65,7 +65,10 @@
     "coverage": 0.6,
     "move_ratio": 0.1,
     "zoom_step": 0.08,
-    "scale_step": 0.2
+    "scale_step": 0.2,
+    "label_gap": 80,
+    "caption_bg": 150,
+    "onscreen": 0.9
   },
   "sound": {
     "dir": "../sounds/sfx",
@@ -91,6 +94,6 @@
     "accent_layers": 2,
     "safe_margin": 0.05,
     "sample_step": 0.25,
-    "text_max": {"title": 12, "caption": 28, "tag": 10}
+    "text_max": {"title": 12, "caption": 18, "tag": 10}
   }
 }

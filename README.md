@@ -451,6 +451,8 @@ $akbun-davinciresolve-explainer 이 대본을 akbun 발표 디자인(akbun-prese
 | [akbun-edit-page-tour-lilac](./plugins/akbun-editvideo/skills/akbun-edit-page-tour-lilac/) | 웹 페이지 스크린샷을 짚어 가며 설명할 때 |
 | [akbun-edit-quote-cards-lilac](./plugins/akbun-editvideo/skills/akbun-edit-quote-cards-lilac/) | 인용 글 카드를 쌓고 형광펜으로 강조할 때 |
 | [akbun-edit-deck-motion](./plugins/akbun-editvideo/skills/akbun-edit-deck-motion/) | 발표 덱처럼 단계로 나뉜 장면을 움직이는 설명 영상 편집본으로 만들 때 |
+| [akbun-edit-hanji](./plugins/akbun-editvideo/skills/akbun-edit-hanji/) | 모션 장면을 의도 한 문장과 4프레임 스케치로 확인받고 회색 종이 콜라주 모션그래픽으로 렌더할 때 |
+| [akbun-edit-docflip](./plugins/akbun-editvideo/skills/akbun-edit-docflip/) | 공식문서 여러 개를 근거로 드는 구간을 문서 인쇄물을 한 장씩 넘기며 해당 문장에 빨간 표시를 긋는 장면으로 만들 때 |
 
 </details>
 
@@ -480,8 +482,6 @@ $akbun-davinciresolve-explainer 이 대본을 akbun 발표 디자인(akbun-prese
 | [akbun-contentcreator-script-builder](./plugins/akbun-contentcreator/skills/akbun-contentcreator-script-builder/) | 옵시디언 공부 노트를 문제→예상→실험→결과 대본과 15초 훅으로 바꿀 때 |
 | [akbun-contentcreator-review-script-yuja](./plugins/akbun-contentcreator/skills/akbun-contentcreator-review-script-yuja/) | 영상 대본을 시청자 기대 대 현실 기준으로 새로 쓰거나, 쓴 대본을 지적받아 고칠 때 |
 | [akbun-contentcreator-motion-plan](./plugins/akbun-contentcreator/skills/akbun-contentcreator-motion-plan/) | 확정된 대본을 장면으로 나눠 모션그래픽 장면과 소재·프롬프트·전환을 장면 표로 정할 때 |
-| [akbun-contentcreator-hanji](./plugins/akbun-contentcreator/skills/akbun-contentcreator-hanji/) | 모션 장면을 의도 한 문장과 4프레임 스케치로 확인받고 회색 종이 콜라주 모션그래픽으로 렌더할 때 |
-| [akbun-contentcreator-docflip](./plugins/akbun-contentcreator/skills/akbun-contentcreator-docflip/) | 공식문서 여러 개를 근거로 드는 구간을 문서 인쇄물을 한 장씩 넘기며 해당 문장에 빨간 표시를 긋는 장면으로 만들 때 |
 | [akbun-contentcreator-review-script-podo](./plugins/akbun-contentcreator/skills/akbun-contentcreator-review-script-podo/) | 대본을 보면서 질문을 받아 내 경험과 수치로 대본을 채우고 싶을 때 |
 | [akbun-contentcreator-video-workflow](./plugins/akbun-contentcreator/skills/akbun-contentcreator-video-workflow/) | 대본 교정부터 편집, 업로드까지 영상 한 편의 단계를 차례로 진행할 때 |
 | [akbun-contentcreator-publish-kit](./plugins/akbun-contentcreator/skills/akbun-contentcreator-publish-kit/) | 확정된 대본으로 제목·썸네일 문구, 티스토리 글, 쇼츠 대본을 한 번에 또는 골라서 만들 때 |

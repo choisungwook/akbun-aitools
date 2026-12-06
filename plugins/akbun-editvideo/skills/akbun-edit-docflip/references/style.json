@@ -7,6 +7,7 @@
   "turn": {"dur": 1.1, "ease": "inout", "corner": "bottom-right", "radius": 70, "back_opacity": 0.18, "back": "#ebe6db", "fold_shade": 0.28, "drop_shade": 0.38, "flap_fade": 0.25},
   "stop_motion": {"fps": 8, "jitter_px": 2.0, "jitter_deg": 0.12},
   "camera": {"push": 0.05},
-  "marks": {"color": "#c8283c", "width": 9, "wobble": 2.2, "dur": {"underline": 0.5, "circle": 0.7, "arrow": 0.6, "scribble": 0.9, "box": 0.6}, "circle_pad": 1.15, "seed": 7},
-  "checks": {"intent_max_chars": 60, "min_pages": 2, "min_hold": 2.0, "max_hold": 9.0, "marks_per_page": 2, "min_box": 24, "cue_window": [1.0, 0.3], "tail_min": 0.5, "read_cps": 6.5}
+  "marks": {"color": "#c8283c", "width": 9, "wobble": 2.2, "dur": {"underline": 0.5, "circle": 0.7, "arrow": 0.6, "scribble": 0.9, "box": 0.6}, "circle_pad": 1.15, "seed": 7, "head": {"length": 46, "width": 40}},
+  "note": {"file": "NanumPenScript-Regular.ttf", "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/nanumpenscript/NanumPenScript-Regular.ttf", "size": 58, "dur": 0.6, "license": "SIL OFL"},
+  "checks": {"intent_max_chars": 60, "min_pages": 2, "min_hold": 2.0, "max_hold": 9.0, "marks_per_page": 2, "min_box": 24, "cue_window": [1.0, 0.3], "note_max": 16, "tail_min": 0.5, "read_cps": 6.5}
 }
