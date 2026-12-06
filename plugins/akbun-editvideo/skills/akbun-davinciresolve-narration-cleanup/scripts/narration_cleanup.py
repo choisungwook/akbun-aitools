@@ -7,6 +7,7 @@
 
 profile: band levels (dB over each band's floor) of ranges the user marked as breaths by ear
 clean:   join segments, drop breaths and long pauses, master, write a wav and a JSON report
+         (--fps adds "frames": kept source frame ranges for cutting the timeline clip itself)
 
 Frames are 10 ms (hop 480 at 48 kHz). Every level is relative to that band's 5th percentile
 (the room noise floor), so the rules do not depend on the recording gain.
@@ -105,7 +106,7 @@ def clean(x, args, marked=()):
   n = len(speech)
   sp = [r for r in runs(speech) if r[1] - r[0] >= 3]          # drop isolated clicks under 30 ms
   if not sp:
-    return x[:0], [], found
+    return x[:0], [], found, []
   keep = []
   a = max(0, sp[0][0] - int(args.edge[0] * 100))
   for (s0, e0), (s1, _) in zip(sp, sp[1:]):
@@ -134,7 +135,26 @@ def clean(x, args, marked=()):
     pieces.append([src / SR, b * HOP / SR, pos / SR])
     out.append(seg)
     pos += len(seg)
-  return np.concatenate(out), pieces, found
+  cut = [(a / 100, b / 100) for a, b in runs(breath)]        # every breath frame, onset/tail slivers included
+  return np.concatenate(out), pieces, found, cut
+
+
+def timeline_frames(pieces, breaths, start, fps, min_piece):
+  """Kept source ranges as frames for a timeline cut. A cut cannot mute, so breaths left inside kept air
+  are cut out too. Pieces shorter than min_piece seconds stay in kept and are also listed as short
+  candidates: a short word and a leftover noise look the same here, so the user decides."""
+  kept, short = [], []
+  for a, b, _ in pieces:
+    cur = [(a, b)]
+    for ba, bb in breaths:
+      cur = [r for x, y in cur for r in ([(x, y)] if bb <= x or ba >= y else
+             [q for q in ((x, ba), (bb, y)) if q[1] > q[0]])]
+    for x, y in cur:
+      f = [round((start + x) * fps), round((start + y) * fps)]
+      kept.append(f)
+      if y - x < min_piece:
+        short.append(f)
+  return kept, short
 
 
 def lufs(path, af=None):
@@ -183,23 +203,37 @@ def cmd_profile(args):
 
 
 def cmd_clean(args):
+  if args.fps and len(args.segment) != 1:
+    sys.exit("--fps needs exactly one --segment (one timeline clip)")
   parts, offsets = [], []
   for seg in args.segment:
     path, a, b = parse_segment(seg)
     offsets.append(sum(len(p) for p in parts) / SR)
     parts.append(load(path, a, b))
   x = np.concatenate(parts)
-  y, pieces, found = clean(x, args, parse_ranges(args.mark))
+  y, pieces, found, cut = clean(x, args, parse_ranges(args.mark))
   gain = write(args.output, y, None if args.no_master else args.lufs)
   report = {"input_seconds": round(len(x) / SR, 3), "output_seconds": round(len(y) / SR, 3),
             "segments": [{"source": s, "joined_start": round(o, 3)} for s, o in zip(args.segment, offsets)],
             "breaths": [[round(a, 2), round(b, 2), r] for a, b, r in found],
             "pieces": [[round(a, 4), round(b, 4), round(p, 4)] for a, b, p in pieces], "gain_db": round(gain, 2)}
+  if args.fps:
+    start = parse_segment(args.segment[0])[1] or 0.0
+    report["frames"], report["short_frames"] = timeline_frames(pieces, cut, start, args.fps, args.min_piece)
   if args.report:
     json.dump(report, open(args.report, "w"), ensure_ascii=False, indent=1)
   print(f"{report['input_seconds']:.1f}s -> {report['output_seconds']:.1f}s, breaths {len(found)}, gain {gain:+.1f} dB")
   for a, b, r in report["breaths"]:
     print(f"  breath {a:6.2f}-{b:6.2f}s  {r}")
+
+
+def cmd_selftest(_):
+  # piece 0-2 s with a breath at 1.0-1.2 s splits in two; a breath over a piece edge trims it;
+  # a 0.2 s piece is kept but listed as short; segment starts at 10 s, 30 fps
+  kept, short = timeline_frames([[0, 2, 0], [3, 3.2, 2], [4, 5, 3]], [(1.0, 1.2), (4.9, 5.5)], 10, 30, 0.4)
+  assert kept == [[300, 330], [336, 360], [390, 396], [420, 447]], kept
+  assert short == [[390, 396]], short
+  print("selftest ok")
 
 
 def main():
@@ -223,8 +257,11 @@ def main():
   cl.add_argument("--lufs", type=float, default=-16.0, help="integrated loudness target")
   cl.add_argument("--no-master", action="store_true", help="skip compressor, gain and limiter")
   cl.add_argument("--report", help="JSON report path")
+  cl.add_argument("--fps", type=float, help="also report kept source frame ranges for a timeline cut")
+  cl.add_argument("--min-piece", type=float, default=0.4, help="with --fps, list kept pieces shorter than this (s) as short_frames for the user to check")
   cl.add_argument("-o", "--output", required=True)
   cl.set_defaults(func=cmd_clean)
+  sub.add_parser("selftest", help="check the timeline frame mapping").set_defaults(func=cmd_selftest)
   args = p.parse_args()
   args.func(args)
   return 0
