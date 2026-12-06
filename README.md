@@ -447,6 +447,7 @@ $akbun-davinciresolve-explainer 이 대본을 akbun 발표 디자인(akbun-prese
 | [akbun-davinciresolve-narration-cleanup](./plugins/akbun-editvideo/skills/akbun-davinciresolve-narration-cleanup/) | 녹음한 내레이션이나 직접 편집한 녹음 클립의 숨소리·긴 쉼을 정리할 때 |
 | [akbun-davinciresolve-publish-youtube](./plugins/akbun-editvideo/skills/akbun-davinciresolve-publish-youtube/) | 완성한 타임라인을 Resolve에서 바로 YouTube에 올릴 때 |
 | [akbun-video-postedit](./plugins/akbun-editvideo/skills/akbun-video-postedit/) | 직접 편집한 타임라인을 업로드 전에 내 편집 습관으로 검수받고 싶을 때 |
+| [akbun-davinciresolve-prepare](./plugins/akbun-editvideo/skills/akbun-davinciresolve-prepare/) | 설명 영상 편집을 시작하기 전에 프로젝트와 트랙을 준비할 때 |
 | [akbun-edit-page-tour-lilac](./plugins/akbun-editvideo/skills/akbun-edit-page-tour-lilac/) | 웹 페이지 스크린샷을 짚어 가며 설명할 때 |
 | [akbun-edit-quote-cards-lilac](./plugins/akbun-editvideo/skills/akbun-edit-quote-cards-lilac/) | 인용 글 카드를 쌓고 형광펜으로 강조할 때 |
 | [akbun-edit-deck-motion](./plugins/akbun-editvideo/skills/akbun-edit-deck-motion/) | 발표 덱처럼 단계로 나뉜 장면을 움직이는 설명 영상 편집본으로 만들 때 |
@@ -477,7 +478,14 @@ $akbun-davinciresolve-explainer 이 대본을 akbun 발표 디자인(akbun-prese
 |---|---|
 | [akbun-contentcreator-topic-finder](./plugins/akbun-contentcreator/skills/akbun-contentcreator-topic-finder/) | 다음 영상 주제를 공식 문서·보안 뉴스·블로그 인기 글에서 찾을 때 |
 | [akbun-contentcreator-script-builder](./plugins/akbun-contentcreator/skills/akbun-contentcreator-script-builder/) | 옵시디언 공부 노트를 문제→예상→실험→결과 대본과 15초 훅으로 바꿀 때 |
+| [akbun-contentcreator-review-script-yuja](./plugins/akbun-contentcreator/skills/akbun-contentcreator-review-script-yuja/) | 영상 대본을 시청자 기대 대 현실 기준으로 새로 쓰거나, 쓴 대본을 지적받아 고칠 때 |
+| [akbun-contentcreator-motion-plan](./plugins/akbun-contentcreator/skills/akbun-contentcreator-motion-plan/) | 확정된 대본에서 어느 구간을 모션그래픽으로 보여 줄지 정할 때 |
+| [akbun-contentcreator-motion-style](./plugins/akbun-contentcreator/skills/akbun-contentcreator-motion-style/) | 모션그래픽으로 정한 구간마다 그림 스타일을 확정하고 요청문을 쓸 때 |
+| [akbun-contentcreator-review-script-podo](./plugins/akbun-contentcreator/skills/akbun-contentcreator-review-script-podo/) | 대본을 보면서 질문을 받아 내 경험과 수치로 대본을 채우고 싶을 때 |
+| [akbun-contentcreator-video-workflow](./plugins/akbun-contentcreator/skills/akbun-contentcreator-video-workflow/) | 대본 교정부터 편집, 업로드까지 영상 한 편의 단계를 차례로 진행할 때 |
 | [akbun-contentcreator-publish-kit](./plugins/akbun-contentcreator/skills/akbun-contentcreator-publish-kit/) | 확정된 대본으로 제목·썸네일 문구, 티스토리 글, 쇼츠 대본을 한 번에 또는 골라서 만들 때 |
+
+`akbun-contentcreator-motion-style`은 [Lemo-Opuscar](https://github.com/lemomo-ai/lemo-opuscar) by Lemomo (LemoLab)의 스타일을 폴더 이름으로 가리켜 씁니다. Opuscar의 문서(CC BY-NC 4.0)는 이 저장소에 옮겨 담지 않았고, 렌더하려면 Opuscar를 따로 설치해야 합니다.
 
 </details>
 
