@@ -1,6 +1,6 @@
 {
   "name": "akbun-editvideo",
-  "version": "1.3.14",
+  "version": "1.3.15",
   "description": "Video editing skills for DaVinci Resolve — explainer and motion scenes (deck motion, page tours, quote cards, motion stamps), subtitles and chapter markers, narration cleanup, saturation top-up on a labeled SAT node, project style guide and vertical YouTube Shorts",
   "author": {
     "name": "akbun",
@@ -52,7 +52,9 @@
       "내가 편집한 타임라인 녹음 클립의 숨소리와 긴 쉼을 잘라 새 판으로 만들어줘 (akbun-davinciresolve-narration-cleanup)",
       "이 타임라인을 비공개로 YouTube에 올려줘. 설명에는 마커로 목차를 넣어 (akbun-davinciresolve-publish-youtube)",
       "업로드 전에 이 타임라인을 내 편집 습관으로 검수해줘. 고치지 말고 표로만 (akbun-video-postedit)",
-      "이 폴더로 설명 영상 편집을 시작할 Resolve 프로젝트와 트랙을 준비해줘 (akbun-davinciresolve-prepare)"
+      "이 폴더로 설명 영상 편집을 시작할 Resolve 프로젝트와 트랙을 준비해줘 (akbun-davinciresolve-prepare)",
+      "이 장면을 의도 한 문장과 4프레임 스케치로 보여 주고 승인하면 종이 콜라주 모션으로 렌더해줘 (akbun-edit-hanji)",
+      "이 대본 구간이 인용하는 공식문서 세 개를 한 장씩 넘기며 해당 문장에 빨간 표시를 긋는 장면으로 만들어줘 (akbun-edit-docflip)"
     ],
     "brandColor": "#7C3AED",
     "screenshots": []

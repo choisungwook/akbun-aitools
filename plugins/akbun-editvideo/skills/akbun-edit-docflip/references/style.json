@@ -1,0 +1,13 @@
+{
+  "id": "docflip",
+  "concept": "책상 위에 공식문서 인쇄물을 겹쳐 놓고, 손으로 넘기듯 모서리부터 한 장씩 젖혀 다음 문서를 보이는 다큐멘터리 기록물 연출. 초당 8장으로 끊어 손으로 움직인 느낌을 낸다.",
+  "canvas": {"width": 1920, "height": 1080, "fps": 30},
+  "backdrop": {"color": "#4a1f2a", "noise": 7, "vignette": 0.45, "photo_opacity": 0.55, "photo_blur": 2.0},
+  "page": {"w": 1040, "h": 900, "tilt": [-2.2, 1.6, -1.0, 2.0], "paper": "#f4f1ea", "shadow_offset": [14, 20], "shadow_blur": 18, "shadow_alpha": 0.45, "print_contrast": 1.05, "print_tint": 0.06},
+  "turn": {"dur": 1.1, "ease": "inout", "corner": "bottom-right", "radius": 70, "back_opacity": 0.18, "back": "#ebe6db", "fold_shade": 0.28, "drop_shade": 0.38, "flap_fade": 0.25},
+  "stop_motion": {"fps": 8, "jitter_px": 2.0, "jitter_deg": 0.12},
+  "camera": {"push": 0.05},
+  "marks": {"color": "#c8283c", "width": 9, "wobble": 2.2, "dur": {"underline": 0.5, "circle": 0.7, "arrow": 0.6, "scribble": 0.9, "box": 0.6}, "circle_pad": 1.15, "seed": 7, "head": {"length": 46, "width": 40}},
+  "note": {"file": "NanumPenScript-Regular.ttf", "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/nanumpenscript/NanumPenScript-Regular.ttf", "size": 58, "dur": 0.6, "license": "SIL OFL"},
+  "checks": {"intent_max_chars": 60, "min_pages": 2, "min_hold": 2.0, "max_hold": 9.0, "marks_per_page": 2, "min_box": 24, "cue_window": [1.0, 0.3], "note_max": 16, "tail_min": 0.5, "read_cps": 6.5}
+}

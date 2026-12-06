@@ -57,6 +57,8 @@
 | 필요 | 스킬과 동작 |
 |---|---|
 | 웹 페이지·GitHub 저장소를 둘러보며 요소를 짚기 | [akbun-edit-page-tour-lilac](../plugins/akbun-editvideo/skills/akbun-edit-page-tour-lilac/SKILL.md): 2배 스크린샷을 창 카드에 넣고 카메라가 요소마다 짧게 다가가 머물며 연보라 형광펜·외곽 상자로 짚는 전체 화면 장면을 만든다. 본편을 밀지 않는 새 트랙에 놓고, 노드 라벨로 Fusion 페이지에서 위치·색을 고친다. |
+| 공식문서 여러 개를 책상 위 인쇄물처럼 한 장씩 넘기며 인용 문장에 빨간 표시와 이유 글 | [akbun-edit-docflip](../plugins/akbun-editvideo/skills/akbun-edit-docflip/SKILL.md): 문서 캡처, 좌표 격자로 문장 상자 고르기, 검사·4장 스케치 승인 뒤 초당 8장 끊김 mp4 렌더 |
+| 대본 모션 장면을 회색 종이 콜라주 모션그래픽으로 | [akbun-edit-hanji](../plugins/akbun-editvideo/skills/akbun-edit-hanji/SKILL.md): 의도 한 문장, 4프레임 스케치 승인, 오림 소재, 장면 mp4와 효과음 트랙 |
 | 여러 글·게시물·이슈를 겹쳐 보여주며 구절 짚기 | [akbun-edit-quote-cards-lilac](../plugins/akbun-editvideo/skills/akbun-edit-quote-cards-lilac/SKILL.md): 실제 출처 스크린샷 카드 2~4장을 겹쳐 쌓고 읽는 구절에 형광펜을 쓸어 칠한다. |
 | 터미널·AI 도구 화면 녹화에 주석 달기 | [akbun-draw-code-nari](../plugins/akbun-draw/skills/akbun-draw-code-nari/SKILL.md): 실제 녹화를 어두운 창 카드에 넣고 오류 줄 옆에 노란 손그림 화살표·라벨, 토큰 하이라이트를 붙인다. 출력을 지어내지 않는다. |
 | 내레이션 영상의 사진·영상 컷을 모션그래픽으로 바꾸기 | [akbun-davinciresolve-motion-stamp](../plugins/akbun-editvideo/skills/akbun-davinciresolve-motion-stamp/SKILL.md): 레퍼런스 영상의 스타일을 분석하고 장면마다 내레이션 내용에 맞춰 카드·칩·숫자 타일·도장·막대그래프 배치를 정한다. ProRes 4444 알파 MOV로 렌더해 복제한 타임라인에 놓고 전환·효과음까지 넣는다. 화면에는 자막과 다른 키워드·숫자만 쓴다. |
