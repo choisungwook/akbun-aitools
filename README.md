@@ -266,17 +266,9 @@ CLAUDE_CONFIG_DIR="$CLAUDE_DIR" claude plugin uninstall akbun-session-meter@akbu
 
 ### akbun-draw-architecture 예시
 
-<a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-vpc/SKILL.md"><img src="./imgs/akbun-drawio-vpc/single-vpc.png" width="33.33%" align="top" alt="akbun-drawio-vpc single-vpc"></a><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-vpc/SKILL.md"><img src="./imgs/akbun-drawio-vpc/multi-vpc.png" width="33.33%" align="top" alt="akbun-drawio-vpc multi-vpc"></a><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-vpc/SKILL.md"><img src="./imgs/akbun-drawio-vpc/uneven-subnets.png" width="33.33%" align="top" alt="akbun-drawio-vpc uneven-subnets"></a>
+<a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-vpc/SKILL.md"><img src="./imgs/akbun-drawio-vpc.png" width="33.33%" align="top" alt="akbun-drawio-vpc"></a><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-elb-asg/SKILL.md"><img src="./imgs/akbun-drawio-elb-asg.png" width="33.33%" align="top" alt="akbun-drawio-elb-asg"></a><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-db/SKILL.md"><img src="./imgs/akbun-drawio-db.png" width="33.33%" align="top" alt="akbun-drawio-db"></a>
 
-<sub><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-vpc/SKILL.md"><code>akbun-drawio-vpc</code></a></sub>
-
-<a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-elb-asg/SKILL.md"><img src="./imgs/akbun-drawio-elb-asg/az2-alb-asg.png" width="33.33%" align="top" alt="akbun-drawio-elb-asg az2-alb-asg"></a><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-elb-asg/SKILL.md"><img src="./imgs/akbun-drawio-elb-asg/az3-nlb-alb-two-asg.png" width="33.33%" align="top" alt="akbun-drawio-elb-asg az3-nlb-alb-two-asg"></a>
-
-<sub><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-elb-asg/SKILL.md"><code>akbun-drawio-elb-asg</code></a></sub>
-
-<a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-db/SKILL.md"><img src="./imgs/akbun-drawio-db/az2-cluster-and-instance.png" width="33.33%" align="top" alt="akbun-drawio-db az2-cluster-and-instance"></a><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-db/SKILL.md"><img src="./imgs/akbun-drawio-db/az3-three-tier-with-db.png" width="33.33%" align="top" alt="akbun-drawio-db az3-three-tier-with-db"></a>
-
-<sub><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-db/SKILL.md"><code>akbun-drawio-db</code></a></sub>
+<sub><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-vpc/SKILL.md"><code>akbun-drawio-vpc</code></a> · <a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-elb-asg/SKILL.md"><code>akbun-drawio-elb-asg</code></a> · <a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-db/SKILL.md"><code>akbun-drawio-db</code></a></sub>
 
 ### akbun-presentation 예시
 

@@ -4,7 +4,7 @@ description: >
   draw.io Desktop CLI로 AWS VPC 기초 다이어그램을 `.drawio` XML로 만들고 PNG/SVG/PDF로 export한다.
   draw server나 MCP server를 사용하지 않고, macOS의 draw.io Desktop CLI와 AWS icon pack(mxgraph.aws4)을 사용한다.
   이 skill은 VPC, Availability Zone, public/private/application/db subnet, Internet Gateway, NAT Gateway만 그린다.
-  ALB/NLB, workload, VPC Endpoint, Route 53, Direct Connect, on-premises network, managed service는 다른 skill의 책임이다.
+  ALB/NLB, workload, VPC Endpoint, Route 53, Direct Connect, on-premises network는 다른 skill의 책임이다.
   Trigger on: "draw.io AWS VPC", "drawio aws vpc", "AWS VPC 기초 그려줘", "AWS VPC subnet 그려줘",
   "VPC subnet diagram", "public subnet private subnet", "AZ dashed container", "IGW NAT Gateway".
 disable-model-invocation: true
@@ -25,7 +25,7 @@ disable-model-invocation: true
 
 ## Topology intake
 
-그리기 전에 반드시 확인한다. 사용자는 interview 답변이나 YAML로 정보를 제공할 수 있다. 아래 정보가 하나라도 빠져 있으면 XML 작성, 템플릿 복사, PNG export를 시작하지 말고 intake interview를 먼저 한다.
+그리기 전에 반드시 확인한다. 사용자는 interview 답변이나 YAML로 정보를 제공할 수 있다. 아래 정보가 하나라도 빠져 있으면 생성 스크립트 실행, PNG export를 시작하지 말고 intake interview를 먼저 한다.
 
 1. VPC 개수
 2. VPC별 이름과 CIDR

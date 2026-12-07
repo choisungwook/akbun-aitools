@@ -11,7 +11,7 @@ disable-model-invocation: true
 
 ## 핵심 원칙
 
-- cluster와 instance는 모양으로 구분한다. cluster는 instance가 있는 AZ 전체에 걸친 실선 상자 하나이고, 왼쪽 위에 서비스 icon, 가운데 위에 이름, 안에 AZ마다 instance icon과 역할(Writer, Reader, Primary, Replica)이 있다. cluster가 아닌 DB는 상자 없이 instance icon과 이름만 있다.
+- cluster와 instance는 모양으로 구분한다. cluster는 instance가 있는 AZ 전체에 걸친 실선 상자 하나이고, 왼쪽 위에 서비스 icon, 가운데 위에 이름, 안에 AZ마다 instance icon과 역할(Writer, Reader, Primary, Replica)이 있다. cluster가 아닌 DB는 상자 없이 instance icon과 이름만 있고, `role`이 있으면 이름 뒤 괄호에 붙는다.
 - cluster인지 아닌지는 짐작하지 않는다. `cluster` 값이 없으면 스크립트가 `FAIL`을 낸다. Aurora, MemoryDB, DocumentDB는 항상 cluster다.
 - DynamoDB는 subnet에 놓지 않는다. VPC에 속하지 않는 regional 서비스라 VPC 아래에 icon으로 그린다. `subnet_tier`나 `instances`를 적으면 `FAIL`이다. S3, Secrets Manager, CloudWatch log group도 같은 줄에 놓이며 `../akbun-drawio-vpc/README.md`의 `regional_services`에 적는다. Region 경계(`diagram.region`)가 있으면 VPC와 경계 사이에 들어간다.
 - 좌표는 손으로 쓰지 않는다. topology YAML을 쓰고 `scripts/generate_drawio.py`가 계산한다. VPC 배치는 `../akbun-drawio-vpc/`, ELB와 Auto Scaling group 배치는 `../akbun-drawio-elb-asg/`의 스크립트를 불러 쓴다.
@@ -29,7 +29,7 @@ VPC 부분의 YAML 형식과 필수 값은 `../akbun-drawio-vpc/README.md`를 �
 | `databases[].cluster` | O | `true`면 cluster 상자, `false`면 icon만. `dynamodb`에는 쓰지 않는다 |
 | `databases[].subnet_tier` | O | DB가 놓일 tier 행. `dynamodb`에는 쓰지 않는다 |
 | `databases[].instances[].az` | O | instance가 있는 AZ id. 그 AZ에 해당 tier의 subnet이 있어야 한다. `dynamodb`에는 쓰지 않는다 |
-| `databases[].instances[].role` | | instance icon label. cluster에서는 `Writer`, `Reader`처럼 역할을 적는다 |
+| `databases[].instances[].role` | | cluster에서는 instance icon label(`Writer`, `Reader`). 단독 instance에서는 이름 뒤 괄호(`Report DB (Standby)`) |
 | `databases[].name` | | cluster 상자 label 또는 단독 instance label. 없으면 id |
 
 사용자가 주지 않은 값은 묻는다. engine, cluster 여부, 놓일 subnet tier, instance가 있는 AZ와 개수는 임의로 채우지 않는다. `cluster`는 이렇게 정한다.
@@ -53,7 +53,7 @@ VPC 부분의 YAML 형식과 필수 값은 `../akbun-drawio-vpc/README.md`를 �
 1. VPC topology를 확정한다(`../akbun-drawio-vpc/README.md`의 필수 값).
 2. DB 정보를 확정하고 `<name>.yaml`에 쓴다. `examples/`가 견본이다.
 3. `scripts/generate_drawio.py`로 `.drawio`를 만든다. `FAIL`이면 빠진 값을 묻는다.
-4. `확인 필요` 줄을 사용자에게 알린다. public tier에 놓인 DB, cluster가 아닌데 여러 개인 instance, 항상 cluster인 engine의 `cluster: false`가 나온다. 선·icon 겹침 줄은 ELB 쪽 `lane`과 순서를 바꿔 없앤다.
+4. `확인 필요` 줄을 사용자에게 알린다. public tier에 놓인 DB, cluster가 아닌데 여러 개인 instance, 항상 cluster인 engine의 `cluster: false`, 한 AZ에 4개 이상인 instance가 나온다. 선이 DB를 지난다는 줄은 ELB 쪽 `lane`과 순서를 바꿔 없앤다.
 5. `../akbun-drawio-vpc/scripts/validate_drawio_xml.py --workload`로 검증한다.
 6. `../akbun-drawio-vpc/scripts/export_drawio.sh`로 PNG를 export하고 열어서 cluster 상자와 label이 다른 도형을 가리지 않는지 눈으로 확인한다.
 

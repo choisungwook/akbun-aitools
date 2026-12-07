@@ -12,7 +12,6 @@ usage:
   uv run scripts/generate_drawio.py topology.yaml [-o out.drawio]
   uv run scripts/generate_drawio.py --selftest
 """
-import argparse
 import copy
 import importlib.util
 import sys
@@ -105,8 +104,8 @@ def plan_vpc(vpc):
     for target in targets:
       if target not in ids or target == slug(elb["id"]):
         raise TopologyError(f"{ewhere}: target '{target}'가 이 VPC의 load_balancers/auto_scaling_groups에 없습니다")
-      if elb["type"] == "alb" and target in elb_by_id:
-        warnings.append(f"{ewhere}: ALB는 다른 load balancer를 target으로 둘 수 없습니다. NLB -> ALB 순서인지 확인하세요")
+      if target in elb_by_id and (elb["type"], elb_by_id[target]["type"]) != ("nlb", "alb"):
+        warnings.append(f"{ewhere}: load balancer끼리는 NLB -> ALB만 target으로 둘 수 있습니다. 순서를 확인하세요")
     if not targets:
       warnings.append(f"{ewhere}: targets가 없습니다")
     if elb["scheme"] == "internet-facing" and not igw:
@@ -288,6 +287,12 @@ def overlay(vpc, geo, rows, warnings):
   # 선이 다른 요소를 지나는 곳을 센다. AI는 이 목록을 보고 lane과 순서를 바꿔 다시 생성한다.
   obstacles = {eid: (cx - HALF, cy - HALF, ICON, ICON + LABEL_H) for eid, (cx, cy) in centers.items()}
   obstacles.update(bands)
+  # 다른 스크립트가 끼운 band(DB)도 선이 지나면 안 된다. ponytail: band가 걸친 첫 AZ부터 끝 AZ까지를 통째로 막는다.
+  for band in vpc.get("_bands") or []:
+    index = sorted(geo["az_ids"].index(az) for az in band["_azs"])
+    x = subnet_x[index[0]] + BAND_INSET
+    y = row_top[band["subnet_tier"]] + rows[band["subnet_tier"]][slug(band["id"])]
+    obstacles[slug(band["id"])] = (x, y, subnet_x[index[-1]] + subnet_w - BAND_INSET - x, band["_band_height"])
   segments = []
   for name, _, _, points, _, _, ends in edges:
     for a, b in zip(points, points[1:]):
@@ -384,26 +389,7 @@ def selftest():
 
 
 def main():
-  parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-  parser.add_argument("topology", nargs="?", help="topology .yaml 또는 .json")
-  parser.add_argument("-o", "--output", help="기본값: <diagram.output_name>.drawio")
-  parser.add_argument("--selftest", action="store_true")
-  args = parser.parse_args()
-  if args.selftest:
-    return selftest()
-  if not args.topology:
-    parser.error("topology 파일이 필요합니다")
-  topology = vpcgen.load(args.topology)
-  try:
-    xml, warnings = generate(topology)
-  except TopologyError as exc:
-    print(f"FAIL: {exc}", file=sys.stderr)
-    raise SystemExit(1)
-  output = Path(args.output or f"{(topology.get('diagram') or {}).get('output_name', 'aws-elb-asg')}.drawio")
-  output.write_text(xml, encoding="utf-8")
-  for warning in warnings:
-    print(f"확인 필요: {warning}")
-  print(output)
+  vpcgen.run_cli(generate, selftest, "aws-elb-asg", __doc__)
 
 
 if __name__ == "__main__":

@@ -27,7 +27,7 @@ VPC 부분의 YAML 형식과 필수 값은 `../akbun-drawio-vpc/README.md`를 �
 | `load_balancers[].type` | O | `alb` 또는 `nlb` |
 | `load_balancers[].scheme` | O | `internet-facing`이면 IGW에서 선을 긋는다. `internal`이면 긋지 않는다 |
 | `load_balancers[].subnet_tier` | O | icon을 세울 tier 행 |
-| `load_balancers[].targets` | O | 선을 그을 대상 id 목록. Auto Scaling group 또는 다른 load balancer(NLB -> ALB) |
+| `load_balancers[].targets` | | 선을 그을 대상 id 목록. Auto Scaling group 또는 다른 load balancer(NLB -> ALB만). 없으면 선 없이 그리고 `확인 필요`를 낸다 |
 | `load_balancers[].lane` | | icon을 세울 통로. `left`, `right`, 또는 숫자 `k`(k번째 AZ와 그다음 AZ 사이). 기본은 IGW가 서는 통로 |
 | `load_balancers[].name` | | icon label. 없으면 id |
 | `auto_scaling_groups[].id`, `subnet_tier` | O | 그 tier의 subnet이 있는 모든 AZ에 걸친 점선 상자 하나와 AZ마다 EC2 icon 1개 |
@@ -61,7 +61,7 @@ VPC 부분의 YAML 형식과 필수 값은 `../akbun-drawio-vpc/README.md`를 �
 1. VPC topology를 확정한다(`../akbun-drawio-vpc/README.md`의 필수 값).
 2. ELB와 Auto Scaling group 정보를 확정하고 `<name>.yaml`에 쓴다. `examples/`가 견본이다.
 3. `scripts/generate_drawio.py`로 `.drawio`를 만든다. `FAIL`이면 빠진 값을 묻는다.
-4. `확인 필요` 줄 가운데 선·icon 겹침은 `lane`과 순서를 바꿔 없애고 다시 생성한다. ALB -> NLB 순서, IGW 없는 internet-facing처럼 구성 자체에 대한 줄은 사용자에게 알린다.
+4. `확인 필요` 줄 가운데 선·icon 겹침은 `lane`과 순서를 바꿔 없애고 다시 생성한다. NLB -> ALB가 아닌 load balancer 연결, IGW 없는 internet-facing처럼 구성 자체에 대한 줄은 사용자에게 알린다.
 5. `../akbun-drawio-vpc/scripts/validate_drawio_xml.py --workload`로 검증한다.
 6. `../akbun-drawio-vpc/scripts/export_drawio.sh`로 PNG를 export하고 열어서 선이 label이나 다른 도형을 가리지 않는지 눈으로 확인한다.
 

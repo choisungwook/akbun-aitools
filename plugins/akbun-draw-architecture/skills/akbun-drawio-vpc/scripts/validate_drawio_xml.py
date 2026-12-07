@@ -128,8 +128,8 @@ def is_subnet_group(cell):
 
 
 def is_public_subnet(cell):
-  text = f"{cell_id(cell)} {visible_label(cell)}".lower()
-  return "public" in text or "pub" in text
+  # id에는 VPC id가 섞이므로 색으로 본다. public subnet만 연두색으로 칠한다.
+  return style_contains(cell, "fillColor=#F2F6E8")
 
 
 def is_nat_gateway(cell):
@@ -504,6 +504,9 @@ def validate_file(path, workload=False):
   validate_no_cloud_group(all_cells)
   if not workload:
     validate_no_edges(all_cells)
+  for cell in all_cells:
+    if is_edge(cell) and not (cell.attrib.get("source") and cell.attrib.get("target")):
+      fail(f"edge {cell_id(cell)} must be attached to a source and a target")
   validate_allowed_vertices(all_cells, workload)
   validate_resource_icons(all_cells, workload)
   validate_required_topology(all_cells)

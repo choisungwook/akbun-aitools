@@ -12,24 +12,16 @@ usage:
   uv run scripts/generate_drawio.py topology.yaml [-o out.drawio]
   uv run scripts/generate_drawio.py --selftest
 """
-import argparse
 import copy
 import importlib.util
 import sys
 import tempfile
 from pathlib import Path
 
-def load_script(skill):
-  """같은 plugin의 다른 skill 스크립트를 이름이 겹치지 않게 불러온다."""
-  scripts = Path(__file__).resolve().parents[2] / skill / "scripts"
-  sys.path.append(str(scripts))
-  spec = importlib.util.spec_from_file_location(skill.replace("-", "_"), scripts / "generate_drawio.py")
-  module = importlib.util.module_from_spec(spec)
-  spec.loader.exec_module(module)
-  return module
-
-
-elbgen = load_script("akbun-drawio-elb-asg")
+sys.path.append(str(Path(__file__).resolve().parents[2] / "akbun-drawio-elb-asg" / "scripts"))
+spec = importlib.util.spec_from_file_location("akbun_drawio_elb_asg", Path(sys.path[-1]) / "generate_drawio.py")
+elbgen = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(elbgen)
 vpcgen = elbgen.vpcgen
 BAND_INSET, ICON, TopologyError, cell, need, slug = elbgen.BAND_INSET, elbgen.ICON, elbgen.TopologyError, elbgen.cell, elbgen.need, elbgen.slug
 
@@ -97,7 +89,11 @@ def plan_vpc(vpc):
         raise TopologyError(f"{dwhere}: az '{az}'에는 tier '{tier_name}'의 subnet이 없습니다")
     if not db["cluster"] and len(db["instances"]) > 1:
       warnings.append(f"{dwhere}: cluster가 아닌데 instance가 {len(db['instances'])}개입니다. 상자 없이 icon만 그립니다. Multi-AZ standby나 read replica면 role에 적으세요")
-    bands.append({"id": did, "subnet_tier": tier_name, "_band_height": CLUSTER_H if db["cluster"] else INSTANCE_H})
+    per_az = max(sum(slug(i["az"]) == az for i in db["instances"]) for az in tier_azs)
+    if per_az > 3:
+      warnings.append(f"{dwhere}: 한 AZ에 instance가 {per_az}개라 icon이 겹칠 수 있습니다. DB를 나누거나 대표 instance만 적으세요")
+    bands.append({"id": did, "subnet_tier": tier_name, "_band_height": CLUSTER_H if db["cluster"] else INSTANCE_H,
+                  "_azs": sorted({slug(i["az"]) for i in db["instances"]})})
   vpc["_bands"] = bands
   return warnings
 
@@ -132,7 +128,9 @@ def overlay(vpc, geo, rows, _warnings):
       out.append(cell(box_parent, name, CLUSTER_STYLE, parent, x0, top, width, CLUSTER_H))
       out.append(cell(f"svc-db-{vid}-{did}-badge", "", BADGE_STYLE + badge + ";", box_parent, 8, 8, BADGE, BADGE))
     for number, (x, instance) in enumerate(spots, 1):
-      label = instance.get("role") or instance.get("name") or ("" if db["cluster"] else name)
+      # cluster는 상자에 이름이 있어 역할만, 단독 instance는 이름 뒤에 역할을 붙인다.
+      role = instance.get("role", "")
+      label = role if db["cluster"] else f"{name} ({role})" if role else name
       out.append(cell(f"svc-db-{vid}-{did}-{number}", label, INSTANCE_STYLE + icon + ";", box_parent, x - x0, icon_y, ICON, ICON))
   return out
 
@@ -186,6 +184,13 @@ def selftest():
     auto_scaling_groups=[{"id": "web", "subnet_tier": "app"}]))
   assert xml.count('id="grp-asg-') == 1 and xml.count('id="grp-db-') == 1 and not warnings, warnings
 
+  # ASG에서 다음 ELB로 내려가는 선이 같은 tier의 DB cluster를 지나면 알린다.
+  _, warnings = run(vpc("ab", ["public", "app", "api"], [dict(aurora, subnet_tier="app")],
+    load_balancers=[{"id": "alb", "type": "alb", "scheme": "internet-facing", "subnet_tier": "public", "targets": ["web"]},
+                    {"id": "int", "type": "alb", "scheme": "internal", "subnet_tier": "api", "targets": ["api"]}],
+    auto_scaling_groups=[{"id": "web", "subnet_tier": "app", "targets": ["int"]}, {"id": "api", "subnet_tier": "api"}]))
+  assert any("orders" in w and "지납니다" in w for w in warnings), warnings
+
   # 확인 필요: Aurora인데 cluster false, cluster가 아닌데 instance 2개, public tier.
   _, warnings = run(vpc("ab", ["public"], [dict(aurora, cluster=False, subnet_tier="public")]))
   assert len(warnings) == 3, warnings
@@ -205,26 +210,7 @@ def selftest():
 
 
 def main():
-  parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-  parser.add_argument("topology", nargs="?", help="topology .yaml 또는 .json")
-  parser.add_argument("-o", "--output", help="기본값: <diagram.output_name>.drawio")
-  parser.add_argument("--selftest", action="store_true")
-  args = parser.parse_args()
-  if args.selftest:
-    return selftest()
-  if not args.topology:
-    parser.error("topology 파일이 필요합니다")
-  topology = vpcgen.load(args.topology)
-  try:
-    xml, warnings = generate(topology)
-  except TopologyError as exc:
-    print(f"FAIL: {exc}", file=sys.stderr)
-    raise SystemExit(1)
-  output = Path(args.output or f"{(topology.get('diagram') or {}).get('output_name', 'aws-db')}.drawio")
-  output.write_text(xml, encoding="utf-8")
-  for warning in warnings:
-    print(f"확인 필요: {warning}")
-  print(output)
+  vpcgen.run_cli(generate, selftest, "aws-db", __doc__)
 
 
 if __name__ == "__main__":

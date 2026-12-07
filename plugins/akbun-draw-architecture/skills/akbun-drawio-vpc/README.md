@@ -26,8 +26,8 @@ YAML을 주면 interview 없이 그린다. VPC, AZ, tier, subnet은 개수 제�
 | `diagram.output_name` | | 출력 파일 이름. 기본 `aws-vpc` |
 | `diagram.vpc_columns` | | 여러 VPC를 놓는 열 수. 기본 `1`(세로로 쌓음) |
 | `diagram.region` | | Region 이름. 주면 VPC와 regional 서비스를 감싸는 Region 경계를 그린다 |
-| `regional_services[].id`, `type` | | VPC에 속하지 않는 서비스. VPC 아래에 icon으로 한 줄에 놓고 선은 긋지 않는다. `type`은 `s3`, `dynamodb`, `secrets_manager`, `kms`, `cloudwatch`, `cloudwatch_logs`, `sqs`, `sns`, `ecr`, `ssm`. `name`은 icon label |
-| `vpcs[].id`, `name`, `cidr` | O | VPC id는 그림 안에서 고유 |
+| `regional_services[].id`, `type` | | VPC에 속하지 않는 서비스. VPC 아래에 왼쪽부터 icon으로 놓고(폭을 넘으면 줄바꿈) 선은 긋지 않는다. `type`은 `s3`, `dynamodb`, `secrets_manager`, `kms`, `cloudwatch`, `cloudwatch_logs`, `sqs`, `sns`, `ecr`, `ssm`. `name`은 icon label |
+| `vpcs[].id`, `name`, `cidr` | O | VPC id는 그림 안에서 고유. id는 영문 소문자·숫자·하이픈. CIDR은 IPv4 |
 | `vpcs[].azs[].id` | O | subnet의 `az`가 가리키는 값. `name`은 AZ label |
 | `vpcs[].internet_gateway.enabled` | O | `true`/`false` |
 | `vpcs[].nat_gateway.enabled` | O | `true`/`false` |

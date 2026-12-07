@@ -35,6 +35,7 @@ PAGE_X = 60
 PAGE_Y = 135
 VPC_GAP_X = 80
 VPC_GAP_Y = 40
+TITLE_W = 900
 REGION_PAD = 30
 REGION_TOP = 36
 REGIONAL_GAP = 30
@@ -87,6 +88,8 @@ def network(cidr, where, warnings):
     net = ipaddress.ip_network(str(cidr), strict=False)
   except ValueError:
     raise TopologyError(f"{where}: CIDR 형식이 아닙니다: {cidr!r}")
+  if net.version != 4:
+    raise TopologyError(f"{where}: IPv4 CIDR만 그립니다: {cidr!r}")
   if str(net) != str(cidr):
     warnings.append(f"{where}: CIDR {cidr}에 host bit가 있습니다. 네트워크 주소는 {net}")
   return net
@@ -110,6 +113,8 @@ def check_topology(topology):
   for vpc in vpcs:
     vid = slug(need(vpc, "id", "vpc"))
     where = f"vpc {vid}"
+    if not vid:
+      raise TopologyError(f"vpc {vpc['id']!r}: id는 영문 소문자·숫자·하이픈으로 씁니다")
     if vid in seen_vpc:
       raise TopologyError(f"{where}: id가 중복됩니다")
     seen_vpc.add(vid)
@@ -121,6 +126,8 @@ def check_topology(topology):
     vpc_nets.append((vid, vnet))
 
     az_ids = [slug(need(az, "id", f"{where} az")) for az in need(vpc, "azs", where)]
+    if "" in az_ids:
+      raise TopologyError(f"{where}: az id는 영문 소문자·숫자·하이픈으로 씁니다")
     if len(set(az_ids)) != len(az_ids):
       raise TopologyError(f"{where}: az id가 중복됩니다")
     for key in ("internet_gateway", "nat_gateway"):
@@ -137,7 +144,7 @@ def check_topology(topology):
       has_public = has_public or is_public(tier)
       used_azs = set()
       for subnet in need(tier, "subnets", f"{where} tier {tname}"):
-        swhere = f"{where} tier {tname} subnet {subnet.get('name', '?')}"
+        swhere = f"{where} tier {tname} subnet {subnet.get('name') or subnet.get('cidr', '?')}"
         az = slug(need(subnet, "az", swhere))
         if az not in az_ids:
           raise TopologyError(f"{swhere}: az '{az}'가 이 VPC의 azs에 없습니다")
@@ -311,10 +318,15 @@ def generate(topology, extra=None):
     bottom += REGION_PAD
     cells.insert(0, cell("grp-region", region, STYLE["region"], "1", PAGE_X, region_y, content_w + 2 * REGION_PAD, bottom - region_y))
   if title:
-    cells.insert(0, cell("txt-title", title, STYLE["title"], "1", PAGE_X, 45, 900, 32))
+    cells.insert(0, cell("txt-title", title, STYLE["title"], "1", PAGE_X, 45, TITLE_W, 32))
   y = bottom + PAGE_X
-  page_w = left * 2 + content_w
+  page_w = max(left * 2 + content_w, PAGE_X * 2 + TITLE_W if title else 0)
   body = "\n".join(cells)
+  # id는 slug를 하이픈으로 이은 것이라 이름이 달라도 겹칠 수 있다(tier 이름 중복, vpc 'a-b'+tier 'c'와 vpc 'a'+tier 'b-c').
+  ids = re.findall(r'<mxCell id="([^"]*)"', body)
+  duplicated = sorted({cid for cid in ids if ids.count(cid) > 1})
+  if duplicated:
+    raise TopologyError(f"cell id가 겹칩니다: {duplicated}. vpc, tier, 리소스의 id·이름을 서로 다르게 바꾸세요")
   xml = (
     '<mxfile host="Electron" type="device">\n'
     f'  <diagram id="aws-vpc-subnet-foundation" name={quoteattr(str(title or "AWS VPC"))}>\n'
@@ -394,6 +406,13 @@ def selftest():
   except TopologyError:
     pass
 
+  # 같은 이름의 tier는 cell id가 겹치므로 그리지 않는다.
+  try:
+    generate({"vpcs": [vpc("d", "10.0.0.0/16", "a", [("private", "a"), ("private", "a")], igw=False, nat=False)]})
+    raise AssertionError("duplicate tier names must fail")
+  except TopologyError:
+    pass
+
   # 필수 값이 빠지면 그리지 않는다.
   broken = vpc("x", "10.0.0.0/16", "a", [("public", "a")])
   del broken["nat_gateway"]
@@ -417,8 +436,9 @@ def selftest():
   print("OK: selftest passed")
 
 
-def main():
-  parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+def run_cli(generate, selftest, default_name, doc):
+  """세 drawio skill 스크립트가 함께 쓰는 CLI. 읽기·생성 중 오류는 traceback 대신 FAIL 한 줄로 낸다."""
+  parser = argparse.ArgumentParser(description=doc, formatter_class=argparse.RawDescriptionHelpFormatter)
   parser.add_argument("topology", nargs="?", help="topology .yaml 또는 .json")
   parser.add_argument("-o", "--output", help="기본값: <diagram.output_name>.drawio")
   parser.add_argument("--selftest", action="store_true")
@@ -427,17 +447,25 @@ def main():
     return selftest()
   if not args.topology:
     parser.error("topology 파일이 필요합니다")
-  topology = load(args.topology)
   try:
+    topology = load(args.topology)
     xml, warnings = generate(topology)
+    name = (topology.get("diagram") or {}).get("output_name", default_name)
   except TopologyError as exc:
     print(f"FAIL: {exc}", file=sys.stderr)
     raise SystemExit(1)
-  output = Path(args.output or f"{(topology.get('diagram') or {}).get('output_name', 'aws-vpc')}.drawio")
+  except Exception as exc:
+    print(f"FAIL: 입력 형식이 맞지 않습니다. README의 필드 표와 examples/를 확인하세요 ({type(exc).__name__}: {exc})", file=sys.stderr)
+    raise SystemExit(1)
+  output = Path(args.output or f"{name}.drawio")
   output.write_text(xml, encoding="utf-8")
   for warning in warnings:
     print(f"확인 필요: {warning}")
   print(output)
+
+
+def main():
+  run_cli(generate, selftest, "aws-vpc", __doc__)
 
 
 if __name__ == "__main__":

@@ -12,6 +12,8 @@
 - VPC와 subnet CIDR label
 - Internet Gateway
 - NAT Gateway
+- `diagram.region`이 있을 때 Region 경계
+- `regional_services`에 적힌 S3, Secrets Manager 같은 regional 서비스 icon
 
 이 skill이 그리지 않는 것:
 
@@ -20,12 +22,12 @@
 - VPC Endpoint
 - Route 53
 - Direct Connect, VPN, Transit Gateway, on-premises network
-- managed service box
+- `regional_services`에 없는 managed service
 - application traffic flow edge
 
 ## Topology intake
 
-그리기 전에 반드시 사용자에게 확인한다. 사용자는 interview 답변이나 YAML로 정보를 제공할 수 있다. 아래 값이 하나라도 빠져 있으면 XML 작성, 템플릿 복사, PNG export를 시작하지 않는다.
+그리기 전에 반드시 사용자에게 확인한다. 사용자는 interview 답변이나 YAML로 정보를 제공할 수 있다. 아래 값이 하나라도 빠져 있으면 생성 스크립트 실행, PNG export를 시작하지 않는다.
 
 - VPC 개수
 - VPC별 이름과 CIDR
@@ -143,7 +145,7 @@ Label rules:
 - IGW는 VPC group의 자식으로 둔다.
 - IGW는 subnet 안에 넣지 않는다.
 - IGW icon은 VPC 상단 경계선에 걸쳐지도록 배치한다.
-- IGW는 AZ에 속하지 않는 VPC 리소스이므로 AZ column 안에 두지 않고 AZ 사이 통로에 배치한다. 가운데에 가장 가까운 통로(`AZ 수 // 2`번째 AZ 왼쪽)를 쓰고, AZ가 1개면 AZ 오른쪽에 만든 통로에 둔다. AZ 세로 dashed boundary와 겹치지 않게 한다.
+- IGW는 AZ에 속하지 않는 VPC 리소스이므로 AZ column 안에 두지 않고 AZ 사이 통로에 배치한다. 왼쪽부터 1번으로 셀 때 `AZ 수 // 2`(나머지 버림)번째 AZ와 그다음 AZ 사이 통로를 쓰고, AZ가 1개면 AZ 오른쪽에 만든 통로에 둔다. AZ 세로 dashed boundary와 겹치지 않게 한다.
 - public subnet이 있는데 `IGW no`이면 `확인 필요`로 표시한다.
 
 ### NAT Gateway
