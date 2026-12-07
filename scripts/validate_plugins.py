@@ -99,11 +99,17 @@ def table_errors(index):
 
 
 def example_errors(readme):
-  """'## plugin 예시' 표는 행(<tr>)마다 칸(<td>) 1~3개."""
+  """'## plugin 예시'의 '### ... 예시' 갤러리는 표 없이, 그림마다 SKILL.md 링크와 width="33.33%"."""
   _, _, rest = readme.partition("## plugin 예시")
   section = rest.split("\n## ", 1)[0]
-  return [f"README.md: plugin 예시 표는 행마다 칸 1~3개여야 함 ({n}칸: {re.sub(r'<[^>]+>', ' ', row).split()[0] if re.sub(r'<[^>]+>', ' ', row).split() else '빈 행'})"
-          for row in re.findall(r"<tr>.*?</tr>", section, re.S) if not 1 <= (n := row.count("<td")) <= 3]
+  errors = []
+  for title, body in re.findall(r"^### ([^\n]+ 예시)\n(.*?)(?=^### |\Z)", section, re.M | re.S):
+    if "<table" in body:
+      errors.append(f"README.md: {title}는 표 대신 갤러리(그림 이어 붙이기)로 씀")
+    for img in re.findall(r"(?:<a [^>]*>)?<img [^>]*>", body):
+      if not re.match(r'<a href="[^"]*/SKILL\.md">', img) or 'width="33.33%"' not in img:
+        errors.append(f"README.md: {title} 그림은 SKILL.md 링크로 감싸고 width=\"33.33%\"여야 함 ({img[:80]})")
+  return errors
 
 
 def manual_errors(root, found):

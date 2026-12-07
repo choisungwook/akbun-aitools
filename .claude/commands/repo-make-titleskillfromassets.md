@@ -42,7 +42,7 @@ codex exec --skip-git-repo-check -s workspace-write "Read <id>.txt. Edit the att
 ### 4. 전|후 비교와 README 샘플
 
 - title을 그릴 이미지는 사용자가 준 것을 쓰고, 없으면 저장소 `imgs/` 아래 사람 없는 그림 3장을 고른다. 원본 assets에는 그리지 않는다. 시험 title은 한글 2장, 영어 1장 이상으로 한다.
-- 결과는 `imgs/<skill 이름>/<이름>-before.jpg`, `<이름>-after.jpg`(1280px 폭)로 저장한다. 대표 after 한 장을 `imgs/<skill 이름>.jpg`로 두고 README 두 표와 `docs/manual_draw.md`에 넣는다.
+- 결과는 `imgs/<skill 이름>/<이름>-before.jpg`, `<이름>-after.jpg`(1280px 폭)로 저장한다. 대표 after 한 장을 `imgs/<skill 이름>.jpg`로 두고 README 예시 갤러리·`## plugin 목록` 표와 `docs/manual_draw.md`에 넣는다.
 - after를 한 장으로 붙여 한 번만 보고 확인한다: 철자가 주어진 그대로인가, 다른 글자가 없는가, 주 소재를 가리지 않는가, 묘사한 획 모양(특히 한글)이 나왔는가, 그림 자체가 크게 바뀌지 않았는가. 어긋난 장은 같은 프롬프트로 다시 생성하고, 몇 번 만에 맞았는지 PR 검증 표에 적는다.
 - 루트 `index.md`를 전|후 표로 쓴다. 그림은 루트에 둔 심볼릭 링크(`<skill 이름>-<이름>-before.jpg` → `imgs/...`)로 가리킨다. 루트 `index.md`와 심볼릭 링크는 로컬 확인용이라 `git add`하지 않는다(커밋할 때 경로를 하나씩 지정).
 

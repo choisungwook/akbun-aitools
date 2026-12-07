@@ -86,8 +86,12 @@ class RepositoryTests(unittest.TestCase):
       self.assertTrue(any("깨진 링크 ../plugin/akbun-draw" in error for error in errors))
       manual.unlink()
       self.assertIn("docs/manual_draw.md 없음", plugin_errors(root))
-      readme.write_text(readme.read_text().replace("</td>\n</tr>\n<tr>\n<td>", "</td>\n<td>", 1))
-      self.assertTrue(any("plugin 예시 표는 행마다 칸 1~3개" in error for error in plugin_errors(root)))
+      readme.write_text(readme.read_text().replace('width="33.33%"', 'width="260"', 1))
+      self.assertTrue(any("width=\"33.33%\"여야 함" in error for error in plugin_errors(root)))
+      readme.write_text(readme.read_text().replace("### akbun-presentation 예시\n", "### akbun-presentation 예시\n\n<table></table>\n<img src=\"./imgs/x.png\" width=\"33.33%\">\n", 1))
+      errors = plugin_errors(root)
+      self.assertTrue(any("akbun-presentation 예시는 표 대신" in error for error in errors))
+      self.assertTrue(any("SKILL.md 링크로 감싸고" in error and "x.png" in error for error in errors))
 
 
 if __name__ == "__main__":
