@@ -469,7 +469,7 @@ $akbun-davinciresolve-explainer 이 대본을 akbun 발표 디자인(akbun-prese
 | [akbun-youtube-plan-channel-settings](./plugins/akbun-youtube/skills/akbun-youtube-plan-channel-settings/) | 채널을 만들거나 정비하며 설정표가 필요할 때 |
 | [akbun-youtube-set-video-metadata](./plugins/akbun-youtube/skills/akbun-youtube-set-video-metadata/) | 올린 영상의 제목·설명·태그를 입력할 때 |
 | [akbun-youtube-translate-title-description](./plugins/akbun-youtube/skills/akbun-youtube-translate-title-description/) | 제목·설명을 여러 언어로 등록할 때 |
-| [akbun-youtube-set-languages-cdp](./plugins/akbun-youtube/skills/akbun-youtube-set-languages-cdp/) | Chrome 자동화로 영상의 기본 언어와 언어별 제목·설명·썸네일을 등록할 때 |
+| [akbun-youtube-set-languages-with-cdp](./plugins/akbun-youtube/skills/akbun-youtube-set-languages-with-cdp/) | Chrome 자동화로 영상의 기본 언어와 언어별 제목·설명·썸네일을 등록할 때 |
 | [akbun-youtube-analyze-my-videos](./plugins/akbun-youtube/skills/akbun-youtube-analyze-my-videos/) | 내 영상들의 지표를 비교해 볼 때 |
 | [akbun-youtube-analyze-my-style](./plugins/akbun-youtube/skills/akbun-youtube-analyze-my-style/) | 내 영상 스타일을 정리해 다음 영상에 쓰고 싶을 때 |
 | [akbun-youtube-storyboard-dami](./plugins/akbun-youtube/skills/akbun-youtube-storyboard-dami/) | 아이디어나 글귀를 영상 스토리보드와 대본으로 만들 때 |

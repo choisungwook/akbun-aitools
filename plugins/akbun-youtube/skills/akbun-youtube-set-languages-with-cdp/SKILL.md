@@ -1,10 +1,10 @@
 ---
-name: akbun-youtube-set-languages-cdp
+name: akbun-youtube-set-languages-with-cdp
 description: Chrome CDP(Claude in Chrome 같은 브라우저 자동화 도구) 전용. 업로드한 YouTube 영상의 기본 언어를 정하고, 언어별 제목·설명·썸네일을 YouTube Studio 언어 화면에 등록하는 workflow. 번역문은 akbun-youtube-translate-title-description의 번역표를 쓰고, 이 skill은 화면 조작만 한다. 세부정보에서 동영상 언어와 제목·설명 언어를 넣고 저장한 뒤, 언어마다 언어 추가, 제목·설명 입력, 썸네일 업로드, 게시, 게시됨 확인을 반복한다. 공개 상태는 바꾸지 않는다. "크롬으로 유튜브 다국어 설정해줘", "CDP로 유튜브 언어 설정해줘" 요청에 사용한다. 사용자가 직접 호출할 때만 실행한다.
 disable-model-invocation: true
 ---
 
-# akbun-youtube-set-languages-cdp
+# akbun-youtube-set-languages-with-cdp
 
 업로드한 영상 하나의 언어 설정을 브라우저 자동화(CDP)로 끝낸다. [`akbun-youtube-translate-title-description`](../akbun-youtube-translate-title-description/SKILL.md)과 하는 일은 같고 실행 수단만 다르다. 번역 규칙, 번역표 형식, 제한(제목 100자, 설명 5,000바이트)은 그 skill을 따른다. 화면 규칙은 [`akbun-youtube-set-video-metadata`의 `Studio 화면 조작 규칙`](../akbun-youtube-set-video-metadata/SKILL.md#studio-화면-조작-규칙)을 따르되, `paste_text`만 아래 `input` 방식으로 바꾼다.
 
