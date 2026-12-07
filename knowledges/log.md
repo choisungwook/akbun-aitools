@@ -1,5 +1,10 @@
 # Update log
 
+## 2026-12-07
+
+* **Updated**: README `## 재설치` per-tool clean reinstall commands (Claude Code, Codex, Antigravity) moved into `<details>` folding panels; AGENTS.md README rule says so. 결정 없음: README 표시 형식 변경이고 되돌리기 쉬움.
+* **Updated**: README `### <plugin> 예시` sections changed from `<table>` grids to a borderless gallery like lemomo-ai/lemo-opuscar: linked images `width="33.33%" align="top"` three per line, then a `<sub>` caption line naming those skills; AGENTS.md README rule rewritten to match, and validate_plugins.py `example_errors` now rejects `<table>` and images without a skill link or `width="33.33%"` in those sections (was: 1–3 cells per row). 결정 없음: README 표시 형식 변경이고 되돌리기 쉬움.
+
 ## 2026-12-06
 
 * **Updated**: akbun-message-queue clears the prompt box after queuing a mid-turn message, since the engine puts a dropped prompt back in the box; it polls the box every 50 ms for up to 1 s and clears it only when it holds that text; akbun-message-queue 0.1.1. 결정 없음: 버그 수정이고 되돌리기 쉬움.
