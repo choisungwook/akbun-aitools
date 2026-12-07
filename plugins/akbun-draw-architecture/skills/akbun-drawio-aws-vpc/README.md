@@ -2,6 +2,8 @@
 
 ## Interview
 
+그리기 전에 묻는 질문이다.
+
 ```text
 다이어그램을 그리기 전에 VPC 정보를 확인해야 합니다.
 
@@ -11,82 +13,39 @@
 4. 각 VPC의 subnet tier별 개수는 어떻게 됩니까? 예: public 2, application 2, db 2
 5. subnet CIDR은 직접 지정하시겠습니까, 기본값으로 제안할까요?
 6. IGW를 그릴까요? VPC별 yes/no로 알려주세요.
-7. NAT GW를 그릴까요? yes이면 public subnet마다 1개를 그립니다.
+7. NAT GW를 그릴까요? yes이면 public subnet마다 1개(기본), AZ마다 1개, VPC에 1개 중에서 골라 주세요.
 ```
 
 ## YAML
 
-```yaml
-diagram:
-  title: Basic AWS Multi VPC
-  output_name: basic-aws-multi-vpc
+YAML을 주면 interview 없이 그린다. VPC, AZ, tier, subnet은 개수 제한이 없고 VPC마다 구성이 달라도 된다.
 
-vpcs:
-- id: service-vpc
-  name: Service VPC
-  cidr: 10.0.0.0/16
-  azs:
-  - id: a
-    name: Availability Zone A
-  - id: b
-    name: Availability Zone B
-  internet_gateway:
-    enabled: true
-  nat_gateway:
-    enabled: true
-    placement: per_public_subnet
-  subnet_tiers:
-  - name: public
-    label: Public Subnet
-    subnets:
-    - name: Public Subnet A
-      az: a
-      cidr: 10.0.1.0/24
-    - name: Public Subnet B
-      az: b
-      cidr: 10.0.2.0/24
-  - name: application
-    label: Application Subnet
-    subnets:
-    - name: Application Subnet A
-      az: a
-      cidr: 10.0.11.0/24
-    - name: Application Subnet B
-      az: b
-      cidr: 10.0.12.0/24
-  - name: db
-    label: DB Subnet
-    subnets:
-    - name: DB Subnet A
-      az: a
-      cidr: 10.0.21.0/24
-    - name: DB Subnet B
-      az: b
-      cidr: 10.0.22.0/24
+| 필드 | 필수 | 설명 |
+|---|---|---|
+| `diagram.title` | | 그림 제목 |
+| `diagram.output_name` | | 출력 파일 이름. 기본 `aws-vpc` |
+| `diagram.vpc_columns` | | 여러 VPC를 놓는 열 수. 기본 `1`(세로로 쌓음) |
+| `vpcs[].id`, `name`, `cidr` | O | VPC id는 그림 안에서 고유 |
+| `vpcs[].azs[].id` | O | subnet의 `az`가 가리키는 값. `name`은 AZ label |
+| `vpcs[].internet_gateway.enabled` | O | `true`/`false` |
+| `vpcs[].nat_gateway.enabled` | O | `true`/`false` |
+| `vpcs[].nat_gateway.placement` | | `per_public_subnet`(기본), `per_az`, `single` |
+| `vpcs[].subnet_tiers[].name` | O | `public`이 들어 있으면 public subnet |
+| `subnet_tiers[].subnets[].az`, `cidr` | O | 한 tier가 같은 AZ에 subnet을 여러 개 가져도 된다 |
+| `subnet_tiers[].subnets[].name` | | 없으면 tier 이름과 AZ id로 만든다 |
 
-- id: network-vpc
-  name: Network VPC
-  cidr: 10.10.0.0/16
-  azs:
-  - id: a
-    name: Availability Zone A
-  - id: b
-    name: Availability Zone B
-  internet_gateway:
-    enabled: false
-  nat_gateway:
-    enabled: false
-    placement: per_public_subnet
-  subnet_tiers:
-  - name: private
-    label: Private Subnet
-    subnets:
-    - name: Private Subnet A
-      az: a
-      cidr: 10.10.11.0/24
-    - name: Private Subnet B
-      az: b
-      cidr: 10.10.12.0/24
+예제:
+
+| 파일 | 상황 |
+|---|---|
+| [examples/single-vpc.yaml](./examples/single-vpc.yaml) | VPC 1개, AZ 2개, public/application/db |
+| [examples/multi-vpc.yaml](./examples/multi-vpc.yaml) | VPC 2개를 세로로, 두 번째 VPC는 IGW·NAT 없이 private만 |
+| [examples/uneven-subnets.yaml](./examples/uneven-subnets.yaml) | AZ 3개와 1개인 VPC를 2열로, 한 AZ에 subnet 2개, 일부 AZ에만 있는 tier, NAT 1개 |
+
+예제 하나를 PNG까지 만드는 명령이다.
+
+```bash
+uv run scripts/generate_drawio.py examples/uneven-subnets.yaml -o /tmp/uneven-subnets.drawio && python3 scripts/validate_drawio_xml.py /tmp/uneven-subnets.drawio && bash scripts/export_drawio.sh /tmp/uneven-subnets.drawio png /tmp/uneven-subnets.png
 ```
 
 ## 참고자료

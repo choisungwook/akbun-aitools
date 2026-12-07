@@ -1,6 +1,6 @@
 diagram:
   title: Basic AWS Multi VPC
-  output_name: basic-aws-multi-vpc
+  output_name: multi-vpc
 
 vpcs:
 - id: service-vpc

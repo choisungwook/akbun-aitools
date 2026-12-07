@@ -4,7 +4,7 @@ title: akbun-draw-architecture
 description: "Architecture drawing skills by akbun — AWS VPC draw.io diagrams and flat boundary architecture SVGs"
 resource: ../../plugins/akbun-draw-architecture/
 tags: [plugin]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-13T14:20:00Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-07T11:00:00Z }
 stale_after: 2027-02-13T00:00:00Z
 sources:
   - id: manifest

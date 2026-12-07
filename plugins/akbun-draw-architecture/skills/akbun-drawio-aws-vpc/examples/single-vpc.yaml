@@ -1,0 +1,43 @@
+diagram:
+  title: Single VPC
+  output_name: single-vpc
+
+vpcs:
+- id: main
+  name: VPC
+  cidr: 10.0.0.0/16
+  azs:
+  - id: a
+    name: Availability Zone A
+  - id: b
+    name: Availability Zone B
+  internet_gateway:
+    enabled: true
+  nat_gateway:
+    enabled: true
+    placement: per_public_subnet
+  subnet_tiers:
+  - name: public
+    subnets:
+    - name: Public Subnet A
+      az: a
+      cidr: 10.0.1.0/24
+    - name: Public Subnet B
+      az: b
+      cidr: 10.0.2.0/24
+  - name: application
+    subnets:
+    - name: Application Subnet A
+      az: a
+      cidr: 10.0.11.0/24
+    - name: Application Subnet B
+      az: b
+      cidr: 10.0.12.0/24
+  - name: db
+    subnets:
+    - name: DB Subnet A
+      az: a
+      cidr: 10.0.21.0/24
+    - name: DB Subnet B
+      az: b
+      cidr: 10.0.22.0/24

@@ -264,6 +264,20 @@ CLAUDE_CONFIG_DIR="$CLAUDE_DIR" claude plugin uninstall akbun-session-meter@akbu
 
 <sub><a href="./plugins/akbun-draw/skills/akbun-draw-crumb/SKILL.md"><code>akbun-draw-crumb</code></a></sub>
 
+### akbun-draw-architecture 예시
+
+<table>
+<tr>
+<td><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-aws-vpc/SKILL.md"><img src="./imgs/akbun-drawio-aws-vpc/single-vpc.png" alt="akbun-drawio-aws-vpc single-vpc" width="400"></a><br><code>akbun-drawio-aws-vpc</code><br>VPC 1개</td>
+</tr>
+<tr>
+<td><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-aws-vpc/SKILL.md"><img src="./imgs/akbun-drawio-aws-vpc/multi-vpc.png" alt="akbun-drawio-aws-vpc multi-vpc" width="400"></a><br><code>akbun-drawio-aws-vpc</code><br>VPC 여러 개</td>
+</tr>
+<tr>
+<td><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-aws-vpc/SKILL.md"><img src="./imgs/akbun-drawio-aws-vpc/uneven-subnets.png" alt="akbun-drawio-aws-vpc uneven-subnets" width="400"></a><br><code>akbun-drawio-aws-vpc</code><br>AZ마다 subnet 수가 다른 VPC</td>
+</tr>
+</table>
+
 ### akbun-presentation 예시
 
 <a href="./plugins/akbun-presentation/skills/akbun-presentation-paper/SKILL.md"><img src="./imgs/akbun-presentation.png" width="33.33%" align="top" alt="akbun-presentation-paper"></a>
