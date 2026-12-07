@@ -1,0 +1,77 @@
+diagram:
+  title: Uneven Subnets
+  output_name: uneven-subnets
+  vpc_columns: 2
+
+vpcs:
+- id: service
+  name: Service VPC
+  cidr: 10.0.0.0/16
+  azs:
+  - id: a
+    name: Availability Zone A
+  - id: b
+    name: Availability Zone B
+  - id: c
+    name: Availability Zone C
+  internet_gateway:
+    enabled: true
+  nat_gateway:
+    enabled: true
+    placement: single
+  subnet_tiers:
+  - name: public
+    subnets:
+    - name: Public Subnet A
+      az: a
+      cidr: 10.0.1.0/24
+    - name: Public Subnet B
+      az: b
+      cidr: 10.0.2.0/24
+    - name: Public Subnet C
+      az: c
+      cidr: 10.0.3.0/24
+  - name: application
+    subnets:
+    - name: App Subnet A1
+      az: a
+      cidr: 10.0.11.0/24
+    - name: App Subnet A2
+      az: a
+      cidr: 10.0.12.0/24
+    - name: App Subnet B
+      az: b
+      cidr: 10.0.13.0/24
+    - name: App Subnet C
+      az: c
+      cidr: 10.0.14.0/24
+  - name: db
+    subnets:
+    - name: DB Subnet A
+      az: a
+      cidr: 10.0.21.0/24
+    - name: DB Subnet B
+      az: b
+      cidr: 10.0.22.0/24
+
+- id: batch
+  name: Batch VPC
+  cidr: 10.20.0.0/16
+  azs:
+  - id: a
+    name: Availability Zone A
+  internet_gateway:
+    enabled: true
+  nat_gateway:
+    enabled: false
+  subnet_tiers:
+  - name: public
+    subnets:
+    - name: Public Subnet A
+      az: a
+      cidr: 10.20.1.0/24
+  - name: private
+    subnets:
+    - name: Private Subnet A
+      az: a
+      cidr: 10.20.11.0/24

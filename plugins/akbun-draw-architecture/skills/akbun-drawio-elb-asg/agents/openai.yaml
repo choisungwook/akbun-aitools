@@ -1,0 +1,4 @@
+interface:
+  display_name: "akbun draw.io ELB and ASG"
+  short_description: "VPC 다이어그램 위에 ELB, Auto Scaling group, EC2를 draw.io로 생성"
+  default_prompt: "Use $akbun-drawio-elb-asg to add ALB/NLB, Auto Scaling groups and EC2 instances on top of an AWS VPC draw.io diagram, choosing lanes so that connection lines do not overlap."

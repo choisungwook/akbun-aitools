@@ -1,0 +1,81 @@
+diagram:
+  title: NLB to ALB and two Auto Scaling groups in 3 AZs
+  output_name: az3-nlb-alb-two-asg
+
+vpcs:
+- id: service
+  name: Service VPC
+  cidr: 10.0.0.0/16
+  azs:
+  - id: a
+    name: Availability Zone A
+  - id: b
+    name: Availability Zone B
+  - id: c
+    name: Availability Zone C
+  internet_gateway:
+    enabled: true
+  nat_gateway:
+    enabled: true
+    placement: single
+  subnet_tiers:
+  - name: public
+    subnets:
+    - name: Public Subnet A
+      az: a
+      cidr: 10.0.1.0/24
+    - name: Public Subnet B
+      az: b
+      cidr: 10.0.2.0/24
+    - name: Public Subnet C
+      az: c
+      cidr: 10.0.3.0/24
+  - name: web
+    subnets:
+    - name: Web Subnet A
+      az: a
+      cidr: 10.0.11.0/24
+    - name: Web Subnet B
+      az: b
+      cidr: 10.0.12.0/24
+    - name: Web Subnet C
+      az: c
+      cidr: 10.0.13.0/24
+  - name: api
+    subnets:
+    - name: API Subnet A
+      az: a
+      cidr: 10.0.21.0/24
+    - name: API Subnet B
+      az: b
+      cidr: 10.0.22.0/24
+    - name: API Subnet C
+      az: c
+      cidr: 10.0.23.0/24
+  load_balancers:
+  - id: edge-nlb
+    name: Edge NLB
+    type: nlb
+    scheme: internet-facing
+    subnet_tier: public
+    targets: [web-alb]
+  - id: web-alb
+    name: Web ALB
+    type: alb
+    scheme: internal
+    subnet_tier: public
+    targets: [web-asg]
+  - id: api-alb
+    name: API ALB
+    type: alb
+    scheme: internal
+    subnet_tier: api
+    targets: [api-asg]
+  auto_scaling_groups:
+  - id: web-asg
+    name: Web Auto Scaling group
+    subnet_tier: web
+    targets: [api-alb]
+  - id: api-asg
+    name: API Auto Scaling group
+    subnet_tier: api

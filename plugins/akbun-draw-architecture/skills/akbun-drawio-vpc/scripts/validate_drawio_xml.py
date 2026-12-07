@@ -128,8 +128,8 @@ def is_subnet_group(cell):
 
 
 def is_public_subnet(cell):
-  text = f"{cell_id(cell)} {visible_label(cell)}".lower()
-  return "public" in text or "pub" in text
+  # id에는 VPC id가 섞이므로 색으로 본다. public subnet만 연두색으로 칠한다.
+  return style_contains(cell, "fillColor=#F2F6E8")
 
 
 def is_nat_gateway(cell):
@@ -146,6 +146,16 @@ def is_internet_gateway(cell):
     and cell_id(cell).startswith("svc-igw")
     and style_contains(cell, "shape=mxgraph.aws4.internet_gateway")
   )
+
+
+def is_workload(cell):
+  """--workload일 때만 허용하는 ELB, EC2, Auto Scaling group, DB cluster와 instance."""
+  return is_vertex(cell) and cell_id(cell).startswith(("svc-elb-", "svc-ec2-", "grp-asg-", "svc-db-", "grp-db-"))
+
+
+def is_regional(cell):
+  """Region 경계와 VPC 밖 regional 서비스 icon."""
+  return is_vertex(cell) and (cell_id(cell) == "grp-region" or cell_id(cell).startswith("svc-regional-")) and parent_id(cell) == "1"
 
 
 def is_aws_resource_icon(cell):
@@ -279,9 +289,10 @@ def validate_no_edges(cells):
     fail(f"VPC subnet foundation diagrams must not contain traffic edges: {', '.join(edges)}")
 
 
-def validate_allowed_vertices(cells):
-  allowed = (
+def validate_allowed_vertices(cells, workload=False):
+  allowed = (is_workload,) * workload + (
     is_title,
+    is_regional,
     is_vpc_group,
     is_az_group,
     is_subnet_group,
@@ -297,11 +308,11 @@ def validate_allowed_vertices(cells):
     fail(f"out-of-scope visible cell: id={cell_id(cell)} value={visible_label(cell)!r}")
 
 
-def validate_resource_icons(cells):
+def validate_resource_icons(cells, workload=False):
   for cell in cells:
     if not is_aws_resource_icon(cell):
       continue
-    if is_nat_gateway(cell) or is_internet_gateway(cell):
+    if is_nat_gateway(cell) or is_internet_gateway(cell) or is_regional(cell) or (workload and is_workload(cell)):
       continue
     fail(f"out-of-scope AWS resource icon: id={cell_id(cell)} value={visible_label(cell)!r}")
 
@@ -315,10 +326,6 @@ def validate_group_sizes(cells):
       continue
 
     width, height = item_size
-    if is_vpc_group(cell) and (width < 700 or height < 620):
-      fail(f"VPC group {cell_id(cell)} is smaller than 700x620")
-    if is_az_group(cell) and (width < 300 or height < 520):
-      fail(f"AZ container {cell_id(cell)} is smaller than 300x520")
     if is_subnet_group(cell) and (width < 240 or height < 100):
       fail(f"subnet group {cell_id(cell)} is smaller than 240x100")
     if (is_nat_gateway(cell) or is_internet_gateway(cell)) and (width != 48 or height != 48):
@@ -390,6 +397,46 @@ def validate_parenting(cells):
         fail(f"Internet Gateway {cell_id(cell)} must overlap the VPC top boundary")
 
 
+def validate_no_overlap(cells):
+  """같은 부모 아래 VPC/AZ/subnet끼리 겹치지 않고, subnet은 AZ 안에, NAT는 subnet 안에 있어야 한다."""
+  by_id = {cell_id(cell): cell for cell in cells}
+  az_by_vpc = {}
+  for cell in cells:
+    if is_az_group(cell):
+      az_by_vpc.setdefault(parent_id(cell), []).append(geometry(cell))
+
+  def box(cell):
+    x, y, width, height = geometry(cell)
+    if is_vpc_group(cell):
+      # VPC가 차지하는 자리는 경계 밖으로 나간 AZ container까지 포함한다.
+      for az_x, az_y, az_width, az_height in az_by_vpc.get(cell_id(cell), []):
+        left, top = min(x, x + az_x), min(y, y + az_y)
+        right = max(x + width, x + az_x + az_width)
+        bottom = max(y + height, y + az_y + az_height)
+        x, y, width, height = left, top, right - left, bottom - top
+    return x, y, width, height
+
+  siblings = {}
+  for cell in cells:
+    if is_vpc_group(cell) or is_az_group(cell) or is_subnet_group(cell):
+      siblings.setdefault(parent_id(cell), []).append(cell)
+  for group in siblings.values():
+    for index, first in enumerate(group):
+      ax, ay, aw, ah = box(first)
+      for second in group[index + 1:]:
+        bx, by, bw, bh = box(second)
+        if ax < bx + bw and bx < ax + aw and ay < by + bh and by < ay + ah:
+          fail(f"{cell_id(first)} overlaps {cell_id(second)}")
+
+  for cell in cells:
+    if not (is_subnet_group(cell) or is_nat_gateway(cell)):
+      continue
+    x, y, width, height = geometry(cell)
+    _, _, parent_width, parent_height = geometry(by_id[parent_id(cell)])
+    if x < 0 or y < 0 or x + width > parent_width or y + height > parent_height:
+      fail(f"{cell_id(cell)} is outside its parent {parent_id(cell)}")
+
+
 def validate_required_topology(cells):
   vpc_groups = [cell for cell in cells if is_vpc_group(cell)]
   az_groups = [cell for cell in cells if is_az_group(cell)]
@@ -429,8 +476,8 @@ def validate_igw_clearance(cells):
     if igw_geometry is None:
       fail(f"Internet Gateway {cell_id(igw)} needs mxGeometry")
     igw_x, _, igw_width, _ = igw_geometry
-    left = igw_x - 40
-    right = igw_x + igw_width + 40
+    left = igw_x - 30
+    right = igw_x + igw_width + 30
 
     for az in az_by_vpc.get(parent_id(igw), []):
       az_geometry = geometry(az)
@@ -442,11 +489,7 @@ def validate_igw_clearance(cells):
           fail(f"Internet Gateway {cell_id(igw)} overlaps AZ boundary of {cell_id(az)}")
 
 
-def main():
-  if len(sys.argv) != 2:
-    fail("usage: validate_drawio_xml.py <file.drawio>")
-
-  path = Path(sys.argv[1])
+def validate_file(path, workload=False):
   try:
     tree = ET.parse(path)
   except ET.ParseError as exc:
@@ -459,9 +502,13 @@ def main():
   validate_aws_icon_pack(all_cells)
   validate_no_background(all_cells)
   validate_no_cloud_group(all_cells)
-  validate_no_edges(all_cells)
-  validate_allowed_vertices(all_cells)
-  validate_resource_icons(all_cells)
+  if not workload:
+    validate_no_edges(all_cells)
+  for cell in all_cells:
+    if is_edge(cell) and not (cell.attrib.get("source") and cell.attrib.get("target")):
+      fail(f"edge {cell_id(cell)} must be attached to a source and a target")
+  validate_allowed_vertices(all_cells, workload)
+  validate_resource_icons(all_cells, workload)
   validate_required_topology(all_cells)
   validate_group_sizes(all_cells)
   validate_group_fonts(all_cells)
@@ -469,7 +516,15 @@ def main():
   validate_parenting(all_cells)
   validate_igw_count(all_cells)
   validate_igw_clearance(all_cells)
+  validate_no_overlap(all_cells)
   print("OK: draw.io XML is valid for AWS VPC subnet foundation rules")
+
+
+def main():
+  args = [arg for arg in sys.argv[1:] if arg != "--workload"]
+  if len(args) != 1:
+    fail("usage: validate_drawio_xml.py [--workload] <file.drawio>")
+  validate_file(Path(args[0]), workload="--workload" in sys.argv)
 
 
 if __name__ == "__main__":

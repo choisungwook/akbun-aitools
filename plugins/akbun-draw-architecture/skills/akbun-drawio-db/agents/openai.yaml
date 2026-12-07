@@ -1,0 +1,4 @@
+interface:
+  display_name: "akbun draw.io DB"
+  short_description: "VPC 다이어그램의 subnet에 DB cluster와 instance를 draw.io로 생성"
+  default_prompt: "Use $akbun-drawio-db to place Aurora, RDS, ElastiCache and other databases in the subnets of an AWS VPC draw.io diagram, drawing clusters as boxes with their instances and standalone instances as single icons."

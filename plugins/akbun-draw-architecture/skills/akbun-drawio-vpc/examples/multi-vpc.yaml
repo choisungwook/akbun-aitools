@@ -1,25 +1,6 @@
-# AWS VPC Subnet Diagram Input
-
-## Interview
-
-```text
-다이어그램을 그리기 전에 VPC 정보를 확인해야 합니다.
-
-1. VPC는 몇 개입니까?
-2. 각 VPC의 이름과 CIDR은 무엇입니까? 모르면 10.x 대역으로 제안할까요?
-3. 각 VPC의 AZ는 몇 개입니까?
-4. 각 VPC의 subnet tier별 개수는 어떻게 됩니까? 예: public 2, application 2, db 2
-5. subnet CIDR은 직접 지정하시겠습니까, 기본값으로 제안할까요?
-6. IGW를 그릴까요? VPC별 yes/no로 알려주세요.
-7. NAT GW를 그릴까요? yes이면 public subnet마다 1개를 그립니다.
-```
-
-## YAML
-
-```yaml
 diagram:
   title: Basic AWS Multi VPC
-  output_name: basic-aws-multi-vpc
+  output_name: multi-vpc
 
 vpcs:
 - id: service-vpc
@@ -87,8 +68,3 @@ vpcs:
     - name: Private Subnet B
       az: b
       cidr: 10.10.12.0/24
-```
-
-## 참고자료
-
-- https://www.drawio.com/doc/faq/ai-drawio-generation
