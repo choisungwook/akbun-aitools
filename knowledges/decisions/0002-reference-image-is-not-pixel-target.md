@@ -16,4 +16,4 @@ Scope: repo (모든 그리기 skill과 `akbun-draw-chalkboard`의 스타일 토�
 
 ## Reason
 
-처음에는 `akbun-drawio-aws-vpc`(VPC 다이어그램)에만 둔 결정이었다. 이후 `akbun-draw`의 그림체 skill과 `akbun-draw-explainer-svg` 토큰(`ink-hatch`, `marker-wireframe`)도 같은 방식으로 참고 이미지에서 규칙만 뽑아 만들었으므로 범위를 저장소 전체로 넓혔다. 픽셀을 맞추면 예시 하나에 과적합해 소재가 바뀔 때 깨지고, 원본 피사체를 옮기면 모방이 남는다. 트레이드오프는 참고 자료와 첫눈에 덜 닮아 보인다는 것이다.
+처음에는 `akbun-drawio-vpc`(VPC 다이어그램)에만 둔 결정이었다. 이후 `akbun-draw`의 그림체 skill과 `akbun-draw-explainer-svg` 토큰(`ink-hatch`, `marker-wireframe`)도 같은 방식으로 참고 이미지에서 규칙만 뽑아 만들었으므로 범위를 저장소 전체로 넓혔다. 픽셀을 맞추면 예시 하나에 과적합해 소재가 바뀔 때 깨지고, 원본 피사체를 옮기면 모방이 남는다. 트레이드오프는 참고 자료와 첫눈에 덜 닮아 보인다는 것이다.

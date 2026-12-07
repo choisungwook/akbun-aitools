@@ -1,0 +1,96 @@
+diagram:
+  title: ALB, Auto Scaling group and Aurora cluster in 3 AZs
+  output_name: az3-three-tier-with-db
+
+vpcs:
+- id: service
+  name: Service VPC
+  cidr: 10.0.0.0/16
+  azs:
+  - id: a
+    name: Availability Zone A
+  - id: b
+    name: Availability Zone B
+  - id: c
+    name: Availability Zone C
+  internet_gateway:
+    enabled: true
+  nat_gateway:
+    enabled: true
+    placement: single
+  subnet_tiers:
+  - name: public
+    subnets:
+    - name: Public Subnet A
+      az: a
+      cidr: 10.0.1.0/24
+    - name: Public Subnet B
+      az: b
+      cidr: 10.0.2.0/24
+    - name: Public Subnet C
+      az: c
+      cidr: 10.0.3.0/24
+  - name: application
+    subnets:
+    - name: Application Subnet A
+      az: a
+      cidr: 10.0.11.0/24
+    - name: Application Subnet B
+      az: b
+      cidr: 10.0.12.0/24
+    - name: Application Subnet C
+      az: c
+      cidr: 10.0.13.0/24
+  - name: db
+    subnets:
+    - name: DB Subnet A
+      az: a
+      cidr: 10.0.21.0/24
+    - name: DB Subnet B
+      az: b
+      cidr: 10.0.22.0/24
+    - name: DB Subnet C
+      az: c
+      cidr: 10.0.23.0/24
+  load_balancers:
+  - id: web-alb
+    name: Web ALB
+    type: alb
+    scheme: internet-facing
+    subnet_tier: public
+    targets: [web-asg]
+  auto_scaling_groups:
+  - id: web-asg
+    name: Web Auto Scaling group
+    subnet_tier: application
+  databases:
+  - id: orders
+    name: Orders Aurora cluster
+    engine: aurora
+    cluster: true
+    subnet_tier: db
+    instances:
+    - az: a
+      role: Writer
+    - az: b
+      role: Reader
+    - az: c
+      role: Reader
+  - id: cache
+    name: Cache node
+    engine: elasticache
+    cluster: false
+    subnet_tier: db
+    instances:
+    - az: a
+
+regional_services:
+- id: assets
+  type: s3
+  name: Assets bucket
+- id: db-secret
+  type: secrets_manager
+  name: DB credentials
+- id: app-logs
+  type: cloudwatch_logs
+  name: App log group

@@ -1,5 +1,5 @@
 ---
-name: akbun-drawio-aws-vpc
+name: akbun-drawio-vpc
 description: >
   draw.io Desktop CLI로 AWS VPC 기초 다이어그램을 `.drawio` XML로 만들고 PNG/SVG/PDF로 export한다.
   draw server나 MCP server를 사용하지 않고, macOS의 draw.io Desktop CLI와 AWS icon pack(mxgraph.aws4)을 사용한다.
@@ -18,7 +18,7 @@ disable-model-invocation: true
 - macOS 기본 CLI 경로는 `/Applications/draw.io.app/Contents/MacOS/draw.io`다.
 - AWS icon pack은 `mxgraph.aws4` stencil을 사용한다.
 - 이 skill의 책임은 VPC, AZ, subnet, IGW, NAT GW까지다.
-- workload, ALB/NLB, VPC Endpoint, Route 53, Direct Connect, on-premises network, managed service, application traffic flow는 그리지 않는다.
+- workload, ALB/NLB, VPC Endpoint, Route 53, Direct Connect, on-premises network, application traffic flow는 그리지 않는다. S3, Secrets Manager, CloudWatch log group처럼 VPC에 속하지 않는 regional 서비스는 `regional_services`에 적힌 것만 VPC 아래에 icon으로 놓는다.
 - 좌표는 손으로 쓰지 않는다. topology YAML을 쓰고 `scripts/generate_drawio.py`가 VPC·AZ·subnet 수에 맞춰 좌표를 계산한다.
 - 사용자가 기준 이미지를 주지 않아도 완료할 수 있어야 한다. 기본 검증은 XML 정적 검증, CLI export, PNG 육안 확인이다.
 - 상세 레이아웃 규칙은 `references/aws-vpc-diagram-rules.md`를 따른다.
@@ -134,7 +134,7 @@ bash scripts/export_drawio.sh /tmp/multi-vpc.drawio png /tmp/multi-vpc.drawio.pn
 - VPC와 subnet group label에는 이름과 CIDR을 한 줄로 함께 넣는다.
 - XML comment를 넣지 않는다.
 - group nesting은 `VPC -> AZ dashed container -> Subnet -> NAT Gateway` 순서를 우선한다.
-- AWS Cloud group은 그리지 않는다.
+- AWS Cloud group은 그리지 않는다. Region 경계는 `diagram.region`이 있을 때만 그린다.
 - AZ dashed container는 VPC group의 자식으로 두되, VPC 상단과 하단 경계를 넘어가게 그린다.
 - IGW는 VPC에 붙는 리소스로 VPC group의 자식으로 두되, VPC 상단 경계선에 걸쳐 배치한다.
 - IGW는 AZ column 안에 두지 않고 AZ 사이 통로에 둔다(AZ가 1개면 AZ 오른쪽 통로). AZ 세로 dashed boundary와 겹치지 않게 한다.

@@ -75,7 +75,7 @@ DB B: 10.0.22.0/24
 
 - 좌표는 `scripts/generate_drawio.py`가 계산한다. 아래 규칙과 Sizing 값을 바꾸면 그 스크립트의 상수와 `scripts/validate_drawio_xml.py`를 같이 고친다.
 - 기본은 AZ column layout이다. AZ 수만큼 column을 만든다.
-- AWS Cloud group은 그리지 않는다.
+- AWS Cloud group은 그리지 않는다. Region 경계는 `diagram.region`이 있을 때만 VPC와 regional 서비스를 감싸게 그린다.
 - AZ는 VPC group의 자식으로 두되, VPC 상단과 하단 경계를 넘어가는 세로 dashed container로 그린다.
 - 각 AZ container 안에 subnet tier를 YAML 순서대로 위에서 아래로 쌓는다. 같은 tier는 모든 AZ에서 같은 높이에 둔다.
 - 한 tier가 한 AZ에 subnet을 여러 개 가지면 그 칸 안에 세로로 쌓고, 그 tier 행 전체를 그만큼 높인다.
@@ -85,6 +85,7 @@ DB B: 10.0.22.0/24
 - 여러 VPC는 draw.io page 위에 세로로 쌓는다. `diagram.vpc_columns`를 주면 그 열 수의 격자로 놓는다.
 - VPC마다 AZ 수와 tier 구성이 달라도 되고, VPC 크기는 각자 계산한다.
 - VPC 간 연결은 그리지 않는다.
+- `regional_services`는 맨 아래 VPC의 AZ container 밑 30px에 왼쪽부터 150px 간격으로 놓고, 폭을 넘으면 줄을 바꾼다. Region 경계가 있으면 VPC와 경계 사이에 들어간다. 선은 긋지 않는다. id는 `svc-regional-<id>`, Region 경계는 `grp-region`이다.
 - subnet 내부는 workload handoff area로 비워 둔다.
 - NAT Gateway만 public subnet 안에 배치할 수 있다.
 - IGW는 VPC group의 자식으로 두되, VPC 내부 중앙에 넣지 않고 VPC 상단 경계선에 걸쳐 배치한다.

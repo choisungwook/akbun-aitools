@@ -148,6 +148,16 @@ def is_internet_gateway(cell):
   )
 
 
+def is_workload(cell):
+  """--workload일 때만 허용하는 ELB, EC2, Auto Scaling group, DB cluster와 instance."""
+  return is_vertex(cell) and cell_id(cell).startswith(("svc-elb-", "svc-ec2-", "grp-asg-", "svc-db-", "grp-db-"))
+
+
+def is_regional(cell):
+  """Region 경계와 VPC 밖 regional 서비스 icon."""
+  return is_vertex(cell) and (cell_id(cell) == "grp-region" or cell_id(cell).startswith("svc-regional-")) and parent_id(cell) == "1"
+
+
 def is_aws_resource_icon(cell):
   if not is_vertex(cell):
     return False
@@ -279,9 +289,10 @@ def validate_no_edges(cells):
     fail(f"VPC subnet foundation diagrams must not contain traffic edges: {', '.join(edges)}")
 
 
-def validate_allowed_vertices(cells):
-  allowed = (
+def validate_allowed_vertices(cells, workload=False):
+  allowed = (is_workload,) * workload + (
     is_title,
+    is_regional,
     is_vpc_group,
     is_az_group,
     is_subnet_group,
@@ -297,11 +308,11 @@ def validate_allowed_vertices(cells):
     fail(f"out-of-scope visible cell: id={cell_id(cell)} value={visible_label(cell)!r}")
 
 
-def validate_resource_icons(cells):
+def validate_resource_icons(cells, workload=False):
   for cell in cells:
     if not is_aws_resource_icon(cell):
       continue
-    if is_nat_gateway(cell) or is_internet_gateway(cell):
+    if is_nat_gateway(cell) or is_internet_gateway(cell) or is_regional(cell) or (workload and is_workload(cell)):
       continue
     fail(f"out-of-scope AWS resource icon: id={cell_id(cell)} value={visible_label(cell)!r}")
 
@@ -478,7 +489,7 @@ def validate_igw_clearance(cells):
           fail(f"Internet Gateway {cell_id(igw)} overlaps AZ boundary of {cell_id(az)}")
 
 
-def validate_file(path):
+def validate_file(path, workload=False):
   try:
     tree = ET.parse(path)
   except ET.ParseError as exc:
@@ -491,9 +502,10 @@ def validate_file(path):
   validate_aws_icon_pack(all_cells)
   validate_no_background(all_cells)
   validate_no_cloud_group(all_cells)
-  validate_no_edges(all_cells)
-  validate_allowed_vertices(all_cells)
-  validate_resource_icons(all_cells)
+  if not workload:
+    validate_no_edges(all_cells)
+  validate_allowed_vertices(all_cells, workload)
+  validate_resource_icons(all_cells, workload)
   validate_required_topology(all_cells)
   validate_group_sizes(all_cells)
   validate_group_fonts(all_cells)
@@ -506,9 +518,10 @@ def validate_file(path):
 
 
 def main():
-  if len(sys.argv) != 2:
-    fail("usage: validate_drawio_xml.py <file.drawio>")
-  validate_file(Path(sys.argv[1]))
+  args = [arg for arg in sys.argv[1:] if arg != "--workload"]
+  if len(args) != 1:
+    fail("usage: validate_drawio_xml.py [--workload] <file.drawio>")
+  validate_file(Path(args[0]), workload="--workload" in sys.argv)
 
 
 if __name__ == "__main__":

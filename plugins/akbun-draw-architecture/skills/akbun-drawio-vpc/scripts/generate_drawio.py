@@ -35,15 +35,35 @@ PAGE_X = 60
 PAGE_Y = 135
 VPC_GAP_X = 80
 VPC_GAP_Y = 40
+REGION_PAD = 30
+REGION_TOP = 36
+REGIONAL_GAP = 30
+REGIONAL_SLOT = 150
+REGIONAL_ROW_H = 90
 
 GROUP = "sketch=0;outlineConnect=0;fontSize=10;fontStyle=1;container=1;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;verticalAlign=top;align=left;spacingLeft=36;spacingTop=8;whiteSpace=wrap;html=1;pointerEvents=0;"
 STYLE = {
   "title": "text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=0;fontSize=18;fontStyle=1;fontColor=#232F3E;",
-  "vpc": GROUP.replace("spacingLeft=36", f"spacingLeft={VPC_PAD_X + 8}") + "grIcon=mxgraph.aws4.group_vpc2;fontColor=#248814;strokeColor=#248814;fillColor=none;",
+  "vpc": GROUP + "grIcon=mxgraph.aws4.group_vpc2;fontColor=#248814;strokeColor=#248814;fillColor=none;",
   "az": "rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#879196;strokeWidth=1;dashed=1;dashPattern=6 4;fontColor=#545B64;fontSize=12;fontStyle=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;container=1;collapsible=0;recursiveResize=0;pointerEvents=0;",
   "public": GROUP + "grIcon=mxgraph.aws4.group_security_group;grStroke=0;fontColor=#248814;strokeColor=#7AA116;fillColor=#F2F6E8;",
   "private": GROUP + "grIcon=mxgraph.aws4.group_security_group;grStroke=0;fontColor=#147EBA;strokeColor=#00A4A6;fillColor=#E6F6F7;",
   "icon": "sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.",
+}
+STYLE["region"] = GROUP + "grIcon=mxgraph.aws4.group_region;fontColor=#147EBA;strokeColor=#00A4A6;fillColor=none;dashed=1;"
+RES = "resourceIcon;resIcon=mxgraph.aws4."
+# VPC에 속하지 않는 regional 서비스. type -> (stencil, 색). VPC들 아래 한 줄에 놓는다.
+REGIONAL = {
+  "s3": (RES + "s3", "#7AA116"),
+  "dynamodb": (RES + "dynamodb", "#C925D1"),
+  "secrets_manager": (RES + "secrets_manager", "#DD344C"),
+  "kms": (RES + "key_management_service", "#DD344C"),
+  "cloudwatch": (RES + "cloudwatch_2", "#E7157B"),
+  "cloudwatch_logs": ("logs", "#E7157B"),
+  "sqs": (RES + "sqs", "#E7157B"),
+  "sns": (RES + "sns", "#E7157B"),
+  "ecr": (RES + "ecr", "#ED7100"),
+  "ssm": (RES + "systems_manager", "#E7157B"),
 }
 NAT_PLACEMENTS = ("per_public_subnet", "per_az", "single")
 
@@ -147,8 +167,14 @@ def cell(cid, value, style, parent, x, y, w, h):
   )
 
 
-def layout_vpc(vpc):
-  """VPC 하나를 (width, height, cells(x, y))로 만든다. 좌표는 VPC 원점 기준."""
+def layout_vpc(vpc, extra=None):
+  """VPC 하나를 (width, height, build(x, y))로 만든다. 좌표는 VPC 원점 기준.
+
+  VPC 위에 다른 리소스를 얹는 스크립트를 위한 확장점:
+  - vpc["_lanes"]: 넓힐 통로 번호. 0은 왼쪽 여백, k는 k번째 AZ 뒤 통로, AZ 수는 오른쪽 여백.
+  - tier["_height"]: 그 tier subnet의 높이.
+  - extra(vpc, geo) -> VPC 안에 넣을 cell 문자열 목록. subnet 위, IGW 아래 순서로 그려진다.
+  """
   vid = slug(vpc["id"])
   azs = vpc["azs"]
   az_ids = [slug(az["id"]) for az in azs]
@@ -172,22 +198,30 @@ def layout_vpc(vpc):
   for tier in tiers:
     per_az = max(sum(1 for s in tier["subnets"] if slug(s["az"]) == az) for az in az_ids)
     row_tops.append(y)
-    y += per_az * SUBNET_H + (per_az - 1) * STACK_GAP + ROW_GAP
+    subnet_h = tier.get("_height", SUBNET_H)
+    y += per_az * subnet_h + (per_az - 1) * STACK_GAP + ROW_GAP
   height = y - ROW_GAP + VPC_BOTTOM
 
-  # IGW는 VPC 리소스라 AZ 안에 두지 않는다. IGW가 서는 통로만 넓히고(AZ가 1개면 오른쪽 끝) 나머지는 좁게 둔다.
+  # IGW는 VPC 리소스라 AZ 안에 두지 않는다. IGW가 서는 통로만 넓히고(AZ가 1개면 오른쪽 여백) 나머지는 좁게 둔다.
   n = len(azs)
-  igw_after = max(n // 2, 1) - 1
-  az_x = [VPC_PAD_X]
-  for index in range(n - 1):
-    az_x.append(az_x[-1] + az_w + (IGW_GAP if igw and index == igw_after else AZ_GAP))
-  width = az_x[-1] + az_w + (IGW_GAP if igw and n == 1 else VPC_PAD_X)
+  igw_lane = max(n // 2, 1)
+  wide = set(vpc.get("_lanes", ())) | ({igw_lane} if igw else set())
+  lane_w = [IGW_GAP if lane in wide else (AZ_GAP if 0 < lane < n else VPC_PAD_X) for lane in range(n + 1)]
+  az_x = [lane_w[0]]
+  for index in range(1, n):
+    az_x.append(az_x[-1] + az_w + lane_w[index])
+  width = az_x[-1] + az_w + lane_w[n]
+  lane_x = [lane_w[0] / 2] + [az_x[k - 1] + az_w + lane_w[k] / 2 for k in range(1, n + 1)]
+  geo = {
+    "vid": vid, "az_ids": az_ids, "az_x": az_x, "az_w": az_w, "subnet_w": subnet_w, "row_tops": row_tops,
+    "lane_x": lane_x, "igw_lane": igw_lane if igw else None, "width": width, "height": height,
+  }
+  extra_cells = extra(vpc, geo) if extra else []
+  # VPC label은 첫 AZ 세로 점선 바로 오른쪽에서 시작한다.
+  vpc_style = STYLE["vpc"].replace("spacingLeft=36", f"spacingLeft={lane_w[0] + 8}")
 
   def build(x0, y0):
-    out = [cell(f"grp-vpc-{vid}", f"{vpc['name']} {vpc['cidr']}", STYLE["vpc"], "1", x0, y0, width, height)]
-    if igw:
-      igw_x = az_x[igw_after] + az_w + (IGW_GAP - ICON) / 2
-      out.append(cell(f"svc-igw-{vid}", "Internet Gateway", STYLE["icon"] + "internet_gateway;", f"grp-vpc-{vid}", igw_x, -ICON / 2, ICON, ICON))
+    out = [cell(f"grp-vpc-{vid}", f"{vpc['name']} {vpc['cidr']}", vpc_style, "1", x0, y0, width, height)]
     for index, az in enumerate(azs):
       out.append(cell(
         f"grp-az-{vid}-{az_ids[index]}", az.get("name", f"Availability Zone {str(az['id']).upper()}"), STYLE["az"],
@@ -198,6 +232,7 @@ def layout_vpc(vpc):
     for tier, top in zip(tiers, row_tops):
       kind = "public" if is_public(tier) else "private"
       stacked = {}
+      subnet_h = tier.get("_height", SUBNET_H)
       for index, subnet in enumerate(tier["subnets"]):
         az = slug(subnet["az"])
         order = stacked.get(az, 0)
@@ -205,38 +240,80 @@ def layout_vpc(vpc):
         sid = f"{vid}-{slug(tier['name'])}-{index + 1}"
         out.append(cell(
           f"grp-subnet-{sid}", next(label_iter), STYLE[kind], f"grp-az-{vid}-{az}",
-          AZ_PAD, AZ_OVERHANG + top + order * (SUBNET_H + STACK_GAP), subnet_w, SUBNET_H,
+          AZ_PAD, AZ_OVERHANG + top + order * (subnet_h + STACK_GAP), subnet_w, subnet_h,
         ))
         nat_key = {"per_public_subnet": sid, "per_az": az, "single": "vpc"}[placement]
         if nat and kind == "public" and nat_key not in nat_done:
           nat_done.add(nat_key)
           out.append(cell(f"svc-nat-{sid}", "NAT Gateway", STYLE["icon"] + "nat_gateway;", f"grp-subnet-{sid}", (subnet_w - ICON) / 2, 42, ICON, ICON))
+    out += extra_cells
+    if igw:
+      out.append(cell(f"svc-igw-{vid}", "Internet Gateway", STYLE["icon"] + "internet_gateway;labelBackgroundColor=#FFFFFF;", f"grp-vpc-{vid}", lane_x[igw_lane] - ICON / 2, -ICON / 2, ICON, ICON))
     return out
 
   return width, height, build
 
 
-def generate(topology):
+def regional_cells(services, x, y, width):
+  """regional 서비스 icon을 왼쪽부터 놓고 폭을 넘으면 줄을 바꾼다. (cells, 높이)를 돌려준다."""
+  per_row = max(int(width // REGIONAL_SLOT), 1)
+  out, seen = [], set()
+  for index, service in enumerate(services):
+    sid = slug(need(service, "id", "regional_services"))
+    where = f"regional service {sid}"
+    if sid in seen:
+      raise TopologyError(f"{where}: id가 중복됩니다")
+    seen.add(sid)
+    kind = need(service, "type", where)
+    if kind not in REGIONAL:
+      raise TopologyError(f"{where}: type은 {sorted(REGIONAL)} 중 하나여야 합니다")
+    shape, color = REGIONAL[kind]
+    style = STYLE["icon"].replace("fillColor=#8C4FFF", f"fillColor={color}")
+    if shape.startswith(RES):
+      style = style.replace("strokeColor=none", "strokeColor=#ffffff")
+    out.append(cell(
+      f"svc-regional-{sid}", service.get("name", service["id"]), style + shape + ";", "1",
+      x + (index % per_row) * REGIONAL_SLOT + (REGIONAL_SLOT - ICON) / 2, y + (index // per_row) * REGIONAL_ROW_H, ICON, ICON,
+    ))
+  return out, -(-len(services) // per_row) * REGIONAL_ROW_H
+
+
+def generate(topology, extra=None):
   """(xml, warnings)를 돌려준다. 여러 VPC는 diagram.vpc_columns 열 격자로 놓는다(기본 1열)."""
   warnings = check_topology(topology)
   diagram = topology.get("diagram") or {}
   columns = max(int(diagram.get("vpc_columns", 1)), 1)
-  boxes = [layout_vpc(vpc) for vpc in topology["vpcs"]]
+  boxes = [layout_vpc(vpc, extra) for vpc in topology["vpcs"]]
   rows = [boxes[i:i + columns] for i in range(0, len(boxes), columns)]
   col_w = [max(row[c][0] for row in rows if c < len(row)) for c in range(min(columns, len(boxes)))]
 
+  # Region 경계는 diagram.region이 있을 때만 그리고, VPC와 regional 서비스를 함께 감싼다.
+  region = diagram.get("region")
+  services = topology.get("regional_services") or []
   cells = []
   title = diagram.get("title")
-  if title:
-    cells.append(cell("txt-title", title, STYLE["title"], "1", PAGE_X, 45, 900, 32))
-  y = PAGE_Y if title else AZ_OVERHANG + 20
+  left = PAGE_X + (REGION_PAD if region else 0)
+  y = (PAGE_Y if title else AZ_OVERHANG + 20) + (REGION_TOP if region else 0)
+  region_y = y - AZ_OVERHANG - REGION_TOP
   for row in rows:
-    x = PAGE_X
+    x = left
     for c, (width, height, build) in enumerate(row):
       cells.extend(build(x, y))
       x += col_w[c] + VPC_GAP_X
     y += max(box[1] for box in row) + 2 * AZ_OVERHANG + VPC_GAP_Y
-  page_w = PAGE_X * 2 + sum(col_w) + VPC_GAP_X * (len(col_w) - 1)
+  content_w = sum(col_w) + VPC_GAP_X * (len(col_w) - 1)
+  bottom = y - VPC_GAP_Y - AZ_OVERHANG
+  if services:
+    service_cells, service_h = regional_cells(services, left, bottom + REGIONAL_GAP, content_w)
+    cells += service_cells
+    bottom += REGIONAL_GAP + service_h
+  if region:
+    bottom += REGION_PAD
+    cells.insert(0, cell("grp-region", region, STYLE["region"], "1", PAGE_X, region_y, content_w + 2 * REGION_PAD, bottom - region_y))
+  if title:
+    cells.insert(0, cell("txt-title", title, STYLE["title"], "1", PAGE_X, 45, 900, 32))
+  y = bottom + PAGE_X
+  page_w = left * 2 + content_w
   body = "\n".join(cells)
   xml = (
     '<mxfile host="Electron" type="device">\n'
@@ -306,6 +383,16 @@ def selftest():
   bad["subnet_tiers"][0]["subnets"][0]["cidr"] = "192.168.0.0/24"
   _, warnings = run({"vpcs": [vpc("a", "10.0.0.0/16", "a", [("private", "a")], igw=False, nat=False), bad]})
   assert len(warnings) == 3, warnings
+
+  # Region 경계와 regional 서비스: 경계는 VPC보다 먼저(뒤에) 그리고, icon은 VPC 아래에 선다. 없는 type은 실패.
+  services = [{"id": "assets", "type": "s3"}, {"id": "app-logs", "type": "cloudwatch_logs", "name": "App logs"}]
+  xml, warnings = run({"diagram": {"region": "ap-northeast-2"}, "regional_services": services, "vpcs": [vpc("r", "10.0.0.0/16", "ab", [("public", "ab")])]})
+  assert xml.index('id="grp-region"') < xml.index('id="grp-vpc-r"') and xml.count('id="svc-regional-') == 2 and not warnings, warnings
+  try:
+    generate({"regional_services": [{"id": "x", "type": "lambda"}], "vpcs": [vpc("r", "10.0.0.0/16", "a", [("public", "a")])]})
+    raise AssertionError("unknown regional type must fail")
+  except TopologyError:
+    pass
 
   # 필수 값이 빠지면 그리지 않는다.
   broken = vpc("x", "10.0.0.0/16", "a", [("public", "a")])

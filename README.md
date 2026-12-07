@@ -266,17 +266,17 @@ CLAUDE_CONFIG_DIR="$CLAUDE_DIR" claude plugin uninstall akbun-session-meter@akbu
 
 ### akbun-draw-architecture 예시
 
-<table>
-<tr>
-<td><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-aws-vpc/SKILL.md"><img src="./imgs/akbun-drawio-aws-vpc/single-vpc.png" alt="akbun-drawio-aws-vpc single-vpc" width="400"></a><br><code>akbun-drawio-aws-vpc</code><br>VPC 1개</td>
-</tr>
-<tr>
-<td><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-aws-vpc/SKILL.md"><img src="./imgs/akbun-drawio-aws-vpc/multi-vpc.png" alt="akbun-drawio-aws-vpc multi-vpc" width="400"></a><br><code>akbun-drawio-aws-vpc</code><br>VPC 여러 개</td>
-</tr>
-<tr>
-<td><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-aws-vpc/SKILL.md"><img src="./imgs/akbun-drawio-aws-vpc/uneven-subnets.png" alt="akbun-drawio-aws-vpc uneven-subnets" width="400"></a><br><code>akbun-drawio-aws-vpc</code><br>AZ마다 subnet 수가 다른 VPC</td>
-</tr>
-</table>
+<a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-vpc/SKILL.md"><img src="./imgs/akbun-drawio-vpc/single-vpc.png" width="33.33%" align="top" alt="akbun-drawio-vpc single-vpc"></a><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-vpc/SKILL.md"><img src="./imgs/akbun-drawio-vpc/multi-vpc.png" width="33.33%" align="top" alt="akbun-drawio-vpc multi-vpc"></a><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-vpc/SKILL.md"><img src="./imgs/akbun-drawio-vpc/uneven-subnets.png" width="33.33%" align="top" alt="akbun-drawio-vpc uneven-subnets"></a>
+
+<sub><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-vpc/SKILL.md"><code>akbun-drawio-vpc</code></a></sub>
+
+<a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-elb-asg/SKILL.md"><img src="./imgs/akbun-drawio-elb-asg/az2-alb-asg.png" width="33.33%" align="top" alt="akbun-drawio-elb-asg az2-alb-asg"></a><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-elb-asg/SKILL.md"><img src="./imgs/akbun-drawio-elb-asg/az3-nlb-alb-two-asg.png" width="33.33%" align="top" alt="akbun-drawio-elb-asg az3-nlb-alb-two-asg"></a>
+
+<sub><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-elb-asg/SKILL.md"><code>akbun-drawio-elb-asg</code></a></sub>
+
+<a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-db/SKILL.md"><img src="./imgs/akbun-drawio-db/az2-cluster-and-instance.png" width="33.33%" align="top" alt="akbun-drawio-db az2-cluster-and-instance"></a><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-db/SKILL.md"><img src="./imgs/akbun-drawio-db/az3-three-tier-with-db.png" width="33.33%" align="top" alt="akbun-drawio-db az3-three-tier-with-db"></a>
+
+<sub><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-db/SKILL.md"><code>akbun-drawio-db</code></a></sub>
 
 ### akbun-presentation 예시
 
@@ -380,7 +380,9 @@ $akbun-davinciresolve-explainer 이 대본을 akbun 발표 디자인(akbun-prese
 
 | skill | 이럴 때 쓰세요 |
 |---|---|
-| [akbun-drawio-aws-vpc](./plugins/akbun-draw-architecture/skills/akbun-drawio-aws-vpc/) | AWS VPC 구성을 draw.io에서 고칠 수 있는 다이어그램으로 남길 때 |
+| [akbun-drawio-vpc](./plugins/akbun-draw-architecture/skills/akbun-drawio-vpc/) | AWS VPC 구성을 draw.io에서 고칠 수 있는 다이어그램으로 남길 때 |
+| [akbun-drawio-elb-asg](./plugins/akbun-draw-architecture/skills/akbun-drawio-elb-asg/) | VPC 그림 위에 ELB와 Auto Scaling group, EC2 배치를 draw.io 다이어그램으로 남길 때 |
+| [akbun-drawio-db](./plugins/akbun-draw-architecture/skills/akbun-drawio-db/) | VPC subnet에 놓인 DB를 cluster와 instance로 구분해 draw.io 다이어그램으로 남길 때 |
 | [akbun-draw-architecture](./plugins/akbun-draw-architecture/skills/akbun-draw-architecture/) | 시스템 경계와 데이터 흐름을 아키텍처 그림 한 장으로 보여 줄 때 |
 
 </details>
