@@ -2,6 +2,13 @@
 
 akbun(악분)이 매일 쓰는 AI skill을 Claude Code, Codex, Antigravity plugin으로 묶었습니다.
 
+- [설치](#설치)
+- [재설치](#재설치)
+- [plugin](#plugin)
+- [mod](#mod)
+- [plugin 예시](#plugin-예시)
+- [plugin 목록](#plugin-목록)
+
 ## 설치
 
 Claude Code와 Codex 명령의 `akbun-draw`를 설치할 plugin 이름으로 바꿔 실행합니다. plugin 이름은 아래 표에 있습니다.

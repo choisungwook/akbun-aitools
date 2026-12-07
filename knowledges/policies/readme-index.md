@@ -25,6 +25,7 @@ Adding or removing a skill updates the README plugin table in the same change.
 - akbun-draw skills also update the situation table in docs/manual_draw.md.
 - No plugin/skill counts in README.
 - `### <plugin> 예시` sections are galleries, not tables: images linked to SKILL.md, `width="33.33%" align="top"`, three per line, then a `<sub>` line of skill names.[^agents]
+- A table of contents of the `##` headers sits under the intro.[^agents]
 - `## 재설치` per-tool commands sit in `<details>` folding panels.[^agents]
 - Checked by [validate-plugins](../checks/validate-plugins.md).
 
