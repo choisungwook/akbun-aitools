@@ -109,6 +109,8 @@ def check(spec, lines):
     a, b = f["lines"]
     if not (1 <= a <= b <= nlines):
       errs.append(f"focus lines {f['lines']}: 코드는 1~{nlines}줄")
+    elif not any(lines[i - 1]["text"].strip() for i in range(a, b + 1)):
+      errs.append(f"focus lines {f['lines']}: 빈 줄만 있다")
   d = spec.get("diagram")
   if not d:
     if any("to" in f for f in focus):

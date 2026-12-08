@@ -172,6 +172,7 @@ def layout(spec, nodes):
     for i, nid in enumerate(ring):
       a = math.pi + 2 * math.pi * i / len(ring)
       pos[nid] = (480 * math.cos(a), 270 * math.sin(a))
+    outside = []
     for n in nodes:
       if n["id"] in pos:
         continue
@@ -179,11 +180,18 @@ def layout(spec, nodes):
                  if n["id"] in (e["from"], e["to"]) and (e["to"] if e["from"] == n["id"] else e["from"]) in pos), ring[0])
       px, py = pos[nb]
       r = math.hypot(px, py) or 1
-      pos[n["id"]] = (px + px / r * 360, py + py / r * 240)
+      k = sum(1 for m in outside if m == nb)
+      outside.append(nb)
+      a = math.atan2(py, px) + (k + 1) // 2 * (1 if k % 2 else -1) * 0.9
+      pos[n["id"]] = (px + math.cos(a) * 360, py + math.sin(a) * 240)
   return pos, panels, titles
 
 
 # ---------- 기하 ----------
+
+def overlap(r, q):
+  return r[0] < q[0] + q[2] and q[0] < r[0] + r[2] and r[1] < q[1] + q[3] and q[1] < r[1] + r[3]
+
 
 def rect_of(n, pos):
   x, y = pos[n["id"]]
@@ -319,13 +327,18 @@ def render(spec):
   nodes = [{**n} for n in spec["nodes"]]
   for n in nodes:
     n["_w"], n["_h"] = dims(n)
+  notes = [f"도형 {n['id']}의 shape {n['shape']}는 SVG에서 box로 그린다" for n in nodes
+           if n["shape"] not in ("box", "cylinder", "circle")]
   byid = {n["id"]: n for n in nodes}
-  notes = []
   if spec["layout"] == "sequence":
     draw_sequence(c, spec, nodes)
   else:
     pos, panels, titles = layout(spec, nodes)
     rects = {n["id"]: rect_of(n, pos) for n in nodes}
+    for i, a in enumerate(nodes):
+      for b in nodes[i + 1:]:
+        if overlap(rects[a["id"]], rects[b["id"]]):
+          notes.append(f"도형 {a['id']}와 {b['id']}가 겹친다")
     # 경계: 안쪽 묶음부터 멤버 상자 + 여백
     groups = {g["id"]: g for g in spec.get("groups", [])}
     depth = {gid: len(hp.ancestors(spec, gid)) for gid in groups}
