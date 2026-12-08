@@ -46,7 +46,10 @@ STYLE = {
 }
 MONO = "'D2Coding', monospace"
 SANS = "'Pretendard', 'Noto Sans KR', sans-serif"
-PAD = 56          # 캔버스 가장자리 여백
+PAD = 56          # 캔버스 가장자리 여백(패널 있음)
+PAD_SOLO = 40     # 코드 창만 그릴 때 가장자리 여백
+TITLE = 56        # 제목 글자 px(패널 있음)
+TITLE_SOLO = 44   # 코드 창만 그릴 때 제목 글자 px
 BAR = 56          # 창 제목줄 높이
 CODE_PAD = 44     # 창 안쪽 좌우 여백
 GAP = 48          # 코드 창과 패널 사이
@@ -57,6 +60,11 @@ EDGE_LABEL = 20
 
 def text_width(text, size):
   return sum(1.0 if unicodedata.east_asian_width(c) in "WF" else 0.5 for c in text) * size
+
+
+def title_width(text, size):
+  """Pretendard Bold 폭 추정(렌더 결과로 맞춘 값, 실제보다 조금 넓다): 한글 0.92em, 공백 0.25em, 그 밖 0.52em."""
+  return sum(0.92 if unicodedata.east_asian_width(c) in "WF" else 0.25 if c == " " else 0.52 for c in text) * size
 
 
 def side_point(node, toward):
@@ -93,7 +101,19 @@ def cube(x, y, s, fill):
 def check(spec, lines):
   """그리기 전에 spec을 검사한다. 문제 목록을 돌려준다."""
   errs = []
-  d = spec["diagram"]
+  focus = spec.get("focus", [])
+  if len(focus) > 2:
+    errs.append("focus는 0~2개")
+  nlines = len(lines)
+  for f in focus:
+    a, b = f["lines"]
+    if not (1 <= a <= b <= nlines):
+      errs.append(f"focus lines {f['lines']}: 코드는 1~{nlines}줄")
+  d = spec.get("diagram")
+  if not d:
+    if any("to" in f for f in focus):
+      errs.append("focus to는 diagram이 있을 때만 쓴다(코드만 그릴 때는 lines만)")
+    return errs
   W, H = d["width"], d["height"]
   ids = [n["id"] for n in d["nodes"]]
   if len(ids) != len(set(ids)):
@@ -124,21 +144,18 @@ def check(spec, lines):
     for k in ("from", "to"):
       if e[k] not in byid:
         errs.append(f"edge {e['from']}->{e['to']}: {e[k]}가 nodes에 없다")
-  focus = spec["focus"]
-  if not 1 <= len(focus) <= 2:
-    errs.append("focus는 1~2개")
-  if len({f["to"] for f in focus}) != len(focus):
+  targets = [f["to"] for f in focus if "to" in f]
+  if len(set(targets)) != len(targets):
     errs.append("focus 두 개가 같은 노드를 가리킨다(화살표 끝이 겹침). lines 범위를 하나로 합친다")
-  nlines = len(lines)
   for f in focus:
     a, b = f["lines"]
-    if not (1 <= a <= b <= nlines):
-      errs.append(f"focus lines {f['lines']}: 코드는 1~{nlines}줄")
+    if not (1 <= a <= b <= nlines) or "to" not in f:
+      pass
     elif not (a <= f.get("from_line", a) <= b):
       errs.append(f"focus from_line {f.get('from_line')}은 lines 범위 안")
     elif not lines[f.get("from_line", a) - 1]["text"].strip():
       errs.append(f"focus from_line {f.get('from_line', a)}은 빈 줄")
-    if f["to"] not in byid:
+    if "to" in f and f["to"] not in byid:
       errs.append(f"focus to {f['to']}가 nodes에 없다")
   return errs
 
@@ -149,10 +166,14 @@ def bottom(n):
 
 def render(spec, code):
   size = spec["code"].get("size") or (24 if len(code.rstrip("\n").split("\n")) > 18 else 28)
-  d = spec["diagram"]
-  d.setdefault("height", max(bottom(n) for n in d["nodes"]) + 40)
+  d = spec.get("diagram")
+  if d:
+    d.setdefault("height", max(bottom(n) for n in d["nodes"]) + 40)
+  focus = spec.get("focus", [])
+  # 패널이 없으면 여백·제목을 줄여 코드 창이 그림의 주인공이 되게 한다
+  pad, tsize = (PAD, TITLE) if d else (PAD_SOLO, TITLE_SOLO)
   title = spec.get("title", "")
-  top = PAD + (96 if title else 0)
+  top = pad + (round(tsize * 1.72) if title else 0)
 
   # 1) 코드 줄 좌표를 먼저 얻어 창 크기를 정한다
   _, probe = code_svg.build(code, spec["code"]["lang"], 0, 0, size, 1.6, 0, 0, False, "night", [])
@@ -162,28 +183,33 @@ def render(spec, code):
     raise ValueError("\n".join(errs))
   step = probe["line_step"]
   code_w = max(l["x"] + l["width"] for l in lines)
-  win_x, win_y = PAD, top
-  win_w = max(640, code_w + CODE_PAD * 2)
+  win_x, win_y = pad, top
+  name_w = 136 + text_width(spec["code"].get("filename", ""), 19) + CODE_PAD
+  win_w = max(640 if d else 360, code_w + CODE_PAD * 2, name_w, title_width(title, tsize) if not d else 0)
   win_h = BAR + 36 + len(lines) * step + 20
   cx, cy = win_x + CODE_PAD, win_y + BAR + 36 + size * 0.85 + (step - size) / 2
   code_g, data = code_svg.build(code, spec["code"]["lang"], cx, cy, size, 1.6, 0, 0, False, "night", [])
   lines = data["lines"]
 
   # 2) 패널 위치: 코드 창 오른쪽 GAP, 세로는 코드 창과 가운데를 맞춘다(패널이 더 길면 위 끝을 맞춘다)
-  pw, ph = d["width"] + PANEL_INSET * 2, d["height"] + PANEL_INSET * 2
-  px = win_x + win_w + GAP
-  py = win_y + (win_h - ph) / 2 if ph < win_h else win_y
-  ox, oy = px + PANEL_INSET, py + PANEL_INSET
-  W = px + pw + PAD
-  H = max(win_y + win_h, py + ph) + PAD
-
-  nodes = {n["id"]: {**n, "x": n["x"] + ox, "y": n["y"] + oy, "h": n["w"] if n.get("kind") == "cube" else n.get("h", 0)}
-           for n in d["nodes"]}
+  if d:
+    pw, ph = d["width"] + PANEL_INSET * 2, d["height"] + PANEL_INSET * 2
+    px = win_x + win_w + GAP
+    py = win_y + (win_h - ph) / 2 if ph < win_h else win_y
+    ox, oy = px + PANEL_INSET, py + PANEL_INSET
+    W = max(px + pw, pad + title_width(title, tsize)) + pad
+    H = max(win_y + win_h, py + ph) + pad
+    nodes = {n["id"]: {**n, "x": n["x"] + ox, "y": n["y"] + oy, "h": n["w"] if n.get("kind") == "cube" else n.get("h", 0)}
+             for n in d["nodes"]}
+  else:
+    px = py = pw = ph = 0
+    W, H = win_x + win_w + pad, win_y + win_h + pad
+    nodes = {}
   ink = STYLE["ink"]
   out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.0f} {H:.0f}">',
          f'<rect class="bg" width="{W:.0f}" height="{H:.0f}" fill="{STYLE["canvas"]}"/>']
   if title:
-    out.append(f'<text x="{PAD}" y="{PAD + 52}" font-family="{SANS}" font-size="56" font-weight="700" fill="{STYLE["title"]}">{escape(title)}</text>')
+    out.append(f'<text x="{pad}" y="{pad + tsize * 0.93:.0f}" font-family="{SANS}" font-size="{tsize}" font-weight="700" fill="{STYLE["title"]}">{escape(title)}</text>')
 
   # 3) 코드 창
   out += [f'<g class="code-window">',
@@ -193,7 +219,7 @@ def render(spec, code):
   out += [f'<circle cx="{win_x + 32 + i * 30}" cy="{win_y + BAR / 2}" r="9" fill="{c}"/>' for i, c in enumerate(STYLE["dots"])]
   if spec["code"].get("filename"):
     out.append(f'<text x="{win_x + 136}" y="{win_y + BAR / 2 + 7}" font-family="{SANS}" font-size="19" font-weight="600" fill="#8B929B">{escape(spec["code"]["filename"])}</text>')
-  for f in spec["focus"]:
+  for f in focus:
     sel = lines[f["lines"][0] - 1:f["lines"][1]]
     body = [l for l in sel if l["text"].strip()]
     bx = min(l["x"] for l in body) - 18
@@ -202,6 +228,12 @@ def render(spec, code):
     bh = sel[-1]["top"] + step + 6 - by
     out.append(f'<rect class="focus" x="{bx:.1f}" y="{by:.1f}" width="{bw:.1f}" height="{bh:.1f}" rx="14" fill="{STYLE["highlight"]}"/>')
   out += [code_g, "</g>"]
+
+  out.append("</svg>")
+  if not d:
+    return "\n".join(out) + "\n", {"size": [round(W), round(H)], "window": [win_x, win_y, win_w, win_h],
+                                    "panel": None, "notes": []}
+  out.pop()
 
   # 4) 패널과 다이어그램
   out += [f'<g class="diagram">',
@@ -254,7 +286,7 @@ def render(spec, code):
 
   # 5) 포인터 화살표: focus의 from_line 글자 끝 → 대상 노드의 가까운 변
   crossings = []
-  for f in spec["focus"]:
+  for f in (f for f in focus if "to" in f):
     l = lines[f.get("from_line", f["lines"][0]) - 1]
     s = (l["x"] + l["width"] + 12, l["baseline"] - size * 0.32)
     t = nodes[f["to"]]
@@ -346,6 +378,21 @@ def selftest():
   del s2["diagram"]["height"]
   _, info2 = render(s2, code)
   assert info2["panel"][3] == 370 + 40 + PANEL_INSET * 2, "height를 빼면 가장 아래 노드 + 40"
+  solo = {k: v for k, v in spec.items() if k != "diagram"}
+  solo["focus"] = [{"lines": [3, 5]}]
+  svg, info4 = render(solo, code)
+  assert info4["panel"] is None and 'class="diagram"' not in svg and 'class="pointer"' not in svg and svg.count('class="focus"') == 1
+  wx, wy, ww, wh = info4["window"]
+  assert wx == PAD_SOLO and info4["size"] == [round(wx + ww + PAD_SOLO), round(wy + wh + PAD_SOLO)], "패널이 없으면 사방 여백이 같다"
+  assert ww == 360, "짧은 코드는 창 최소 폭 360"
+  solo["title"] = "아주 긴 제목이 코드 창보다 넓을 때 창을 늘린다"
+  assert render(solo, code)[1]["window"][2] == title_width(solo["title"], TITLE_SOLO)
+  try:
+    render({**solo, "focus": [{"lines": [3, 5], "to": "a"}]}, code)
+    raise AssertionError("diagram 없는 to를 못 잡음")
+  except ValueError as err:
+    assert "diagram이 있을 때만" in str(err)
+  assert render({k: v for k, v in solo.items() if k != "focus"}, code)[0].count('class="focus"') == 0
   s2["diagram"]["height"] = 900
   assert any("아래 빈 띠" in n for n in render(s2, code)[1]["notes"])
   _, info3 = render(spec, "\n".join(f"k{i}: v" for i in range(19)))
@@ -358,6 +405,7 @@ if __name__ == "__main__":
   parser.add_argument("spec", nargs="?")
   parser.add_argument("out", nargs="?")
   parser.add_argument("--png")
+  parser.add_argument("--code-only", action="store_true", help="spec의 diagram과 포인터(focus to)를 빼고 코드 창만")
   parser.add_argument("--selftest", action="store_true")
   args = parser.parse_args()
   if args.selftest:
@@ -368,12 +416,16 @@ if __name__ == "__main__":
   spec_path = Path(args.spec)
   spec = json.loads(spec_path.read_text())
   code = (spec_path.parent / spec["code"]["file"]).read_text()
+  if args.code_only:
+    spec.pop("diagram", None)
+    spec["focus"] = [{k: v for k, v in f.items() if k in ("lines",)} for f in spec.get("focus", [])]
   try:
     svg, info = render(spec, code)
   except ValueError as err:
     sys.exit(f"spec 오류:\n{err}")
   Path(args.out).write_text(svg)
-  print(f"{info['size'][0]}x{info['size'][1]} -> {args.out} (코드 창 높이 {info['window'][3]:.0f}px, 패널 높이 {info['panel'][3]:.0f}px)")
+  panel = f", 패널 높이 {info['panel'][3]:.0f}px" if info["panel"] else ", 패널 없음"
+  print(f"{info['size'][0]}x{info['size'][1]} -> {args.out} (코드 창 높이 {info['window'][3]:.0f}px{panel})")
   for note in info["notes"]:
     print(f"확인 필요: {note}")
   if args.png:

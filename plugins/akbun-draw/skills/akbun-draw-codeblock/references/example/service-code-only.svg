@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 779 806">
+<rect class="bg" width="779" height="806" fill="#0E1013"/>
+<text x="40" y="81" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="44" font-weight="700" fill="#F2F2EE">Service selector가 Pod를 고르는 법</text>
+<g class="code-window">
+<rect x="40" y="116" width="699" height="650" rx="16" fill="#17191D"/>
+<path d="M40 132 Q40 116 56 116 L723 116 Q739 116 739 132 L739 172 L40 172 Z" fill="#1F2227"/>
+<circle cx="72" cy="144.0" r="9" fill="#FF5F57"/>
+<circle cx="102" cy="144.0" r="9" fill="#FEBC2E"/>
+<circle cx="132" cy="144.0" r="9" fill="#28C840"/>
+<text x="176" y="151.0" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="19" font-weight="600" fill="#8B929B">service.yaml</text>
+<rect class="focus" x="94.0" y="470.8" width="226.0" height="146.4" rx="14" fill="#474A3B"/>
+<g font-family="'D2Coding', monospace" font-size="28">
+<text x="84.0" y="240.2" xml:space="preserve"><tspan fill="#8FD18B">apiVersion</tspan><tspan fill="#D7DCE2">: </tspan><tspan fill="#9CC8F5">v1</tspan></text>
+<text x="84.0" y="285.0" xml:space="preserve"><tspan fill="#8FD18B">kind</tspan><tspan fill="#D7DCE2">: </tspan><tspan fill="#9CC8F5">Service</tspan></text>
+<text x="84.0" y="329.8" xml:space="preserve"><tspan fill="#8FD18B">metadata</tspan><tspan fill="#D7DCE2">:</tspan></text>
+<text x="112.0" y="374.6" xml:space="preserve"><tspan fill="#8FD18B">name</tspan><tspan fill="#D7DCE2">: </tspan><tspan fill="#9CC8F5">web</tspan></text>
+<text x="112.0" y="419.4" xml:space="preserve"><tspan fill="#8FD18B">namespace</tspan><tspan fill="#D7DCE2">: </tspan><tspan fill="#9CC8F5">shop</tspan></text>
+<text x="84.0" y="464.2" xml:space="preserve"><tspan fill="#8FD18B">spec</tspan><tspan fill="#D7DCE2">:</tspan></text>
+<text x="112.0" y="509.0" xml:space="preserve"><tspan fill="#8FD18B">selector</tspan><tspan fill="#D7DCE2">:</tspan></text>
+<text x="140.0" y="553.8" xml:space="preserve"><tspan fill="#8FD18B">app</tspan><tspan fill="#D7DCE2">: </tspan><tspan fill="#9CC8F5">web</tspan></text>
+<text x="140.0" y="598.6" xml:space="preserve"><tspan fill="#8FD18B">tier</tspan><tspan fill="#D7DCE2">: </tspan><tspan fill="#9CC8F5">front</tspan></text>
+<text x="112.0" y="643.4" xml:space="preserve"><tspan fill="#8FD18B">ports</tspan><tspan fill="#D7DCE2">:</tspan></text>
+<text x="112.0" y="688.2" xml:space="preserve"><tspan fill="#D7DCE2">- </tspan><tspan fill="#8FD18B">port</tspan><tspan fill="#D7DCE2">: </tspan><tspan fill="#9CC8F5">80</tspan></text>
+<text x="140.0" y="733.0" xml:space="preserve"><tspan fill="#8FD18B">targetPort</tspan><tspan fill="#D7DCE2">: </tspan><tspan fill="#9CC8F5">8080</tspan></text>
+</g>
+</g>
+</svg>
