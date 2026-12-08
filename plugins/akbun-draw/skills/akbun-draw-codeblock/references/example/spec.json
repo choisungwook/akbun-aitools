@@ -3,15 +3,15 @@
   "code": {"file": "service.yaml", "lang": "yaml", "filename": "service.yaml", "size": 28},
   "focus": [{"lines": [7, 9], "from_line": 8, "to": "front"}],
   "diagram": {
-    "width": 560, "height": 540,
+    "width": 560, "height": 520,
     "nodes": [
-      {"id": "client", "kind": "text", "label": "client", "x": 180, "y": 40, "w": 200, "h": 40},
-      {"id": "web", "kind": "box", "label": "Service web", "fill": "blue", "x": 170, "y": 130, "w": 220, "h": 64},
-      {"id": "front", "kind": "group", "label": "app=web", "fill": "teal", "x": 40, "y": 300, "w": 230, "h": 160},
-      {"id": "p1", "kind": "item", "label": "pod", "fill": "teal", "x": 76, "y": 352, "w": 56},
-      {"id": "p2", "kind": "item", "label": "pod", "fill": "teal", "x": 178, "y": 352, "w": 56},
-      {"id": "other", "kind": "group", "label": "app=api", "fill": "gray", "x": 300, "y": 300, "w": 220, "h": 160},
-      {"id": "p3", "kind": "item", "label": "pod", "fill": "gray", "x": 382, "y": 352, "w": 56}
+      {"id": "client", "kind": "text", "label": "client", "x": 180, "y": 30, "w": 200, "h": 40},
+      {"id": "web", "kind": "box", "label": "web", "fill": "blue", "x": 180, "y": 130, "w": 200, "h": 64},
+      {"id": "front", "kind": "group", "label": "app=web", "fill": "green", "x": 40, "y": 340, "w": 220, "h": 140},
+      {"id": "p1", "kind": "cube", "fill": "yellow", "x": 70, "y": 380, "w": 66},
+      {"id": "p2", "kind": "cube", "fill": "yellow", "x": 164, "y": 380, "w": 66},
+      {"id": "other", "kind": "group", "label": "app=api", "fill": "gray", "x": 316, "y": 340, "w": 210, "h": 140},
+      {"id": "p3", "kind": "cube", "fill": "orange", "x": 388, "y": 380, "w": 66}
     ],
     "edges": [
       {"from": "client", "to": "web"},

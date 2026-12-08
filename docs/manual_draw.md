@@ -48,7 +48,7 @@
 | 글·스크린샷·표 자료를 한 장에서 훑어 읽는 요약 카드로 만들고 싶음 | [akbun-draw-recap-nuri](../plugins/akbun-draw/skills/akbun-draw-recap-nuri/SKILL.md) | 작은 본문과 고른 여백으로 읽히는 요약 카드 이미지 생성 프롬프트. 레이아웃은 같고 색 가족 4개·모양 세트 3개로 변주. 글자도 이미지 모델이 직접 씀 |
 | IT·여행 글이나 영상의 유튜브·티스토리 썸네일을 포스터처럼 만들고 싶음 | [akbun-draw-thumbnail-retro](../plugins/akbun-draw/skills/akbun-draw-thumbnail-retro/SKILL.md) | 70년대 필름 사진 위 레트로 디스플레이 글자 썸네일 프롬프트(16:9·1:1) |
 | 블로그·유튜브 썸네일을 흰 종이 낙서 그림으로 만들고 싶음 | [akbun-draw-thumbnail-doodle](../plugins/akbun-draw/skills/akbun-draw-thumbnail-doodle/SKILL.md) | 낙서 그림체 썸네일 프롬프트(16:9·4:3), 요청 시 이미지 생성 도구로 만들어 ~/Downloads에 저장 |
-| 코드블럭 사진이 필요하거나, 설정·코드 몇 줄이 아키텍처의 어느 요소인지 한 장으로 보여 주고 싶음 | [akbun-draw-codeblock](../plugins/akbun-draw/skills/akbun-draw-codeblock/SKILL.md) | 어두운 코드블럭 SVG. 주황 강조 줄, 미색 종이 패널의 연필 스케치 아키텍처 그림, 강조 줄에서 노드로 가는 주황 화살표는 옵션(spec을 스크립트가 그리고 검사) |
+| 코드블럭 사진이 필요하거나, 설정·코드 몇 줄이 아키텍처의 어느 요소인지 한 장으로 보여 주고 싶음 | [akbun-draw-codeblock](../plugins/akbun-draw/skills/akbun-draw-codeblock/SKILL.md) | 어두운 코드블럭 SVG. 강조 줄, 흰 패널 아키텍처 그림, 강조 줄에서 노드로 가는 연두 화살표는 옵션(spec을 스크립트가 그리고 검사) |
 | 시스템 구조·개념을 설명 영상·슬라이드용 16:9 그림 한 장으로 만들고 싶음 | [akbun-draw-chalkboard](../plugins/akbun-draw/skills/akbun-draw-chalkboard/SKILL.md) | 1920×1080 SVG 코드. 다크 그린 칠판 위 분필 선 그림체(`styles/chalkboard.json`)만 고정하고 배치는 내용이 정함 |
 
 ## 만화·웹툰
