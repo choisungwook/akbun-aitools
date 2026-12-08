@@ -337,7 +337,7 @@ $akbun-davinciresolve-explainer 이 대본을 akbun 발표 디자인(akbun-prese
 | [akbun-draw-codeblock](./plugins/akbun-draw/skills/akbun-draw-codeblock/) | 코드블럭 사진이 필요하거나, 그 옆 아키텍처 그림에 핵심 코드를 화살표로 이어 보여 줄 때 |
 | [akbun-draw-explain-sora](./plugins/akbun-draw/skills/akbun-draw-explain-sora/) | 어두운 배경 손채색 그림으로 비유·대화를 보여 주는 설명 장면이 필요할 때 |
 | [akbun-draw-raon](./plugins/akbun-draw/skills/akbun-draw-raon/) | 연필 막대 인물로 개념을 일상 비유로 풀어 줄 때 |
-| [akbun-draw-diagram-haru](./plugins/akbun-draw/skills/akbun-draw-diagram-haru/) | 시스템 구조·요청 흐름·시간순 메시지를 흰 바탕 손그림 다이어그램 이미지로 만들 때 |
+| [akbun-draw-diagram-haru](./plugins/akbun-draw/skills/akbun-draw-diagram-haru/) | 시스템 구조·요청 흐름·시간순 메시지를 흰 바탕 다이어그램 SVG(요청하면 이미지 생성 프롬프트)로 만들 때 |
 | [akbun-draw-bori](./plugins/akbun-draw/skills/akbun-draw-bori/) | 아늑한 배경 속 동글동글한 동물들의 일상 장면 그림이 필요할 때 |
 | [akbun-draw-moss](./plugins/akbun-draw/skills/akbun-draw-moss/) | 굵은 잉크 선·단색 면에 강조색 하나만 칠한 엉뚱한 한 컷이 필요할 때 |
 | [akbun-draw-dotori](./plugins/akbun-draw/skills/akbun-draw-dotori/) | 붓펜 선 2.5등신 캐릭터가 빈 미색 종이 위에 있는 일상툰 그림이 필요할 때 |
