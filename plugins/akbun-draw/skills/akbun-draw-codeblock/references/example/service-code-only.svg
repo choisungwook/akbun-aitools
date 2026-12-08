@@ -8,7 +8,8 @@
 <circle cx="102" cy="144.0" r="9" fill="#FEBC2E"/>
 <circle cx="132" cy="144.0" r="9" fill="#28C840"/>
 <text x="176" y="151.0" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="19" font-weight="600" fill="#8B929B">service.yaml</text>
-<rect class="focus" x="94.0" y="470.8" width="226.0" height="146.4" rx="14" fill="#474A3B"/>
+<rect class="focus" x="94.0" y="470.8" width="226.0" height="146.4" rx="10" fill="#252A32"/>
+<rect x="94.0" y="476.8" width="4" height="134.4" rx="2" fill="#F5B94A"/>
 <g font-family="'D2Coding', monospace" font-size="28">
 <text x="84.0" y="240.2" xml:space="preserve"><tspan fill="#8FD18B">apiVersion</tspan><tspan fill="#D7DCE2">: </tspan><tspan fill="#9CC8F5">v1</tspan></text>
 <text x="84.0" y="285.0" xml:space="preserve"><tspan fill="#8FD18B">kind</tspan><tspan fill="#D7DCE2">: </tspan><tspan fill="#9CC8F5">Service</tspan></text>

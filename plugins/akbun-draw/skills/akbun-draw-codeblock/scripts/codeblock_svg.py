@@ -35,14 +35,18 @@ STYLE = {
   "window_bar": "#1F2227",
   "dots": ("#FF5F57", "#FEBC2E", "#28C840"),
   "title": "#F2F2EE",
-  "highlight": "#474A3B",
-  "panel": "#FFFFFF",
-  "panel_inner": "#F5F5F3",
-  "ink": "#232323",
-  "group": "#E4E5E8",
-  "pointer": "#79C267",
-  "fills": {"blue": "#B7DAF7", "sand": "#E8DDD4", "yellow": "#F9E59A", "orange": "#EFA752",
-            "purple": "#E2C5F4", "green": "#CBEEC2", "gray": "#E4E5E8"},
+  "highlight": "#252A32",
+  "accent": "#F5B94A",      # 강조 막대·포인터·대상 테두리. 이 그림의 유일한 강조색
+  "panel": "#15181D",
+  "panel_edge": "#2A2F37",
+  "group_fill": "#1A1E24",
+  "group_edge": "#3A414B",
+  "edge": "#6B7480",
+  "label": "#E8EBEF",
+  "muted": "#9AA3AE",
+  # 색 이름 → (선·item 채움, box 채움). box는 옅은 채움 + 같은 계열 선
+  "fills": {"blue": ("#6EA8FE", "#1D2A3D"), "teal": ("#4FD1C5", "#183331"), "violet": ("#B197FC", "#262140"),
+            "rose": ("#F28B9B", "#3A1F26"), "sand": ("#D9C08C", "#332C1E"), "gray": ("#8B95A1", "#22272E")},
 }
 MONO = "'D2Coding', monospace"
 SANS = "'Pretendard', 'Noto Sans KR', sans-serif"
@@ -53,9 +57,8 @@ TITLE_SOLO = 44   # 코드 창만 그릴 때 제목 글자 px
 BAR = 56          # 창 제목줄 높이
 CODE_PAD = 44     # 창 안쪽 좌우 여백
 GAP = 48          # 코드 창과 패널 사이
-PANEL_INSET = 12  # 흰 바깥 판과 안쪽 테두리 사이
-LABEL = 24        # 노드 글자 크기
-EDGE_LABEL = 20
+LABEL = 22        # box 글자(Pretendard 600)
+SMALL = 17        # 묶음 이름·item 라벨·연결선 라벨
 
 
 def text_width(text, size):
@@ -77,7 +80,7 @@ def side_point(node, toward):
   return (cx, y + h) if dy > 0 else (cx, y)
 
 
-def arrow_head(tip, angle, size=14, filled=True, color=STYLE["ink"], width=2.0):
+def arrow_head(tip, angle, size=11, filled=True, color=STYLE["edge"], width=2.0):
   a1, a2 = angle + math.radians(152), angle - math.radians(152)
   p1 = (tip[0] + size * math.cos(a1), tip[1] + size * math.sin(a1))
   p2 = (tip[0] + size * math.cos(a2), tip[1] + size * math.sin(a2))
@@ -85,17 +88,6 @@ def arrow_head(tip, angle, size=14, filled=True, color=STYLE["ink"], width=2.0):
     return f'<path d="M{tip[0]:.1f} {tip[1]:.1f} L{p1[0]:.1f} {p1[1]:.1f} L{p2[0]:.1f} {p2[1]:.1f} Z" fill="{color}"/>'
   return (f'<path d="M{p1[0]:.1f} {p1[1]:.1f} L{tip[0]:.1f} {tip[1]:.1f} L{p2[0]:.1f} {p2[1]:.1f}" fill="none" '
           f'stroke="{color}" stroke-width="{width}" stroke-linecap="round" stroke-linejoin="round"/>')
-
-
-def cube(x, y, s, fill):
-  """정면 사각형 + 윗면·옆면 평행사변형. (x, y)는 정면 왼쪽 위, s는 정면 한 변."""
-  d = s * 0.32
-  ink = STYLE["ink"]
-  return "\n".join([
-    f'<path d="M{x:.1f} {y:.1f} L{x + d:.1f} {y - d:.1f} L{x + s + d:.1f} {y - d:.1f} L{x + s:.1f} {y:.1f} Z" fill="{fill}" stroke="{ink}" stroke-width="1.5" stroke-linejoin="round"/>',
-    f'<path d="M{x + s:.1f} {y:.1f} L{x + s + d:.1f} {y - d:.1f} L{x + s + d:.1f} {y + s - d:.1f} L{x + s:.1f} {y + s:.1f} Z" fill="{fill}" stroke="{ink}" stroke-width="1.5" stroke-linejoin="round"/>',
-    f'<rect x="{x:.1f}" y="{y:.1f}" width="{s:.1f}" height="{s:.1f}" fill="{fill}" stroke="{ink}" stroke-width="1.5"/>',
-  ])
 
 
 def check(spec, lines):
@@ -121,23 +113,23 @@ def check(spec, lines):
   byid = {n["id"]: n for n in d["nodes"]}
   for n in d["nodes"]:
     kind = n.get("kind", "box")
-    if kind not in ("box", "cube", "group", "text"):
-      errs.append(f"{n['id']}: kind는 box·cube·group·text 중 하나")
+    if kind not in ("box", "item", "group", "text"):
+      errs.append(f"{n['id']}: kind는 box·item·group·text 중 하나")
     if n.get("fill", "gray") not in STYLE["fills"]:
       errs.append(f"{n['id']}: fill {n.get('fill')}은 팔레트 {list(STYLE['fills'])}에 없다")
-    h = n["w"] if kind == "cube" else n["h"]
+    h = n["w"] + (28 if n.get("label") else 0) if kind == "item" else n["h"]
     if n["x"] < 16 or n["y"] < 16 or n["x"] + n["w"] > W - 16 or n["y"] + h > H - 16:
       errs.append(f"{n['id']}: 패널 안쪽 16px 여백 밖으로 나간다")
     label = n.get("label", "")
-    if kind == "box" and label and text_width(label, LABEL) > n["w"] - 24:
-      errs.append(f"{n['id']}: 글자 '{label}' 폭 {text_width(label, LABEL):.0f}px > 상자 폭-24 {n['w'] - 24}px")
-    if kind == "cube" and label and text_width(label, LABEL) > n["w"] + 32:
-      errs.append(f"{n['id']}: 큐브 라벨 '{label}' 폭 {text_width(label, LABEL):.0f}px > 큐브 폭+32 {n['w'] + 32}px")
-  boxes = [n for n in d["nodes"] if n.get("kind", "box") in ("box", "cube")]
+    if kind == "box" and label and title_width(label, LABEL) > n["w"] - 24:
+      errs.append(f"{n['id']}: 글자 '{label}' 폭 {title_width(label, LABEL):.0f}px > 상자 폭-24 {n['w'] - 24}px")
+    if kind == "item" and label and title_width(label, SMALL) > n["w"] + 24:
+      errs.append(f"{n['id']}: item 라벨 '{label}' 폭 {title_width(label, SMALL):.0f}px > item 폭+24 {n['w'] + 24}px")
+  boxes = [n for n in d["nodes"] if n.get("kind", "box") in ("box", "item")]
   for i, a in enumerate(boxes):
     for b in boxes[i + 1:]:
-      ah = a["w"] if a.get("kind") == "cube" else a["h"]
-      bh = b["w"] if b.get("kind") == "cube" else b["h"]
+      ah = a["w"] if a.get("kind") == "item" else a["h"]
+      bh = b["w"] if b.get("kind") == "item" else b["h"]
       if a["x"] < b["x"] + b["w"] and b["x"] < a["x"] + a["w"] and a["y"] < b["y"] + bh and b["y"] < a["y"] + ah:
         errs.append(f"{a['id']}와 {b['id']}가 겹친다")
   for e in d.get("edges", []):
@@ -161,7 +153,7 @@ def check(spec, lines):
 
 
 def bottom(n):
-  return n["y"] + (n["w"] if n.get("kind") == "cube" else n["h"])
+  return n["y"] + (n["w"] + (28 if n.get("label") else 0) if n.get("kind") == "item" else n["h"])
 
 
 def render(spec, code):
@@ -193,19 +185,18 @@ def render(spec, code):
 
   # 2) 패널 위치: 코드 창 오른쪽 GAP, 세로는 코드 창과 가운데를 맞춘다(패널이 더 길면 위 끝을 맞춘다)
   if d:
-    pw, ph = d["width"] + PANEL_INSET * 2, d["height"] + PANEL_INSET * 2
+    pw, ph = d["width"], d["height"]
     px = win_x + win_w + GAP
     py = win_y + (win_h - ph) / 2 if ph < win_h else win_y
-    ox, oy = px + PANEL_INSET, py + PANEL_INSET
+    ox, oy = px, py
     W = max(px + pw, pad + title_width(title, tsize)) + pad
     H = max(win_y + win_h, py + ph) + pad
-    nodes = {n["id"]: {**n, "x": n["x"] + ox, "y": n["y"] + oy, "h": n["w"] if n.get("kind") == "cube" else n.get("h", 0)}
+    nodes = {n["id"]: {**n, "x": n["x"] + ox, "y": n["y"] + oy, "h": n["w"] if n.get("kind") == "item" else n.get("h", 0)}
              for n in d["nodes"]}
   else:
     px = py = pw = ph = 0
     W, H = win_x + win_w + pad, win_y + win_h + pad
     nodes = {}
-  ink = STYLE["ink"]
   out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.0f} {H:.0f}">',
          f'<rect class="bg" width="{W:.0f}" height="{H:.0f}" fill="{STYLE["canvas"]}"/>']
   if title:
@@ -226,7 +217,8 @@ def render(spec, code):
     bw = max(l["x"] + l["width"] for l in body) + 26 - bx
     by = sel[0]["top"] - 6
     bh = sel[-1]["top"] + step + 6 - by
-    out.append(f'<rect class="focus" x="{bx:.1f}" y="{by:.1f}" width="{bw:.1f}" height="{bh:.1f}" rx="14" fill="{STYLE["highlight"]}"/>')
+    out.append(f'<rect class="focus" x="{bx:.1f}" y="{by:.1f}" width="{bw:.1f}" height="{bh:.1f}" rx="10" fill="{STYLE["highlight"]}"/>')
+    out.append(f'<rect x="{bx:.1f}" y="{by + 6:.1f}" width="4" height="{bh - 12:.1f}" rx="2" fill="{STYLE["accent"]}"/>')
   out += [code_g, "</g>"]
 
   out.append("</svg>")
@@ -236,17 +228,16 @@ def render(spec, code):
   out.pop()
 
   # 4) 패널과 다이어그램
+  targets = {f["to"] for f in focus if "to" in f}
   out += [f'<g class="diagram">',
-          f'<rect x="{px:.1f}" y="{py:.1f}" width="{pw}" height="{ph}" rx="14" fill="{STYLE["panel"]}"/>',
-          f'<rect x="{ox:.1f}" y="{oy:.1f}" width="{d["width"]}" height="{d["height"]}" rx="4" fill="{STYLE["panel_inner"]}" stroke="{ink}" stroke-width="2"/>']
+          f'<rect x="{px:.1f}" y="{py:.1f}" width="{pw}" height="{ph}" rx="16" fill="{STYLE["panel"]}" stroke="{STYLE["panel_edge"]}" stroke-width="1.5"/>']
   for n in nodes.values():
     if n.get("kind") == "group":
-      out.append(f'<rect x="{n["x"]:.1f}" y="{n["y"]:.1f}" width="{n["w"]}" height="{n["h"]}" fill="{STYLE["group"]}" stroke="{ink}" stroke-width="1.5"/>')
+      out.append(f'<rect x="{n["x"]:.1f}" y="{n["y"]:.1f}" width="{n["w"]}" height="{n["h"]}" rx="12" fill="{STYLE["group_fill"]}" '
+                 f'stroke="{STYLE["group_edge"]}" stroke-width="1.5" stroke-dasharray="6 6"/>')
       if n.get("label"):
-        tw = text_width(n["label"], EDGE_LABEL) + 24
-        fill = STYLE["fills"][n.get("fill", "gray")]
-        out.append(f'<rect x="{n["x"] - 16:.1f}" y="{n["y"] - 18:.1f}" width="{tw:.1f}" height="40" fill="{fill}" stroke="{ink}" stroke-width="1.5"/>')
-        out.append(f'<text x="{n["x"] - 4:.1f}" y="{n["y"] + 9:.1f}" font-family="{MONO}" font-size="{EDGE_LABEL}" fill="{ink}">{escape(n["label"])}</text>')
+        out.append(f'<text x="{n["x"] + 16:.1f}" y="{n["y"] + 28:.1f}" font-family="{SANS}" font-size="{SMALL}" font-weight="600" '
+                   f'fill="{STYLE["fills"][n.get("fill", "gray")][0]}">{escape(n["label"])}</text>')
   for e in d.get("edges", []):
     a, b = nodes[e["from"]], nodes[e["to"]]
     bcx, bcy = b["x"] + b["w"] / 2, b["y"] + b["h"] / 2
@@ -254,34 +245,38 @@ def render(spec, code):
     start = side_point(a, (bcx, bcy))
     if start[1] in (a["y"], a["y"] + a["h"]):  # 위·아래 변에서 나가면 대상 쪽으로 x를 옮겨 갈래가 나뉘게
       start = (min(max(bcx, a["x"] + a["w"] * 0.25), a["x"] + a["w"] * 0.75), start[1])
-    if b.get("kind") == "group" and b.get("label") and end[1] == b["y"]:  # 위 변으로 들어가면 색 태그 오른쪽으로
-      tag_right = b["x"] - 16 + text_width(b["label"], EDGE_LABEL) + 24
-      end = (min(max(end[0], tag_right + 20), b["x"] + b["w"] - 16), end[1])
     ang = math.atan2(end[1] - start[1], end[0] - start[0])
-    tip = (end[0] - 4 * math.cos(ang), end[1] - 4 * math.sin(ang))
-    line_end = (tip[0] - 10 * math.cos(ang), tip[1] - 10 * math.sin(ang))
-    out.append(f'<path d="M{start[0]:.1f} {start[1]:.1f} L{line_end[0]:.1f} {line_end[1]:.1f}" stroke="{ink}" stroke-width="2"/>')
+    gap = 9 if e["to"] in targets else 4  # 대상 테두리(바깥 5px) 밖에서 멈춘다
+    tip = (end[0] - gap * math.cos(ang), end[1] - gap * math.sin(ang))
+    line_end = (tip[0] - 8 * math.cos(ang), tip[1] - 8 * math.sin(ang))
+    out.append(f'<path d="M{start[0]:.1f} {start[1]:.1f} L{line_end[0]:.1f} {line_end[1]:.1f}" stroke="{STYLE["edge"]}" stroke-width="2"/>')
     out.append(arrow_head(tip, ang))
     if e.get("label"):
       mx, my = (start[0] + tip[0]) / 2, (start[1] + tip[1]) / 2
-      nx = -math.sin(ang) * 18 * (1 if math.cos(ang) >= 0 else -1)
+      nx = -math.sin(ang) * 16 * (1 if math.cos(ang) >= 0 else -1)
       anchor = "end" if nx < -4 else "start" if nx > 4 else "middle"
-      out.append(f'<text x="{mx + nx:.1f}" y="{my + 7:.1f}" text-anchor="{anchor}" font-family="{MONO}" font-size="{EDGE_LABEL}" '
-                 f'fill="{ink}" stroke="{STYLE["panel_inner"]}" stroke-width="6" paint-order="stroke">{escape(e["label"])}</text>')
+      out.append(f'<text x="{mx + nx:.1f}" y="{my + 6:.1f}" text-anchor="{anchor}" font-family="{SANS}" font-size="{SMALL}" '
+                 f'fill="{STYLE["muted"]}" stroke="{STYLE["panel"]}" stroke-width="6" paint-order="stroke">{escape(e["label"])}</text>')
   for n in nodes.values():
     kind = n.get("kind", "box")
-    fill = STYLE["fills"][n.get("fill", "gray")]
+    line, tint = STYLE["fills"][n.get("fill", "gray")]
     label = escape(n.get("label", ""))
+    if n["id"] in targets:  # 포인터 대상: 바깥 5px에 강조색 테두리
+      r = 17 if kind in ("box", "group") else n["w"] * 0.28 + 5
+      out.append(f'<rect x="{n["x"] - 5:.1f}" y="{n["y"] - 5:.1f}" width="{n["w"] + 10}" height="{n["h"] + 10}" rx="{r:.1f}" '
+                 f'fill="none" stroke="{STYLE["accent"]}" stroke-width="2"/>')
     if kind == "box":
-      out.append(f'<rect x="{n["x"]:.1f}" y="{n["y"]:.1f}" width="{n["w"]}" height="{n["h"]}" fill="{fill}" stroke="{ink}" stroke-width="1.5"/>')
-      out.append(f'<text x="{n["x"] + n["w"] / 2:.1f}" y="{n["y"] + n["h"] / 2 + 8:.1f}" text-anchor="middle" font-family="{MONO}" font-size="{LABEL}" fill="{ink}">{label}</text>')
-    elif kind == "cube":
-      s = n["w"] / 1.32
-      out.append(cube(n["x"], n["y"] + n["w"] - s, s, fill))
+      out.append(f'<rect x="{n["x"]:.1f}" y="{n["y"]:.1f}" width="{n["w"]}" height="{n["h"]}" rx="10" fill="{tint}" stroke="{line}" stroke-width="2"/>')
+      out.append(f'<text x="{n["x"] + n["w"] / 2:.1f}" y="{n["y"] + n["h"] / 2 + 8:.1f}" text-anchor="middle" font-family="{SANS}" '
+                 f'font-size="{LABEL}" font-weight="600" fill="{STYLE["label"]}">{label}</text>')
+    elif kind == "item":
+      out.append(f'<rect x="{n["x"]:.1f}" y="{n["y"]:.1f}" width="{n["w"]}" height="{n["w"]}" rx="{n["w"] * 0.28:.1f}" fill="{line}"/>')
       if label:
-        out.append(f'<text x="{n["x"] + n["w"] / 2:.1f}" y="{n["y"] - 14:.1f}" text-anchor="middle" font-family="{MONO}" font-size="{LABEL}" fill="{ink}">{label}</text>')
+        out.append(f'<text x="{n["x"] + n["w"] / 2:.1f}" y="{n["y"] + n["w"] + 22:.1f}" text-anchor="middle" font-family="{SANS}" '
+                   f'font-size="{SMALL}" fill="{STYLE["muted"]}">{label}</text>')
     elif kind == "text":
-      out.append(f'<text x="{n["x"] + n["w"] / 2:.1f}" y="{n["y"] + n["h"] / 2 + 8:.1f}" text-anchor="middle" font-family="{MONO}" font-size="{LABEL}" fill="{ink}">{label}</text>')
+      out.append(f'<text x="{n["x"] + n["w"] / 2:.1f}" y="{n["y"] + n["h"] / 2 + 7:.1f}" text-anchor="middle" font-family="{SANS}" '
+                 f'font-size="20" font-weight="600" fill="{STYLE["muted"]}">{label}</text>')
   out.append("</g>")
 
   # 5) 포인터 화살표: focus의 from_line 글자 끝 → 대상 노드의 가까운 변
@@ -293,13 +288,13 @@ def render(spec, code):
     # 왼쪽에서 오면 늘 왼쪽 변 가운데로 들어간다(아래·위 변은 노드끼리 연결선이 쓴다)
     e = (t["x"], t["y"] + t["h"] / 2) if s[0] < t["x"] else side_point(t, s)
     ang_in = 0.0 if e[0] == t["x"] else math.pi if e[0] == t["x"] + t["w"] else (math.pi / 2 if e[1] == t["y"] else -math.pi / 2)
-    tip = (e[0] - 12 * math.cos(ang_in), e[1] - 12 * math.sin(ang_in))
+    tip = (e[0] - 14 * math.cos(ang_in), e[1] - 14 * math.sin(ang_in))
     dx = max(80.0, abs(tip[0] - s[0]) * 0.5)
     c1 = (s[0] + dx, s[1] + 18)
     c2 = (tip[0] - dx * math.cos(ang_in), tip[1] - dx * math.sin(ang_in))
     out.append(f'<path class="pointer" d="M{s[0]:.1f} {s[1]:.1f} C{c1[0]:.1f} {c1[1]:.1f} {c2[0]:.1f} {c2[1]:.1f} {tip[0]:.1f} {tip[1]:.1f}" '
-               f'fill="none" stroke="{STYLE["pointer"]}" stroke-width="4" stroke-linecap="round"/>')
-    out.append(arrow_head(tip, ang_in, size=18, filled=False, color=STYLE["pointer"], width=4))
+               f'fill="none" stroke="{STYLE["accent"]}" stroke-width="3.5" stroke-linecap="round"/>')
+    out.append(arrow_head(tip, ang_in, size=16, filled=False, color=STYLE["accent"], width=3.5))
     for k in range(1, 40):  # 곡선이 대상 말고 다른 노드(대상을 담은 묶음 제외)를 지나가는지
       u = k / 40
       bx = (1 - u) ** 3 * s[0] + 3 * (1 - u) ** 2 * u * c1[0] + 3 * (1 - u) * u ** 2 * c2[0] + u ** 3 * tip[0]
@@ -313,7 +308,7 @@ def render(spec, code):
         break
   out.append("</svg>")
   notes = crossings
-  top_gap = min(n["y"] - (40 if n.get("kind") == "cube" and n.get("label") else 0) for n in d["nodes"])
+  top_gap = min(n["y"] for n in d["nodes"])
   low_gap = d["height"] - max(bottom(n) for n in d["nodes"])
   for name, gap in (("위", top_gap), ("아래", low_gap)):
     if gap > d["height"] * 0.25:
@@ -346,12 +341,12 @@ def selftest():
           "diagram": {"width": 500, "height": 400, "nodes": [
             {"id": "c", "kind": "text", "label": "client", "x": 150, "y": 30, "w": 200, "h": 40},
             {"id": "a", "kind": "box", "label": "a-svc", "fill": "blue", "x": 150, "y": 140, "w": 200, "h": 60},
-            {"id": "g", "kind": "group", "label": "v1", "fill": "purple", "x": 40, "y": 260, "w": 200, "h": 110},
-            {"id": "p", "kind": "cube", "fill": "yellow", "x": 80, "y": 290, "w": 56}],
+            {"id": "g", "kind": "group", "label": "v1", "fill": "violet", "x": 40, "y": 260, "w": 200, "h": 110},
+            {"id": "p", "kind": "item", "fill": "teal", "x": 80, "y": 300, "w": 56}],
             "edges": [{"from": "c", "to": "a"}, {"from": "a", "to": "g", "label": "90%"}]}}
   svg, info = render(spec, code)
   assert svg.count('class="focus"') == 1 and svg.count('class="pointer"') == 1
-  assert 'stroke-dasharray' not in svg and "<image" not in svg and "filter" not in svg
+  assert svg.count("stroke-dasharray") == 1 and "<image" not in svg and "filter" not in svg and svg.count(STYLE["accent"]) == 4, "강조색은 막대·포인터 선·머리·대상 테두리 4곳"
   night = code_svg.THEMES["night"]
   assert night["tag"] in svg and night["value"] in svg, "코드 글자는 night 테마 색"
   for bad, msg in [({"fill": "red"}, "팔레트"), ({"x": 400}, "여백"), ({"label": "very-long-service-name"}, "글자")]:
@@ -377,7 +372,7 @@ def selftest():
   s2 = json.loads(json.dumps(spec))
   del s2["diagram"]["height"]
   _, info2 = render(s2, code)
-  assert info2["panel"][3] == 370 + 40 + PANEL_INSET * 2, "height를 빼면 가장 아래 노드 + 40"
+  assert info2["panel"][3] == 370 + 40, "height를 빼면 가장 아래 노드 + 40"
   solo = {k: v for k, v in spec.items() if k != "diagram"}
   solo["focus"] = [{"lines": [3, 5]}]
   svg, info4 = render(solo, code)

@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1384 858">
-<rect class="bg" width="1384" height="858" fill="#0E1013"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 858">
+<rect class="bg" width="1360" height="858" fill="#0E1013"/>
 <text x="56" y="108" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="56" font-weight="700" fill="#F2F2EE">Service selector가 Pod를 고르는 법</text>
 <g class="code-window">
 <rect x="56" y="152" width="640" height="650" rx="16" fill="#17191D"/>
@@ -8,7 +8,8 @@
 <circle cx="118" cy="180.0" r="9" fill="#FEBC2E"/>
 <circle cx="148" cy="180.0" r="9" fill="#28C840"/>
 <text x="192" y="187.0" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="19" font-weight="600" fill="#8B929B">service.yaml</text>
-<rect class="focus" x="110.0" y="506.8" width="226.0" height="146.4" rx="14" fill="#474A3B"/>
+<rect class="focus" x="110.0" y="506.8" width="226.0" height="146.4" rx="10" fill="#252A32"/>
+<rect x="110.0" y="512.8" width="4" height="134.4" rx="2" fill="#F5B94A"/>
 <g font-family="'D2Coding', monospace" font-size="28">
 <text x="100.0" y="276.2" xml:space="preserve"><tspan fill="#8FD18B">apiVersion</tspan><tspan fill="#D7DCE2">: </tspan><tspan fill="#9CC8F5">v1</tspan></text>
 <text x="100.0" y="321.0" xml:space="preserve"><tspan fill="#8FD18B">kind</tspan><tspan fill="#D7DCE2">: </tspan><tspan fill="#9CC8F5">Service</tspan></text>
@@ -25,32 +26,27 @@
 </g>
 </g>
 <g class="diagram">
-<rect x="744.0" y="204.8" width="584" height="544" rx="14" fill="#FFFFFF"/>
-<rect x="756.0" y="216.8" width="560" height="520" rx="4" fill="#F5F5F3" stroke="#232323" stroke-width="2"/>
-<rect x="796.0" y="556.8" width="220" height="140" fill="#E4E5E8" stroke="#232323" stroke-width="1.5"/>
-<rect x="780.0" y="538.8" width="94.0" height="40" fill="#CBEEC2" stroke="#232323" stroke-width="1.5"/>
-<text x="792.0" y="565.8" font-family="'D2Coding', monospace" font-size="20" fill="#232323">app=web</text>
-<rect x="1072.0" y="556.8" width="210" height="140" fill="#E4E5E8" stroke="#232323" stroke-width="1.5"/>
-<rect x="1056.0" y="538.8" width="94.0" height="40" fill="#E4E5E8" stroke="#232323" stroke-width="1.5"/>
-<text x="1068.0" y="565.8" font-family="'D2Coding', monospace" font-size="20" fill="#232323">app=api</text>
-<path d="M1036.0 286.8 L1036.0 332.8" stroke="#232323" stroke-width="2"/>
-<path d="M1036.0 342.8 L1029.4 330.4 L1042.6 330.4 Z" fill="#232323"/>
-<path d="M986.0 410.8 L912.7 544.5" stroke="#232323" stroke-width="2"/>
-<path d="M907.9 553.3 L908.1 539.3 L919.6 545.6 Z" fill="#232323"/>
-<text x="962.7" y="489.0" text-anchor="start" font-family="'D2Coding', monospace" font-size="20" fill="#232323" stroke="#F5F5F3" stroke-width="6" paint-order="stroke">match</text>
-<text x="1036.0" y="274.8" text-anchor="middle" font-family="'D2Coding', monospace" font-size="24" fill="#232323">client</text>
-<rect x="936.0" y="346.8" width="200" height="64" fill="#B7DAF7" stroke="#232323" stroke-width="1.5"/>
-<text x="1036.0" y="386.8" text-anchor="middle" font-family="'D2Coding', monospace" font-size="24" fill="#232323">web</text>
-<path d="M826.0 612.8 L842.0 596.8 L892.0 596.8 L876.0 612.8 Z" fill="#F9E59A" stroke="#232323" stroke-width="1.5" stroke-linejoin="round"/>
-<path d="M876.0 612.8 L892.0 596.8 L892.0 646.8 L876.0 662.8 Z" fill="#F9E59A" stroke="#232323" stroke-width="1.5" stroke-linejoin="round"/>
-<rect x="826.0" y="612.8" width="50.0" height="50.0" fill="#F9E59A" stroke="#232323" stroke-width="1.5"/>
-<path d="M920.0 612.8 L936.0 596.8 L986.0 596.8 L970.0 612.8 Z" fill="#F9E59A" stroke="#232323" stroke-width="1.5" stroke-linejoin="round"/>
-<path d="M970.0 612.8 L986.0 596.8 L986.0 646.8 L970.0 662.8 Z" fill="#F9E59A" stroke="#232323" stroke-width="1.5" stroke-linejoin="round"/>
-<rect x="920.0" y="612.8" width="50.0" height="50.0" fill="#F9E59A" stroke="#232323" stroke-width="1.5"/>
-<path d="M1144.0 612.8 L1160.0 596.8 L1210.0 596.8 L1194.0 612.8 Z" fill="#EFA752" stroke="#232323" stroke-width="1.5" stroke-linejoin="round"/>
-<path d="M1194.0 612.8 L1210.0 596.8 L1210.0 646.8 L1194.0 662.8 Z" fill="#EFA752" stroke="#232323" stroke-width="1.5" stroke-linejoin="round"/>
-<rect x="1144.0" y="612.8" width="50.0" height="50.0" fill="#EFA752" stroke="#232323" stroke-width="1.5"/>
+<rect x="744.0" y="206.8" width="560" height="540" rx="16" fill="#15181D" stroke="#2A2F37" stroke-width="1.5"/>
+<rect x="784.0" y="506.8" width="230" height="160" rx="12" fill="#1A1E24" stroke="#3A414B" stroke-width="1.5" stroke-dasharray="6 6"/>
+<text x="800.0" y="534.8" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="17" font-weight="600" fill="#4FD1C5">app=web</text>
+<rect x="1044.0" y="506.8" width="220" height="160" rx="12" fill="#1A1E24" stroke="#3A414B" stroke-width="1.5" stroke-dasharray="6 6"/>
+<text x="1060.0" y="534.8" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="17" font-weight="600" fill="#8B95A1">app=api</text>
+<path d="M1024.0 286.8 L1024.0 324.8" stroke="#6B7480" stroke-width="2"/>
+<path d="M1024.0 332.8 L1018.8 323.1 L1029.2 323.1 Z" fill="#6B7480"/>
+<path d="M969.0 400.8 L908.4 492.6" stroke="#6B7480" stroke-width="2"/>
+<path d="M904.0 499.3 L905.0 488.3 L913.6 494.0 Z" fill="#6B7480"/>
+<text x="949.8" y="456.0" text-anchor="start" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="17" fill="#9AA3AE" stroke="#15181D" stroke-width="6" paint-order="stroke">match</text>
+<text x="1024.0" y="273.8" text-anchor="middle" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="20" font-weight="600" fill="#9AA3AE">client</text>
+<rect x="914.0" y="336.8" width="220" height="64" rx="10" fill="#1D2A3D" stroke="#6EA8FE" stroke-width="2"/>
+<text x="1024.0" y="376.8" text-anchor="middle" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="22" font-weight="600" fill="#E8EBEF">Service web</text>
+<rect x="779.0" y="501.8" width="240" height="170" rx="17.0" fill="none" stroke="#F5B94A" stroke-width="2"/>
+<rect x="820.0" y="558.8" width="56" height="56" rx="15.7" fill="#4FD1C5"/>
+<text x="848.0" y="636.8" text-anchor="middle" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="17" fill="#9AA3AE">pod</text>
+<rect x="922.0" y="558.8" width="56" height="56" rx="15.7" fill="#4FD1C5"/>
+<text x="950.0" y="636.8" text-anchor="middle" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="17" fill="#9AA3AE">pod</text>
+<rect x="1126.0" y="558.8" width="56" height="56" rx="15.7" fill="#8B95A1"/>
+<text x="1154.0" y="636.8" text-anchor="middle" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="17" fill="#9AA3AE">pod</text>
 </g>
-<path class="pointer" d="M280.0 580.8 C532.0 598.8 532.0 626.8 784.0 626.8" fill="none" stroke="#79C267" stroke-width="4" stroke-linecap="round"/>
-<path d="M768.1 635.3 L784.0 626.8 L768.1 618.3" fill="none" stroke="#79C267" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path class="pointer" d="M280.0 580.8 C525.0 598.8 525.0 586.8 770.0 586.8" fill="none" stroke="#F5B94A" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M755.9 594.3 L770.0 586.8 L755.9 579.3" fill="none" stroke="#F5B94A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
