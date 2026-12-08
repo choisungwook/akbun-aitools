@@ -1,6 +1,6 @@
 {
   "name": "akbun-writing",
-  "version": "1.0.80",
+  "version": "1.1.0",
   "description": "Writing, review, and blog support skills by akbun",
   "author": {
     "name": "akbun",
@@ -34,7 +34,7 @@
       "Write an akbun-style study post driven by questions",
       "Correct terminology and factual errors in this Korean technical document without changing its structure or style",
       "Convert this Obsidian markdown post for publishing",
-      "AI가 쓴 부연스러운 글을 견본 문체로 자연스럽게 다시 써줘 (akbun-writing-humanize)",
+      "이 글에서 AI 티 나는 표현과 맞춤법을 고쳐줘 (akbun-writing-humanize)",
       "Listen to my day by voice, write a diary, save it, and schedule study topics on the weekend (akbun-voice-diary)",
       "Review this YouTube thumbnail with the six click checks and explain why each fix matters (akbun-thumbnail-review)"
     ],

@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-08
+
+* **Updated**: akbun-writing-humanize overwritten with the deleted akbun-writing-advisor-naturalize (last state before f6f987c): it fixes spelling, grammar and AI-sounding expressions with `references/{grammar,common,user}-rules.jsonl` while keeping the author's voice and Markdown, instead of rewriting in a sample's style; evals renamed, caller-mode section dropped since no skill calls it; akbun-writing 1.1.0 (minor: humanize behavior changes). 결정 없음: 이전 skill 본문 복원이고 git으로 되돌리기 쉬움.
+
 ## 2026-12-07
 
 * **Created**: akbun-get-favorites lists and adds YouTube channels/videos and tech blog posts akbun found impressive, kept one per line in `favorites.jsonl` (type, title, url as key, lang, tags, note, added); first entry @chi_studiojp; akbun-learning 1.2.6. 결정 없음: 새 skill 추가뿐이고 삭제로 되돌릴 수 있음.

@@ -4,7 +4,7 @@ title: akbun-writing
 description: "Writing, review, and blog support skills by akbun"
 resource: ../../plugins/akbun-writing/
 tags: [plugin]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-13T14:20:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T00:00:00Z }
 stale_after: 2027-02-13T00:00:00Z
 sources:
   - id: manifest
