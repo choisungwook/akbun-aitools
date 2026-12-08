@@ -2,6 +2,7 @@
 
 ## 2026-12-08
 
+* **Created**: akbun-draw-codeblock draws one static SVG of a dark code block (traffic-light title bar, `code_svg.py` night theme: green keys, sky-blue values) beside a white architecture panel (box, cube, group and text nodes, ink edges), highlights the key lines with an olive block and points a green curved arrow from the end of one highlighted line to the node it creates; the model writes only `spec.json` and `scripts/codeblock_svg.py` computes coordinates from code_svg line boxes, rejects palette-outside colors, nodes outside the panel, labels wider than their box, overlapping nodes, unknown ids and bad line ranges, and optionally writes PNG with chromium; code_svg.py (akbun-draw-code-window-lilac) gains the `night` theme and `tag`/`value` roles that keep light/dark output identical, and merges same-color tokens; akbun-draw 1.1.19. 결정 없음: 새 skill 추가와 기존 렌더러 테마 추가이고 되돌리기 쉬움.
 * **Updated**: akbun-writing-humanize overwritten with the deleted akbun-writing-advisor-naturalize (last state before f6f987c): it fixes spelling, grammar and AI-sounding expressions with `references/{grammar,common,user}-rules.jsonl` while keeping the author's voice and Markdown, instead of rewriting in a sample's style; evals renamed, caller-mode section dropped since no skill calls it; akbun-writing 1.1.0 (minor: humanize behavior changes). 결정 없음: 이전 skill 본문 복원이고 git으로 되돌리기 쉬움.
 
 ## 2026-12-07

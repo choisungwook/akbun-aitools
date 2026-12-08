@@ -1,0 +1,21 @@
+{
+  "title": "Service selector가 Pod를 고르는 법",
+  "code": {"file": "service.yaml", "lang": "yaml", "filename": "service.yaml", "size": 28},
+  "focus": [{"lines": [7, 9], "from_line": 8, "to": "front"}],
+  "diagram": {
+    "width": 560, "height": 520,
+    "nodes": [
+      {"id": "client", "kind": "text", "label": "client", "x": 180, "y": 30, "w": 200, "h": 40},
+      {"id": "web", "kind": "box", "label": "web", "fill": "blue", "x": 180, "y": 130, "w": 200, "h": 64},
+      {"id": "front", "kind": "group", "label": "app=web", "fill": "green", "x": 40, "y": 340, "w": 220, "h": 140},
+      {"id": "p1", "kind": "cube", "fill": "yellow", "x": 70, "y": 380, "w": 66},
+      {"id": "p2", "kind": "cube", "fill": "yellow", "x": 164, "y": 380, "w": 66},
+      {"id": "other", "kind": "group", "label": "app=api", "fill": "gray", "x": 316, "y": 340, "w": 210, "h": 140},
+      {"id": "p3", "kind": "cube", "fill": "orange", "x": 388, "y": 380, "w": 66}
+    ],
+    "edges": [
+      {"from": "client", "to": "web"},
+      {"from": "web", "to": "front", "label": "match"}
+    ]
+  }
+}
