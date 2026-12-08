@@ -31,9 +31,12 @@ from pygments.token import Comment, Keyword, Name, Number, String, Token
 
 THEMES = {
   "light": {"text": "#24292F", "comment": "#8C959F", "keyword": "#8250DF", "string": "#0A7E3E", "number": "#C2410C",
-            "function": "#0B63CE", "type": "#B35900", "gutter": "#B8BEC6"},
+            "function": "#0B63CE", "type": "#B35900", "tag": "#24292F", "value": "#24292F", "gutter": "#B8BEC6"},
   "dark": {"text": "#E6EDF3", "comment": "#7D8590", "keyword": "#D2A8FF", "string": "#7EE787", "number": "#FFA657",
-           "function": "#79C0FF", "type": "#FFA657", "gutter": "#4D5562"},
+           "function": "#79C0FF", "type": "#FFA657", "tag": "#E6EDF3", "value": "#E6EDF3", "gutter": "#4D5562"},
+  # akbun-draw-codeblock: 키(태그)는 연두, 값은 하늘색
+  "night": {"text": "#D7DCE2", "comment": "#7A828C", "keyword": "#C9A7F5", "string": "#9CC8F5", "number": "#9CC8F5",
+            "function": "#8FD18B", "type": "#E8C07A", "tag": "#8FD18B", "value": "#9CC8F5", "gutter": "#4A505A"},
 }
 FONT = "'D2Coding', monospace"
 LINE_PAUSE = 0.12  # 줄바꿈 사이 쉼(초)
@@ -41,7 +44,8 @@ LINE_PAUSE = 0.12  # 줄바꿈 사이 쉼(초)
 
 def role(ttype):
   for kind, name in ((Comment, "comment"), (String, "string"), (Number, "number"), (Keyword.Type, "type"),
-                     (Keyword, "keyword"), (Name.Function, "function"), (Name.Class, "function"), (Name.Builtin, "type")):
+                     (Keyword, "keyword"), (Name.Function, "function"), (Name.Class, "function"), (Name.Builtin, "type"),
+                     (Name.Tag, "tag"), (Token.Literal, "value")):
     if ttype in kind:
       return name
   return "text"
@@ -69,7 +73,7 @@ def build(code, lang, x, y, size, line_height, cps, start, gutter, theme, marks)
   for n, tokens in enumerate(lines, 1):
     merged = []
     for kind, text in tokens:  # 같은 색·공백 토큰은 앞 토큰에 붙여 tspan 수를 줄인다
-      if merged and (merged[-1][0] == kind or not text.strip()):
+      if merged and (colors[merged[-1][0]] == colors[kind] or not text.strip()):
         merged[-1][1] += text
       else:
         merged.append([kind, text])
@@ -151,6 +155,12 @@ def selftest():
   assert box["content"] == [128, 168, 544, 308] and svg.count("<circle") == 3 and "filter" not in svg
   svg, box = frame(100, 100, 400, 200, "", "light", card=True)
   assert box["content"] == [124, 124, 352, 152] and "<circle" not in svg
+  _, data = build("a: b\n", "yaml", 0, 0, 20, 1.5, 0, 0, False, "light", [])
+  assert data["lines"][0]["width"] == 40
+  svg, _ = build("kind: Service\n", "yaml", 0, 0, 20, 1.5, 0, 0, False, "night", [])
+  assert THEMES["night"]["tag"] in svg and THEMES["night"]["value"] in svg, "night 테마는 YAML 키·값을 다른 색으로"
+  svg, _ = build("kind: Service\n", "yaml", 0, 0, 20, 1.5, 0, 0, False, "light", [])
+  assert svg.count("<tspan") == 1, "light·dark의 YAML 키·값 색은 전과 같다(text)"
   print("selftest ok")
 
 

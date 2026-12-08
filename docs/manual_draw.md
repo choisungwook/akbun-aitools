@@ -27,7 +27,7 @@
 
 | 상황 | 스킬 | 결과물 |
 |---|---|---|
-| 시스템 구조·요청 흐름·시간순 메시지를 흰 바탕 손그림 다이어그램 이미지로 보여 주고 싶음 | [akbun-draw-diagram-haru](../plugins/akbun-draw/skills/akbun-draw-diagram-haru/SKILL.md) | 검정 외곽선 빈 도형·검정 속 빈 화살표·발표용 인쇄체 이름(음영 칩은 비교할 때만)을 아이콘 없이 화면 가운데에 놓는 다이어그램 프롬프트(spec을 스크립트가 조립·채점) |
+| 시스템 구조·요청 흐름·시간순 메시지를 흰 바탕 손그림 다이어그램 이미지로 보여 주고 싶음 | [akbun-draw-diagram-haru](../plugins/akbun-draw/skills/akbun-draw-diagram-haru/SKILL.md) | 검정 외곽선 빈 도형·검정 속 빈 화살표·발표용 인쇄체 이름(음영 칩은 비교할 때만)을 아이콘 없이 화면 가운데에 놓는 16:9 다이어그램 SVG(spec을 스크립트가 채점·그림), 요청하면 같은 spec으로 이미지 생성 프롬프트 |
 | DB 권한 실습(GRANT·소유자·Role)을 실제 SQL이 적힌 관계도로 보여 주고 싶음 | [akbun-draw-mermaid-database-garam](../plugins/akbun-draw/skills/akbun-draw-mermaid-database-garam/SKILL.md) | DB subgraph·스키마.테이블과 소유자 노드·GRANT SQL 실선·검증할 SQL 점선을 담고 결과는 비운 Mermaid `flowchart LR` 코드 |
 | 소품 가득한 아늑한 배경 속 동물 캐릭터 일상 장면이 필요함 | [akbun-draw-bori](../plugins/akbun-draw/skills/akbun-draw-bori/SKILL.md) | 갈색 손그림 선·셀 채색 장면 프롬프트(spec을 스크립트가 조립·채점) |
 | 굵은 잉크 선·단색 면으로 동물·사물의 엉뚱한 한 순간을 그리고 싶음 | [akbun-draw-moss](../plugins/akbun-draw/skills/akbun-draw-moss/SKILL.md) | 올리브 잉크 선·그늘 없는 단색·단색 배경·강조색 하나 그림 프롬프트(spec을 스크립트가 조립·채점) |
@@ -48,6 +48,7 @@
 | 글·스크린샷·표 자료를 한 장에서 훑어 읽는 요약 카드로 만들고 싶음 | [akbun-draw-recap-nuri](../plugins/akbun-draw/skills/akbun-draw-recap-nuri/SKILL.md) | 작은 본문과 고른 여백으로 읽히는 요약 카드 이미지 생성 프롬프트. 레이아웃은 같고 색 가족 4개·모양 세트 3개로 변주. 글자도 이미지 모델이 직접 씀 |
 | IT·여행 글이나 영상의 유튜브·티스토리 썸네일을 포스터처럼 만들고 싶음 | [akbun-draw-thumbnail-retro](../plugins/akbun-draw/skills/akbun-draw-thumbnail-retro/SKILL.md) | 70년대 필름 사진 위 레트로 디스플레이 글자 썸네일 프롬프트(16:9·1:1) |
 | 블로그·유튜브 썸네일을 흰 종이 낙서 그림으로 만들고 싶음 | [akbun-draw-thumbnail-doodle](../plugins/akbun-draw/skills/akbun-draw-thumbnail-doodle/SKILL.md) | 낙서 그림체 썸네일 프롬프트(16:9·4:3), 요청 시 이미지 생성 도구로 만들어 ~/Downloads에 저장 |
+| 코드블럭 사진이 필요하거나, 설정·코드 몇 줄이 아키텍처의 어느 요소인지 한 장으로 보여 주고 싶음 | [akbun-draw-codeblock](../plugins/akbun-draw/skills/akbun-draw-codeblock/SKILL.md) | 어두운 코드블럭 SVG. 강조 줄, 흰 패널 아키텍처 그림, 강조 줄에서 노드로 가는 연두 화살표는 옵션(spec을 스크립트가 그리고 검사) |
 | 시스템 구조·개념을 설명 영상·슬라이드용 16:9 그림 한 장으로 만들고 싶음 | [akbun-draw-chalkboard](../plugins/akbun-draw/skills/akbun-draw-chalkboard/SKILL.md) | 1920×1080 SVG 코드. 다크 그린 칠판 위 분필 선 그림체(`styles/chalkboard.json`)만 고정하고 배치는 내용이 정함 |
 
 ## 만화·웹툰
