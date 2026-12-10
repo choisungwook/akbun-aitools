@@ -1,7 +1,7 @@
 ---
 type: Validation Script
 title: validate_editvideo.py
-description: "Checks akbun-editvideo frontmatter, manual, glossary, links, manifest and defaultPrompt consistency"
+description: "Checks akbun-editvideo frontmatter, manual, glossary, links, and defaultPrompt consistency (manifest versions are checked by validate_plugins.py)"
 resource: ../../scripts/validate_editvideo.py
 tags: [check, ci]
 generated: { by: claude-code, at: 2026-12-10T12:00:00Z }
@@ -17,7 +17,7 @@ sources:
     last_modified: 2026-12-10T12:00:00Z
 ---
 
-Checks akbun-editvideo frontmatter, manual, glossary, links, manifest and defaultPrompt consistency.[^script]
+Checks akbun-editvideo frontmatter, manual, glossary, links and defaultPrompt consistency.[^script]
 
 ## Run
 

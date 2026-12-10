@@ -10,3 +10,7 @@ rule:
     - pattern: $SELF.skipTest($$$ARGS)
     - pattern: pytest.mark.skip
     - pattern: pytest.mark.xfail
+    - pattern: unittest.expectedFailure
+    - pattern: unittest.SkipTest($$$ARGS)
+    - pattern: from unittest import $$$BEFORE, skip, $$$AFTER
+    - pattern: from unittest import skip

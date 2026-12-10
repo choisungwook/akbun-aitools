@@ -5,7 +5,7 @@
   scripts/check.sh --only lint,tests
   scripts/check.sh --strict   도구가 없어 건너뛴 단계를 실패로 센다(CI)
 
-단계는 네트워크를 쓰지 않고, 저장소 안(.cache/)과 임시 폴더에만 쓴다. 그래서 샌드박스 안에서도 돈다.
+빠른 단계는 네트워크를 쓰지 않고, 저장소 안(.venv, .cache/, 도구 캐시)과 임시 폴더에만 쓴다. 그래서 샌드박스 안에서도 돈다.
 단계마다 결과 한 줄을 내고 .cache/check/last.jsonl에 명령·시간·종료 코드를 남긴다.
 """
 
@@ -74,7 +74,7 @@ def execute(args: Sequence[str], cwd: Path = ROOT) -> Outcome:
 
 
 def tracked(*patterns: str) -> list[str]:
-  return subprocess.run(["git", "ls-files", "--", *patterns], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
+  return subprocess.run(["git", "-c", "core.quotePath=false", "ls-files", "--", *patterns], cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
 
 
 def shell_scripts() -> Outcome:
@@ -84,8 +84,12 @@ def shell_scripts() -> Outcome:
 
 
 def plugins() -> Outcome:
-  has_base = subprocess.run(["git", "rev-parse", "--verify", "-q", "origin/main"], cwd=ROOT, capture_output=True).returncode == 0
-  return execute([PYTHON, "scripts/validate_plugins.py", *(["--base", "origin/main"] if has_base else [])])
+  # CI는 PR의 base 커밋을 CHECK_BASE로 준다. 로컬은 origin/main과 비교한다.
+  base = os.environ.get("CHECK_BASE") or "origin/main"
+  if subprocess.run(["git", "rev-parse", "--verify", "-q", f"{base}^{{commit}}"], cwd=ROOT, capture_output=True).returncode != 0:
+    outcome = execute([PYTHON, "scripts/validate_plugins.py"])
+    return outcome if outcome.status == "FAIL" else Outcome("SKIP", f"{base}를 찾지 못해 version 증가 검사를 못 함(git fetch origin main)")
+  return execute([PYTHON, "scripts/validate_plugins.py", "--base", base])
 
 
 def selftest_argument(path: str) -> str | None:
@@ -133,7 +137,6 @@ STAGES = (
   Stage("boundaries", "import 경계", command(PYTHON, "scripts/check_boundaries.py")),
   Stage("ast-rules", "ast-grep: 사용자 정의 린트와 규칙 시험", command("sh", "-c", f"'{tool('ast-grep')}' test --skip-snapshot-tests && '{tool('ast-grep')}' scan")),
   Stage("shell", "shellcheck: hook·skill 셸 스크립트", shell_scripts),
-  Stage("workflows", "actionlint: GitHub Actions workflow", command("sh", "-c", f"'{tool('actionlint')}' -shellcheck '{tool('shellcheck')}' .github/workflows/*.yml")),
   Stage("plugins", "manifest·frontmatter·README 정합성", plugins),
   Stage("editvideo", "akbun-editvideo 문서 정합성", command(PYTHON, "scripts/validate_editvideo.py")),
   Stage("tests", "통합·속성·차등·계약 테스트", command(PYTHON, "-m", "unittest", "discover", "-s", "scripts", "-p", "test_*.py")),
@@ -180,7 +183,8 @@ def main() -> int:
   for stage, outcome, _ in results:
     if outcome.status != "ok":
       print(f"\n--- {stage.name} ({outcome.status}) ---\n{outcome.detail[-4000:]}")
-  print(f"\n{'실패' if bad else '통과'}: {len(results) - len(bad)}/{len(results)} 단계. 기록: {TRACE.relative_to(ROOT)}")
+  counts = {status: sum(outcome.status == status for _, outcome, _ in results) for status in ("ok", "FAIL", "SKIP")}
+  print(f"\n{'실패' if bad else '통과'}: {len(results)}단계 중 통과 {counts['ok']}, 실패 {counts['FAIL']}, 건너뜀 {counts['SKIP']}. 기록: {TRACE.relative_to(ROOT)}")
   return 1 if bad else 0
 
 

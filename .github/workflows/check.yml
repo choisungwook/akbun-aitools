@@ -27,6 +27,8 @@ jobs:
           python-version: "3.12"
           enable-cache: true
       - run: scripts/check.sh --strict
+        env:
+          CHECK_BASE: ${{ github.event.pull_request.base.sha }}
 
   full:
     name: 느린 selftest와 뮤테이션 테스트
@@ -38,7 +40,7 @@ jobs:
         with:
           python-version: "3.12"
           enable-cache: true
-      - run: scripts/check.sh --strict --only selftests-slow,mutation
+      - run: scripts/check.sh --strict --only tests,selftests-slow,mutation
 
   mods:
     name: mod 테스트
@@ -53,5 +55,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --global @anthropic-ai/claude-code
+      - run: npm install --global @anthropic-ai/claude-code@2.1.341
       - run: scripts/check.sh --strict --only mods

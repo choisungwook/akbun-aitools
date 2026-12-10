@@ -14,6 +14,7 @@ class DeclaredDependencies(unittest.TestCase):
   def test_block_is_read_and_names_are_lowercased(self) -> None:
     self.assertEqual(declared_dependencies(PEP723.format(deps='"Pillow==11.3.0", "numpy>=2"')), {"pillow", "numpy"})
     self.assertEqual(declared_dependencies(PEP723.format(deps="")), set())
+    self.assertEqual(declared_dependencies(PEP723.format(deps='"uvicorn[standard]>=0.30", "Resvg_Py"')), {"uvicorn", "resvg-py"})
     self.assertEqual(declared_dependencies('# /// script\n# requires-python = ">=3.12"\n# ///\n'), set())
 
   def test_no_block_is_not_an_empty_block(self) -> None:

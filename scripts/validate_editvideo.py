@@ -96,7 +96,7 @@ def main() -> int:
     print("\n".join(errors))
     return 1
   count = len(skill_files(ROOT / "plugins/akbun-editvideo"))
-  print(f"{count}개 스킬: frontmatter·README·매뉴얼·로컬 링크·manifest·prompt 정합성 확인")
+  print(f"{count}개 스킬: frontmatter·README·매뉴얼·로컬 링크·defaultPrompt 정합성 확인")
   return 0
 
 

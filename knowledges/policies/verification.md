@@ -16,7 +16,7 @@ Run the checks matching the changed paths while editing and put commands and out
 
 ## Rules
 
-- Anything, before push → `scripts/check.sh` (fast: lint, format, types, dead code, import boundaries, ast-grep rules, shell, workflows, consistency checks, tests, offline selftests, Z3 proofs). `scripts/**`, hooks, `mods/**`, toolchain → `scripts/check.sh --full` (adds mutation testing, slow or browser/network selftests, mod tests). See [check](../checks/check.md) and [decision 0013](../decisions/0013-verification-ladder-single-check-entry.md).[^agents]
+- Anything, before push → `scripts/check.sh` (fast: lint, format, types, dead code, import boundaries, ast-grep rules, shell, consistency checks, tests, offline selftests, Z3 proofs). `scripts/**`, hooks, `mods/**`, toolchain → `scripts/check.sh --full` (adds mutation testing, slow or browser/network selftests, mod tests). See [check](../checks/check.md) and [decision 0013](../decisions/0013-verification-ladder-single-check-entry.md).[^agents]
 - Prefer the earliest layer that can decide: types, static analysis, tests, proofs, runtime checks; a written rule only when none can.
 - plugins/, README, docs/manual_draw.md → validate_plugins.py --base origin/main.
 - akbun-editvideo, docs/ → validate_editvideo.py.

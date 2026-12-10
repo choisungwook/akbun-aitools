@@ -109,6 +109,7 @@ def survives(mutant: Mutant) -> bool:
       env={**os.environ, "HYPOTHESIS_PROFILE": "mutation"},
     )
   except subprocess.TimeoutExpired:
+    # 변이가 무한 반복을 만든 경우다. 원본은 main이 먼저 확인한다.
     return False
   return result.returncode == 0
 
@@ -118,6 +119,11 @@ def main() -> int:
   parser.add_argument("modules", nargs="*", default=list(TARGETS))
   parser.add_argument("--jobs", type=int, default=os.cpu_count() or 2)
   args = parser.parse_args()
+  # 변이 없이도 테스트가 실패하면 모든 변이가 잡힌 것처럼 보인다. 먼저 원본으로 한 번 돌린다.
+  for module in args.modules:
+    if not survives(Mutant(module, 0, "원본", (SCRIPTS / f"{module}.py").read_text())):
+      print(f"원본 scripts/{module}.py로 테스트가 통과하지 않아 뮤테이션 테스트를 할 수 없음")
+      return 1
   everything = [mutant for module in args.modules for mutant in mutants(module)]
   with ThreadPoolExecutor(args.jobs) as pool:
     alive = [mutant for mutant, survived in zip(everything, pool.map(survives, everything), strict=True) if survived]

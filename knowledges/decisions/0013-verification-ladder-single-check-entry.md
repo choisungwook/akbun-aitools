@@ -12,7 +12,7 @@ Scope: repo
 
 ## Decision
 
-- 규칙은 판정할 수 있는 가장 앞 층에 둔다. 타입(`scripts/repo_model.py`) → 정적 분석(ruff, pyright strict, vulture, import 경계, ast-grep 규칙, shellcheck, actionlint) → 테스트(통합, 속성 기반, 차등, 계약, hook 기록 재생, skill selftest) → 증명(Z3) → 실행 중 확인(mod의 seed 시뮬레이션) → 마지막이 `AGENTS.md`·`SKILL.md` 문장.
+- 규칙은 판정할 수 있는 가장 앞 층에 둔다. 타입(`scripts/repo_model.py`) → 정적 분석(ruff, pyright strict, vulture, import 경계, ast-grep 규칙, shellcheck) → 테스트(통합, 속성 기반, 차등, 계약, hook 기록 재생, skill selftest) → 증명(Z3) → 실행 중 확인(mod의 seed 시뮬레이션) → 마지막이 `AGENTS.md`·`SKILL.md` 문장.
 - 모든 검사는 `scripts/check.sh` 하나로 돈다. 도구 버전은 `pyproject.toml`·`uv.lock`이 고정하고, 로컬·Claude 클라우드 세션·CI(`check.yml`)가 같은 명령을 쓴다. push 전 hook도 이 명령을 돌린다.
 - 빠른 검사는 네트워크와 홈 디렉터리 쓰기 없이 돌아야 한다. 그렇지 못한 selftest(Chrome, 글꼴 내려받기, 60초 초과)는 `--full`로 보낸다.
 - 검사 코드(`scripts/`)는 뮤테이션 테스트 점수 기준(`MIN_SCORE`)을 지키고, 기준은 올리기만 한다.

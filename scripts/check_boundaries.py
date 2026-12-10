@@ -14,6 +14,7 @@ from __future__ import annotations
 import ast
 import re
 import sys
+import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,10 +49,18 @@ def declared_dependencies(source: str) -> set[str] | None:
   block = _PEP723.search(source)
   if block is None:
     return None
-  body = "\n".join(line[2:] for line in block[1].splitlines())
-  listed = re.search(r"dependencies\s*=\s*\[(.*?)\]", body, re.S)
-  names = re.findall(r"""["']([A-Za-z0-9_.-]+)""", listed[1]) if listed else []
-  return {name.lower() for name in names}
+  try:
+    data = tomllib.loads("\n".join(line[2:] for line in block[1].splitlines()))
+  except tomllib.TOMLDecodeError:
+    return set()
+  requirements: list[object] = data.get("dependencies", [])
+  names = [match[0] for item in requirements if isinstance(item, str) and (match := re.match(r"[A-Za-z0-9_.-]+", item))]
+  return {normalized(name) for name in names}
+
+
+def normalized(package: str) -> str:
+  """패키지 이름 비교용: 소문자, -_. 를 -로(PEP 503)."""
+  return re.sub(r"[-_.]+", "-", package).lower()
 
 
 def script_errors(path: Path, plugin_modules: set[str]) -> list[str]:
@@ -64,7 +73,7 @@ def script_errors(path: Path, plugin_modules: set[str]) -> list[str]:
     package = THIRD_PARTY.get(name)
     if package is None:
       errors.append(f"{path}: '{name}'는 표준 라이브러리도, 같은 plugin의 모듈도, 허용한 외부 패키지도 아님")
-    elif declared is not None and package not in declared:
+    elif declared is not None and normalized(package) not in declared:
       errors.append(f"{path}: '{name}'를 import하는데 PEP 723 dependencies에 '{package}'가 없음")
   return errors
 

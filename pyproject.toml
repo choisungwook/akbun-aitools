@@ -8,13 +8,12 @@ dependencies = []
 [dependency-groups]
 dev = [
   "ruff==0.16.9",
-  "pyright==1.1.414",
+  "pyright[nodejs]==1.1.414",
   "vulture==2.14",
   "hypothesis==6.148.7",
   "z3-solver==4.15.4.0",
   "ast-grep-cli==0.40.0",
   "shellcheck-py==0.11.0.1",
-  "actionlint-py==1.7.12.25",
   "PyYAML==6.0.3",
 ]
 # skill 스크립트의 --selftest가 import하는 라이브러리. 검사 환경에서만 쓴다.

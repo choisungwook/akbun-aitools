@@ -48,7 +48,7 @@ plugin의 버전을 올린다. 사용자에게 버전 업데이트 여부를 묻
   plugin이 추가되면 해당 plugin의 `### <plugin-name>` 하위 섹션과 skill 표를 만들고, 삭제되면 그 섹션을 지운다.
   skill이 추가/삭제되면 해당 plugin 표에서 행을 추가/삭제한다. 표 머리줄은 `| skill | 이럴 때 쓰세요 |`이고, 행은 그 skill을 쓰면 좋은 상황을 "~할 때"로 끝나는 한 줄로 쓴다(하는 일이 아니라 상황). `akbun-draw` skill이면 `docs/manual_draw.md`의 상황 표도 같은 변경에서 갱신한다. 머리줄, 행 끝 "때", `docs/manual_draw.md` 목록은 `scripts/validate_plugins.py`가 검사한다. `docs/` 같이 `SKILL.md`가 없는 디렉터리는 목록에 넣지 않는다.
 - `akbun-editvideo` skill을 추가·수정·삭제하거나 스킬의 사용 흐름을 바꾸면 `docs/manual_editvideo.md`와 `docs/terms_editvideo.md`를 같은 변경에서 함께 갱신한다. 매뉴얼은 상황별 안내·해결하는 문제·동작 요약·스킬 링크를, 용어사전은 관련 용어와 정의를 실제 `SKILL.md`와 일치시킨다.
-- `akbun-editvideo` 변경은 `uv run --python 3.12 scripts/validate_editvideo.py`로 frontmatter·문서 목록·링크·manifest·prompt를 검사한다. 공용 `quick_validate.py`가 `disable-model-invocation`을 거부하더라도 필수 키를 삭제하지 않는다.
+- `akbun-editvideo` 변경은 `uv run --python 3.12 scripts/validate_editvideo.py`로 frontmatter·문서 목록·링크·defaultPrompt를 검사한다(manifest version은 `validate_plugins.py`가 본다). 공용 `quick_validate.py`가 `disable-model-invocation`을 거부하더라도 필수 키를 삭제하지 않는다.
 - marketplace의 description/category가 바뀐 경우에만 `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json`도 함께 수정한다.
 - 배포 절차 상세는 `docs/guide_deploy_plugins.md`를 따른다.
 
@@ -114,13 +114,13 @@ Discussion 카테고리:
 
 검증은 PR을 올린 뒤가 아니라 고치는 동안 한다. "확인했다"고 말하지 않고 돌린 명령과 출력을 보여 준다. 검증할 수단이 없으면 먼저 만든다. 스크립트는 `--selftest`나 `test_*.py`, 렌더 결과는 contact sheet, 화면은 스크린샷. 초록을 만들려고 테스트를 건너뛰거나 검사 기준을 낮추지 않는다.
 
-검사 도구 버전은 `pyproject.toml`과 `uv.lock`이 고정한다. `scripts/check.sh`의 빠른 검사는 네트워크와 홈 디렉터리 쓰기 없이 돌게 유지한다(Claude Code 샌드박스와 클라우드 세션에서 같은 결과). 그래서 네트워크·Chrome이 필요한 selftest는 `scripts/check.py`의 `FULL_ONLY_SELFTESTS`에 적어 `--full`로 보낸다. 처음 한 번 도구를 받을 때만 `pypi.org`·`files.pythonhosted.org`가 필요하다.
+검사 도구 버전은 `pyproject.toml`과 `uv.lock`이 고정한다. `scripts/check.sh`의 빠른 검사는 네트워크와 홈 디렉터리 쓰기 없이 돌게 유지한다(Claude Code 샌드박스와 클라우드 세션에서 같은 결과). 그래서 네트워크·Chrome이 필요한 selftest는 `scripts/check.py`의 `FULL_ONLY_SELFTESTS`에 적어 `--full`로 보낸다. 처음 한 번 도구를 받을 때만 `pypi.org`·`files.pythonhosted.org`가 필요하다. 설치할 때 다른 곳에서 내려받는 도구는 `pyproject.toml`에 넣지 않는다.
 
 바꾼 것마다 돌리는 검사. 한 PR에 여러 줄이 해당하면 전부 돌린다.
 
 | 바꾼 것 | 돌리는 것 | 보는 것 |
 |---|---|---|
-| 무엇이든(push 전) | `scripts/check.sh` | 린트·포맷·타입·죽은 코드·import 경계·ast-grep 규칙·셸·workflow 문법, 아래 두 정합성 검사, `scripts/test_*.py`, 네트워크 없이 도는 skill selftest, Z3 증명. 단계 목록은 `scripts/check.sh --list` |
+| 무엇이든(push 전) | `scripts/check.sh` | 린트·포맷·타입·죽은 코드·import 경계·ast-grep 규칙·셸, 아래 두 정합성 검사, `scripts/test_*.py`, 네트워크 없이 도는 skill selftest, Z3 증명. 단계 목록은 `scripts/check.sh --list` |
 | `scripts/**`, `.claude/hooks/**`, `mods/**`, `pyproject.toml`, skill의 `scripts/` | `scripts/check.sh --full` | 위에 더해 뮤테이션 테스트 점수(기준은 `scripts/mutation_test.py`의 `MIN_SCORE`), 느리거나 Chrome·네트워크가 필요한 selftest, `claude plugin test`(mod, 결정론적 시뮬레이션 포함) |
 | `plugins/**` 전부, `README.md`, `docs/manual_draw.md` | `uv run --python 3.12 scripts/validate_plugins.py --base origin/main` | manifest 세 파일의 version 일치와 base에서 +1, frontmatter `name`, `README.md` 목록·표 머리줄·행 끝 "때"·예시 갤러리(표 없음, 그림마다 SKILL.md 링크와 `width="33.33%"`), `docs/manual_draw.md` skill 목록·로컬 링크 |
 | `plugins/akbun-editvideo/**`, `docs/**` | `uv run --python 3.12 scripts/validate_editvideo.py` | 매뉴얼·용어사전·defaultPrompt 정합성 |
@@ -132,7 +132,7 @@ Discussion 카테고리:
 
 돌리지 않은 검사는 PR 검증 표의 결과 칸에 "검증하지 않음"과 이유를 남긴다.
 
-PR을 만들기 전에 `scripts/check.sh --full`(CI `Check` workflow와 같은 명령)을 로컬에서 돌리고, 머지 전에는 `gh pr checks <번호>`가 전부 pass인지 본다. 이 PR과 무관하게 main에서 이미 빨간 기존 실패라도 "기존 문제"로 넘겨 머지하지 않고, 그 실패를 같은 PR이나 먼저 올리는 수정 PR에서 고쳐 초록으로 만든다.
+PR을 만들기 전에 `scripts/check.sh --full`(CI `Check` workflow가 job 3개로 나눠 돌리는 단계 전체)을 로컬에서 돌리고, 마지막 줄의 `건너뜀`이 0인지 본다(0이 아니면 그 단계를 PR 검증 표에 "검증하지 않음"으로 적는다). 그리고 머지 전에는 `gh pr checks <번호>`가 전부 pass인지 본다. 이 PR과 무관하게 main에서 이미 빨간 기존 실패라도 "기존 문제"로 넘겨 머지하지 않고, 그 실패를 같은 PR이나 먼저 올리는 수정 PR에서 고쳐 초록으로 만든다.
 
 ### 새 컨텍스트 리뷰
 

@@ -41,7 +41,7 @@ scripts/check.sh --list
 | lint, format, types, dead-code | fast | ruff, ruff format (scripts/ only), pyright strict (scripts/), vulture |
 | boundaries | fast | `check_boundaries.py`: skill scripts import only stdlib, same-plugin modules and allowed packages declared in PEP 723 |
 | ast-rules | fast | ast-grep rules in `scripts/lint-rules/` and their rule tests |
-| shell, workflows | fast | shellcheck, actionlint |
+| shell | fast | shellcheck |
 | plugins, editvideo | fast | validate_plugins.py, validate_editvideo.py |
 | tests | fast | `scripts/test_*.py`: integration, property-based (hypothesis, derandomized), differential (two clean_vtt.py), contract (marketplaces, hooks, risk table), hook replay |
 | selftests | fast | every skill script selftest that needs no network or home directory |
@@ -53,10 +53,10 @@ scripts/check.sh --list
 ## Environment
 
 - Tool versions are pinned in `pyproject.toml` and `uv.lock`.[^toolchain] The first run downloads from pypi.org and files.pythonhosted.org; later runs need no network.
-- The fast set writes only under `.cache/` and the temp directory, so it runs inside the Claude Code sandbox and in cloud sessions. `check.sh` moves the uv cache to `.cache/uv` when the home cache is not writable.
+- The fast set writes only inside the repository (`.venv`, `.cache/`, tool caches such as `.ruff_cache` and `.hypothesis`) and the temp directory, so it runs inside the Claude Code sandbox and in cloud sessions. `check.sh` moves the uv cache to `.cache/uv` when the home cache is not writable.
 - Each run writes `.cache/check/last.jsonl` (stage, status, seconds, output tail).
-- `--strict` (CI) counts a skipped stage as a failure.
-- CI: check.yml runs the fast set, the slow selftests with mutation testing, and the mod tests as three jobs.[^workflow]
+- `--strict` (CI) counts a skipped stage as a failure; without it the last line reports how many stages were skipped. Exit codes of `check.sh`: 0 pass, 1 failure (including a failed tool install), 127 uv missing.
+- CI: check.yml runs the fast set (version bump compared with the PR base through `CHECK_BASE`), the tests with slow selftests and mutation testing, and the mod tests as three jobs.[^workflow]
 
 [^runner]: check.py
 [^workflow]: check.yml
