@@ -1,0 +1,17 @@
+{
+  "_doc": "Every number and role rule of akbun-edit-sound-design lives here; sound_mix.py reads this file and SKILL.md only points to it. Edit a value here and run `sound_mix.py --selftest`. peak_db is a layer's peak dBFS after gain_db, before the master gain. key: match = must use the plan key; match_if_tonal = match only when the layer states a key; any = no key. required_key = the layer must state its key when the plan has one.",
+  "master": {"lufs": -14, "lufs_tolerance": 1, "true_peak_db": -1, "true_peak_tolerance": 0.2},
+  "check": {"peak_below_db": 1, "peak_above_db": 0.5},
+  "duck": {"ramp_s": 0.3, "under_dialogue_db": [-10, -6], "silence_before_peak_db": -12},
+  "roles": {
+    "score":    {"peak_db": [-12, -6],  "key": "match", "required_key": true, "use": "이야기의 뼈대. 곡 전체가 아니라 필요한 구간만 잘라 잇는다"},
+    "pad":      {"peak_db": [-20, -15], "key": "match", "required_key": true, "use": "장면 밑에 깔린 감정(경이, 긴장). 그림과 이야기를 덮지 않는다. 여러 개 겹쳐도 된다"},
+    "riser":    {"peak_db": [-14, -6],  "key": "match_if_tonal", "use": "다음 순간으로 끌어올림. 아무 소리도 페이드 인으로 라이저가 된다. 정점을 컷에 맞춘다"},
+    "hit":      {"peak_db": [-10, -3],  "key": "match_if_tonal", "use": "긴장의 정점, 장면 전환. 라이저 정점 컷 프레임에 시작"},
+    "boom":     {"peak_db": [-10, -3],  "key": "any", "use": "저음 충격. 음정이 거의 없어 어느 조에도 붙고, 겹치면 더 울린다"},
+    "whoosh":   {"peak_db": [-16, -8],  "key": "any", "use": "카메라 움직임(휩 팬, 드론 통과). 가장 빠른 순간에 가운데가 오게"},
+    "ambience": {"peak_db": [-30, -18], "key": "any", "use": "그 장소의 공기(비, 바람, 도시)"},
+    "foley":    {"peak_db": [-18, -8],  "key": "any", "use": "화면 속 동작(발소리, 문, 옷)"},
+    "dialogue": {"peak_db": [-6, -3],   "key": "any", "use": "대사·내레이션. 다른 층이 이것을 피한다(덕킹)"}
+  }
+}
