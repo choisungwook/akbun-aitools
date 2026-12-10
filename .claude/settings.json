@@ -1,4 +1,9 @@
 {
+  "sandbox": {
+    "network": {
+      "allowedDomains": ["pypi.org", "files.pythonhosted.org"]
+    }
+  },
   "hooks": {
     "PostToolUse": [
       {
@@ -17,7 +22,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-knowledges-before-push.sh\""
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-knowledges-before-push.sh\"",
+            "timeout": 300
           },
           {
             "type": "command",

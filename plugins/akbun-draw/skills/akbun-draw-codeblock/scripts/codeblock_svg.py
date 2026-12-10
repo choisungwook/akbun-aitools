@@ -214,7 +214,7 @@ def render(spec, code):
     out.append(f'<text x="{pad}" y="{pad + tsize * 0.93:.0f}" font-family="{SANS}" font-size="{tsize}" font-weight="700" fill="{STYLE["title"]}">{escape(title)}</text>')
 
   # 3) 코드 창
-  out += [f'<g class="code-window">',
+  out += ['<g class="code-window">',
           f'<rect x="{win_x}" y="{win_y}" width="{win_w:.0f}" height="{win_h:.0f}" rx="16" fill="{STYLE["window"]}"/>',
           f'<path d="M{win_x} {win_y + 16} Q{win_x} {win_y} {win_x + 16} {win_y} L{win_x + win_w - 16:.0f} {win_y} '
           f'Q{win_x + win_w:.0f} {win_y} {win_x + win_w:.0f} {win_y + 16} L{win_x + win_w:.0f} {win_y + BAR} L{win_x} {win_y + BAR} Z" fill="{STYLE["window_bar"]}"/>']
@@ -238,7 +238,7 @@ def render(spec, code):
   out.pop()
 
   # 4) 패널과 다이어그램
-  out += [f'<g class="diagram">',
+  out += ['<g class="diagram">',
           f'<rect x="{px:.1f}" y="{py:.1f}" width="{pw}" height="{ph}" rx="14" fill="{STYLE["panel"]}"/>',
           f'<rect x="{ox:.1f}" y="{oy:.1f}" width="{d["width"]}" height="{d["height"]}" rx="4" fill="{STYLE["panel_inner"]}" stroke="{ink}" stroke-width="2"/>']
   for n in nodes.values():

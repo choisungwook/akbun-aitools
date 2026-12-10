@@ -3,7 +3,7 @@ type: Policy
 title: Risk tiers
 description: "Changed paths set the PR risk tier; agents never merge high-tier PRs"
 tags: [policy]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-13T14:20:00Z }
+generated: { by: claude-code, at: 2026-12-10T12:00:00Z }
 stale_after: 2027-05-13T00:00:00Z
 sources:
   - id: agents
@@ -23,10 +23,10 @@ Changed paths set the PR risk tier; agents never merge high-tier PRs.
 | Tier | Paths |
 |---|---|
 | low (낮음) | README.md, docs/, imgs/, other docs |
-| medium (중간) | plugins/** |
-| high (높음) | .github/**, AGENTS.md, CLAUDE.md, scripts/**, .claude/**, .claude-plugin/**, .agents/** |
+| medium (중간) | plugins/**, mods/** |
+| high (높음) | .github/**, AGENTS.md, CLAUDE.md, scripts/**, .claude/**, .claude-plugin/**, .agents/**, .codex/**, pyproject.toml, uv.lock, sgconfig.yml |
 
-Mixed PRs take the highest tier.[^agents] Paths not in the table (including knowledges/) fall through to low; `risk_tier` in check_pr_body.py computes it.[^checker]
+Mixed PRs take the highest tier.[^agents] Paths not in the table (including knowledges/) fall through to low; `RiskTier.of_paths` in `scripts/repo_model.py` computes it, and `scripts/test_contracts.py` fails when the AGENTS.md table and the code disagree.[^checker]
 
 [^agents]: AGENTS.md
 [^checker]: check_pr_body.py

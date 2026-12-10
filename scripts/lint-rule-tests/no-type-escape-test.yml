@@ -1,0 +1,7 @@
+id: no-type-escape
+valid:
+  - const value = input as string
+  - "let value: unknown = input"
+invalid:
+  - const value = input as any
+  - "let value: any = input"

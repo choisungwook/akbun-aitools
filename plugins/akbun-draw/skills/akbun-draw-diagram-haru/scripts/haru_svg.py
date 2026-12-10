@@ -139,7 +139,6 @@ def layout(spec, nodes):
       boxes.append((x0, y0, x1, y1))
     if lay == "split":
       gap = 260
-      wl = boxes[0][2] - boxes[0][0]
       shifts = [(-gap / 2 - boxes[0][2], 0), (gap / 2 - boxes[1][0], 0)]
     else:
       gap = 200
@@ -179,7 +178,6 @@ def layout(spec, nodes):
       nb = next((e["to"] if e["from"] == n["id"] else e["from"] for e in spec["edges"]
                  if n["id"] in (e["from"], e["to"]) and (e["to"] if e["from"] == n["id"] else e["from"]) in pos), ring[0])
       px, py = pos[nb]
-      r = math.hypot(px, py) or 1
       k = sum(1 for m in outside if m == nb)
       outside.append(nb)
       a = math.atan2(py, px) + (k + 1) // 2 * (1 if k % 2 else -1) * 0.9

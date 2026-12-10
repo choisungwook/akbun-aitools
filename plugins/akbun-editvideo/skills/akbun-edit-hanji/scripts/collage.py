@@ -9,7 +9,7 @@ uv run --python 3.12 --with pillow --with numpy python -I scripts/collage.py sel
 
 종이 질감·망점·글꼴 받기는 hanji.py를, 색·크기·검사 기준은 references/style.json의 collage를 쓴다. 이 파일에 디자인 값을 새로 쓰지 않는다.
 """
-import importlib.util, json, math, random, re, subprocess, sys, tempfile
+import importlib.util, json, math, random, subprocess, sys, tempfile
 from pathlib import Path
 
 import numpy as np

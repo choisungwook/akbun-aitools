@@ -1,0 +1,7 @@
+id: no-shell-true
+valid:
+  - subprocess.run(["git", "status"], check=True)
+  - subprocess.run(cmd, shell=False)
+invalid:
+  - subprocess.run("git status", shell=True)
+  - os.system("ls")

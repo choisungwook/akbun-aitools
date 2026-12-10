@@ -1,0 +1,16 @@
+id: no-skipped-python-test
+language: python
+severity: error
+message: 초록을 만들려고 테스트를 건너뛰지 않는다. 실패 원인을 고치거나 테스트를 지운다.
+rule:
+  any:
+    - pattern: unittest.skip($$$ARGS)
+    - pattern: unittest.skipIf($$$ARGS)
+    - pattern: unittest.skipUnless($$$ARGS)
+    - pattern: $SELF.skipTest($$$ARGS)
+    - pattern: pytest.mark.skip
+    - pattern: pytest.mark.xfail
+    - pattern: unittest.expectedFailure
+    - pattern: unittest.SkipTest($$$ARGS)
+    - pattern: from unittest import $$$BEFORE, skip, $$$AFTER
+    - pattern: from unittest import skip

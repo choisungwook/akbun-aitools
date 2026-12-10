@@ -1,0 +1,5 @@
+# 구문 트리 기준 사용자 정의 린트(ast-grep). 실행: uv run ast-grep scan, 규칙 자체 시험: uv run ast-grep test
+ruleDirs:
+  - scripts/lint-rules
+testConfigs:
+  - testDir: scripts/lint-rule-tests

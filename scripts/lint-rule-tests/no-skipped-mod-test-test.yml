@@ -1,0 +1,6 @@
+id: no-skipped-mod-test
+valid:
+  - test('보낸다', async () => {})
+invalid:
+  - test.skip('보낸다', async () => {})
+  - test.only('보낸다', async () => {})

@@ -1,0 +1,10 @@
+id: no-skipped-python-test
+valid:
+  - self.assertTrue(value)
+invalid:
+  - self.skipTest("나중에")
+  - raise unittest.SkipTest("나중에")
+  - from unittest import skip
+  - |
+    @unittest.skip("나중에")
+    def test_x(self): pass

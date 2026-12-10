@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["python-pptx"]
+# dependencies = ["python-pptx", "pillow"]
 # ///
 """summary spec(storyboard.json)에 더한 detail 키를 검사하고 컷 하나당 한 장인 detail.pptx를 만든다.
 

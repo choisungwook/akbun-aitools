@@ -10,7 +10,6 @@
 import json
 import re
 import sys
-import tempfile
 from pathlib import Path
 
 sys.dont_write_bytecode = True
