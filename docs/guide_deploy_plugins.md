@@ -98,10 +98,10 @@ Codex 쪽은 우선 JSON 유효성과 경로 일관성을 확인한다:
 
 ```bash
 uv run --python 3.12 scripts/validate_plugins.py --base origin/main
-uv run --python 3.12 --with PyYAML==6.0.3 python -m unittest discover -s scripts -p 'test_validate_plugins.py'
+scripts/check.sh
 ```
 
-같은 명령은 `Validate PR` CI가 모든 PR에서 실행한다. PR 본문 검사(`scripts/check_pr_body.py`)와 리스크 등급은 `AGENTS.md`의 검증·리스크 등급 절을 따른다.
+`scripts/check.sh`는 이 검사와 테스트를 포함한 빠른 검사 전체를 돌리고, `Check` CI가 모든 PR에서 같은 명령을 실행한다. version은 `uv run --locked scripts/bump_version.py`로 올린다. PR 본문 검사(`scripts/check_pr_body.py`)와 리스크 등급은 `AGENTS.md`의 검증·리스크 등급 절을 따른다.
 
 ### akbun-editvideo 정합성 검사
 
@@ -111,10 +111,10 @@ uv run --python 3.12 --with PyYAML==6.0.3 python -m unittest discover -s scripts
 
 ```bash
 uv run --python 3.12 scripts/validate_editvideo.py
-uv run --python 3.12 --with PyYAML==6.0.3 python -m unittest discover -s scripts -p 'test_validate_editvideo.py'
+scripts/check.sh --only editvideo,tests
 ```
 
-같은 명령은 `Validate editvideo` PR CI에서 실행한다. 스킬 이름 변경이 있으면 매뉴얼에 이전 이름과 새 호출명을 함께 안내한다.
+같은 검사는 `Check` CI의 `scripts/check.sh`가 실행한다. 스킬 이름 변경이 있으면 매뉴얼에 이전 이름과 새 호출명을 함께 안내한다.
 
 ## 2. 버전 업데이트
 

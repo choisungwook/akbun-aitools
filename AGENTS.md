@@ -10,7 +10,7 @@ Agent는 이 저장소의 plugin skill을 만들고 유지보수한다. 실행 �
 2. 작업 대상 skill의 `SKILL.md`와 그것이 참조하는 `references/`, `scripts/`.
 3. `knowledges/decisions/index.md`의 결정 목록. 작업 대상 plugin·skill에 해당하는 결정이 있으면 그 파일까지 읽는다. 결정을 뒤집는 변경은 새 결정 기록 없이 하지 않는다.
 4. plugin을 추가·배포하거나 manifest를 만질 때 `docs/guide_deploy_plugins.md`.
-5. 저장소 전체 맥락(plugin 역할, 규칙, 결정, 검사)이 필요하면 `knowledges/index.md`(OKF v0.3 bundle). plugin·규칙·결정·검사를 바꾸면 push와 PR 생성 전에 세 가지를 같은 브랜치에 커밋한다. 해당 concept의 본문과 `generated`, `knowledges/log.md` 한 줄, 그리고 결정 기록 규칙의 세 조건을 만족하는 결정이 있으면 `knowledges/decisions/NNNN-slug.md`에. 세 조건을 만족하지 않으면 log 줄에 `결정 없음: <이유>`를 쓴다. 사람이 확인했으면 `verified`에 `human:<id>`를 남긴다. `git push`·`gh pr create` 직전에 `.claude/hooks/check-knowledges-before-push.sh`가 `plugins/`·`knowledges/decisions/`·`scripts/`·`AGENTS.md`가 바뀌었는데 log나 의사결정이 빠졌으면 막는다. Claude Code는 `.claude/settings.json`, Codex는 `.codex/hooks.json`, Antigravity는 `.agents/hooks.json`(`--agy`)이 이 스크립트를 부르고, Codex·Antigravity는 처음 한 번 hook·폴더 신뢰를 승인해야 동작한다. hook이 없는 도구에서는 같은 조건을 직접 확인한다.
+5. 저장소 전체 맥락(plugin 역할, 규칙, 결정, 검사)이 필요하면 `knowledges/index.md`(OKF v0.3 bundle). plugin·규칙·결정·검사를 바꾸면 push와 PR 생성 전에 세 가지를 같은 브랜치에 커밋한다. 해당 concept의 본문과 `generated`, `knowledges/log.md` 한 줄, 그리고 결정 기록 규칙의 세 조건을 만족하는 결정이 있으면 `knowledges/decisions/NNNN-slug.md`에. 세 조건을 만족하지 않으면 log 줄에 `결정 없음: <이유>`를 쓴다. 사람이 확인했으면 `verified`에 `human:<id>`를 남긴다. `git push`·`gh pr create` 직전에 `.claude/hooks/check-knowledges-before-push.sh`가 `plugins/`·`knowledges/decisions/`·`scripts/`·`AGENTS.md`가 바뀌었는데 log나 의사결정이 빠졌으면 막고, 기록이 있으면 `scripts/check.sh`(빠른 검사)를 돌려 실패하면 막는다. Claude Code는 `.claude/settings.json`, Codex는 `.codex/hooks.json`, Antigravity는 `.agents/hooks.json`(`--agy`)이 이 스크립트를 부르고, Codex·Antigravity는 처음 한 번 hook·폴더 신뢰를 승인해야 동작한다. hook이 없는 도구에서는 같은 조건을 직접 확인한다.
 
 `README.md`의 `## plugin 목록`은 사람용 색인이다. 규칙의 원본이 아니다.
 
@@ -18,7 +18,8 @@ Agent는 이 저장소의 plugin skill을 만들고 유지보수한다. 실행 �
 
 - 세션 시작 시 `knowledges/decisions/index.md`를 읽어 이번 작업이 기존 결정과 충돌하는지 확인한다. 이전 작업을 이어갈 때는 `akbun-recall`(akbun-agent-ops)로 맥락을 복원한다. 설치돼 있지 않으면 git 로그와 열린 PR로 직접 복원한다.
 - 세션을 끝내기 전에 남길 학습이 있으면 `akbun-reflect`(akbun-agent-ops)를 부른다. 학습의 자리는 셋이다. skill을 쓰다 드러난 빈틈은 그 `SKILL.md`, 매 세션 지켜야 할 규칙은 이 파일, 되돌리기 어려운 결정은 `knowledges/decisions/`. 새 디렉터리나 새 문서를 만들어 남기지 않는다.
-- 같은 지시를 두 번째로 쓰고 있다면 그 지시는 텍스트가 아니라 스크립트·검사로 갈 신호다. 규칙을 추가하기 전에 자동 검증으로 바꿀 수 있는지 먼저 본다. 파일 이름·숫자·조건으로 판정할 수 있으면 `scripts/`의 검사와 `.github/workflows/`에 두고, 판단이 필요하면 관련 `SKILL.md`나 이 파일에 한 줄로 둔다.
+- 같은 지시를 두 번째로 쓰고 있다면 그 지시는 텍스트가 아니라 스크립트·검사로 갈 신호다. 규칙을 추가하기 전에 아래 순서로 앞 단계에서 막을 수 있는지 본다. 앞 단계일수록 일찍, 싸게 잡는다. (1) 타입: 틀린 값을 만들 수 없게 한다(`scripts/repo_model.py`의 `SemVer`·`RiskTier`). (2) 정적 분석: 린트·import 경계·ast-grep 규칙(`scripts/lint-rules/`). (3) 테스트: 통합·속성·차등·계약·골든(selftest). (4) 증명: 모든 입력에서 성립해야 하는 산술·접두사 규칙은 `scripts/prove_rules.py`. (5) 실행 중 확인: 불변 조건과 시뮬레이션. (6) 위 어느 것으로도 판정할 수 없고 판단이 필요할 때만 관련 `SKILL.md`나 이 파일에 한 줄로 둔다. 새 검사는 `scripts/check.py`의 단계로 넣어 로컬·클라우드 세션·CI가 같은 명령으로 돌게 한다.
+- 저장소 여러 곳의 코드를 같은 모양으로 바꿀 때는 `sed`·찾아 바꾸기 대신 구문 트리로 바꾼다. 예: `uv run --locked ast-grep run -l python -p 'old_name($$$A)' -r 'new_name($$$A)' -U scripts plugins`. 바꾼 뒤 `scripts/check.sh`를 돌린다.
 
 ## 플러그인 변경 규칙
 
@@ -26,7 +27,7 @@ Agent는 이 저장소의 plugin skill을 만들고 유지보수한다. 실행 �
 plugin의 버전을 올린다. 사용자에게 버전 업데이트 여부를 묻지 않는다.
 
 - 버전을 올리는 파일: `plugins/<plugin-name>/.claude-plugin/plugin.json`, `plugins/<plugin-name>/.codex-plugin/plugin.json`, `plugins/<plugin-name>/.antigravity-plugin/plugin.json`
-- 세 파일의 `version`은 항상 동일하게 맞춘다.
+- 세 파일의 `version`은 항상 동일하게 맞춘다. 손으로 고치지 않고 `uv run --locked scripts/bump_version.py`로 올린다(base와 비교해 바뀐 plugin만 한 번 올리고, 다시 실행해도 더 오르지 않는다. minor는 `--minor`).
 - 기본은 patch 증가(예: `1.0.14` -> `1.0.15`). 새 skill/agent 추가도 patch로 본다. 동작이 크게 바뀌거나
   호환이 깨지면 minor 증가.
 - 버전은 **배포된 마지막 버전에서 +1** 한 값이다. 한 PR/작업 안에서 같은 plugin을 여러 번 고쳐도 매번
@@ -111,15 +112,19 @@ Discussion 카테고리:
 
 ## 검증
 
-검증은 PR을 올린 뒤가 아니라 고치는 동안 한다. "확인했다"고 말하지 않고 돌린 명령과 출력을 보여 준다. 검증할 수단이 없으면 먼저 만든다. 스크립트는 `--selftest`나 `test_*.py`, 렌더 결과는 contact sheet, 화면은 스크린샷.
+검증은 PR을 올린 뒤가 아니라 고치는 동안 한다. "확인했다"고 말하지 않고 돌린 명령과 출력을 보여 준다. 검증할 수단이 없으면 먼저 만든다. 스크립트는 `--selftest`나 `test_*.py`, 렌더 결과는 contact sheet, 화면은 스크린샷. 초록을 만들려고 테스트를 건너뛰거나 검사 기준을 낮추지 않는다.
+
+검사 도구 버전은 `pyproject.toml`과 `uv.lock`이 고정한다. `scripts/check.sh`의 빠른 검사는 네트워크와 홈 디렉터리 쓰기 없이 돌게 유지한다(Claude Code 샌드박스와 클라우드 세션에서 같은 결과). 그래서 네트워크·Chrome이 필요한 selftest는 `scripts/check.py`의 `FULL_ONLY_SELFTESTS`에 적어 `--full`로 보낸다. 처음 한 번 도구를 받을 때만 `pypi.org`·`files.pythonhosted.org`가 필요하다.
 
 바꾼 것마다 돌리는 검사. 한 PR에 여러 줄이 해당하면 전부 돌린다.
 
 | 바꾼 것 | 돌리는 것 | 보는 것 |
 |---|---|---|
+| 무엇이든(push 전) | `scripts/check.sh` | 린트·포맷·타입·죽은 코드·import 경계·ast-grep 규칙·셸·workflow 문법, 아래 두 정합성 검사, `scripts/test_*.py`, 네트워크 없이 도는 skill selftest, Z3 증명. 단계 목록은 `scripts/check.sh --list` |
+| `scripts/**`, `.claude/hooks/**`, `mods/**`, `pyproject.toml`, skill의 `scripts/` | `scripts/check.sh --full` | 위에 더해 뮤테이션 테스트 점수(기준은 `scripts/mutation_test.py`의 `MIN_SCORE`), 느리거나 Chrome·네트워크가 필요한 selftest, `claude plugin test`(mod, 결정론적 시뮬레이션 포함) |
 | `plugins/**` 전부, `README.md`, `docs/manual_draw.md` | `uv run --python 3.12 scripts/validate_plugins.py --base origin/main` | manifest 세 파일의 version 일치와 base에서 +1, frontmatter `name`, `README.md` 목록·표 머리줄·행 끝 "때"·예시 갤러리(표 없음, 그림마다 SKILL.md 링크와 `width="33.33%"`), `docs/manual_draw.md` skill 목록·로컬 링크 |
 | `plugins/akbun-editvideo/**`, `docs/**` | `uv run --python 3.12 scripts/validate_editvideo.py` | 매뉴얼·용어사전·defaultPrompt 정합성 |
-| `scripts/**/*.py`, skill의 `scripts/` | 그 스크립트의 `--selftest` 또는 `test_*.py` | 바꾼 분기를 검사가 실제로 지나는지 |
+| `scripts/**/*.py`, skill의 `scripts/` | 그 스크립트의 `--selftest` 또는 `test_*.py` | 바꾼 분기를 검사가 실제로 지나는지. `scripts/`는 `uv run --locked scripts/mutation_test.py <모듈>`에서 살아남은 변이가 늘지 않는지 |
 | `SKILL.md`의 동작·수치·흐름 | 그 skill을 실제 입력 하나로 끝까지 실행 | 결과 파일 또는 출력 요약과 틀린 곳 |
 | 그림·영상 스타일 skill | 이미지 작업 규칙의 모델 2개 이상 시험 | 결과가 한 모양으로 몰리지 않는지 |
 | `.github/workflows/**`, `scripts/` 검사 | 같은 명령을 로컬에서 돌리고, 일부러 틀린 입력으로 실패하는지 확인 | 빨강이 났다가 초록이 되는지 |
@@ -127,7 +132,7 @@ Discussion 카테고리:
 
 돌리지 않은 검사는 PR 검증 표의 결과 칸에 "검증하지 않음"과 이유를 남긴다.
 
-PR을 만들기 전에 바뀐 경로에 걸리는 `.github/workflows/`의 명령을 로컬에서 모두 돌리고, 머지 전에는 `gh pr checks <번호>`가 전부 pass인지 본다. 이 PR과 무관하게 main에서 이미 빨간 기존 실패라도 "기존 문제"로 넘겨 머지하지 않고, 그 실패를 같은 PR이나 먼저 올리는 수정 PR에서 고쳐 초록으로 만든다.
+PR을 만들기 전에 `scripts/check.sh --full`(CI `Check` workflow와 같은 명령)을 로컬에서 돌리고, 머지 전에는 `gh pr checks <번호>`가 전부 pass인지 본다. 이 PR과 무관하게 main에서 이미 빨간 기존 실패라도 "기존 문제"로 넘겨 머지하지 않고, 그 실패를 같은 PR이나 먼저 올리는 수정 PR에서 고쳐 초록으로 만든다.
 
 ### 새 컨텍스트 리뷰
 
@@ -140,8 +145,8 @@ PR을 올리기 전에 diff를 작성 맥락이 없는 새 subagent에게 준다
 | 등급 | 경로 | 자동 검사 외에 필요한 것 |
 |---|---|---|
 | 낮음 | `README.md`, `docs/`, `imgs/`, 그 밖의 문서 | 없음. CI 초록이면 머지 |
-| 중간 | `plugins/**` (`SKILL.md`, `references/`, `scripts/`, manifest) | 사람 1명이 PR 검증 절의 증거(명령, 출력, 결과 파일)를 읽고 머지 |
-| 높음 | `.github/**`, `AGENTS.md`, `CLAUDE.md`, `scripts/**`, `.claude/**`, `.claude-plugin/**`, `.agents/**` | 사람 1명이 diff 전체와 검증 절을 읽는다. agent는 머지하지 않는다 |
+| 중간 | `plugins/**`, `mods/**` (`SKILL.md`, `references/`, `scripts/`, manifest, mod의 hook 코드) | 사람 1명이 PR 검증 절의 증거(명령, 출력, 결과 파일)를 읽고 머지 |
+| 높음 | `.github/**`, `AGENTS.md`, `CLAUDE.md`, `scripts/**`, `.claude/**`, `.claude-plugin/**`, `.agents/**`, `.codex/**`, `pyproject.toml`, `uv.lock`, `sgconfig.yml` | 사람 1명이 diff 전체와 검증 절을 읽는다. agent는 머지하지 않는다 |
 
 - agent의 승인·리뷰 코멘트는 사람 승인이 아니다. agent에게 작업을 시킨 사람이 리뷰어이고, 코드를 직접 쓴 것과 같은 책임으로 검증 절의 증거를 읽는다.
 - 사람이 읽은 뒤 커밋이 더 붙으면(agent의 추가 push, 충돌 해결) 그 커밋의 diff를 다시 읽는다.
