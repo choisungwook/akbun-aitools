@@ -118,13 +118,13 @@ def frame(x, y, w, h, title, theme, card=False):
   card=True면 제목줄·신호등 없는 카드 틀(정보 카드)이다."""
   body, line, text = ("#FFFFFF", "#D6D6DA", "#57606A") if theme == "light" else ("#1B2224", "#2E3A3D", "#9AA4AB")
   if card:
-    svg = [f'<g class="card">',
+    svg = ['<g class="card">',
            f'<rect x="{x}" y="{y + 16}" width="{w}" height="{h}" rx="14" fill="#000" opacity="0.035"/>',
            f'<rect x="{x}" y="{y + 6}" width="{w}" height="{h}" rx="14" fill="#000" opacity="0.045"/>',
            f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="{body}" stroke="{line}" stroke-width="1.5"/>', "</g>"]
     return "\n".join(svg), {"window": [x, y, w, h], "content": [x + 24, y + 24, w - 48, h - 48]}
   bar = 44
-  svg = [f'<g class="window">',
+  svg = ['<g class="window">',
          f'<rect x="{x}" y="{y + 16}" width="{w}" height="{h}" rx="14" fill="#000" opacity="0.035"/>',
          f'<rect x="{x}" y="{y + 6}" width="{w}" height="{h}" rx="14" fill="#000" opacity="0.045"/>',
          f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="{body}" stroke="{line}" stroke-width="1.5"/>',

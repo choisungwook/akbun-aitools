@@ -17,7 +17,6 @@ import importlib.util
 import sys
 import tempfile
 from pathlib import Path
-from xml.sax.saxutils import quoteattr
 
 def load_script(skill):
   """같은 plugin의 다른 skill 스크립트를 이름이 겹치지 않게 불러온다."""
@@ -78,7 +77,6 @@ def plan_vpc(vpc):
   ids = [slug(need(item, "id", f"{where} load_balancers/auto_scaling_groups")) for item in elbs + asgs]
   if len(set(ids)) != len(ids):
     raise TopologyError(f"{where}: load_balancers와 auto_scaling_groups의 id가 중복됩니다")
-  asg_ids = {slug(asg["id"]) for asg in asgs}
   elb_by_id = {slug(elb["id"]): elb for elb in elbs}
 
   for asg in asgs:

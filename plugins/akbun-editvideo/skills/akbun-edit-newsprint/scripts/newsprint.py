@@ -42,7 +42,7 @@ def seed(*parts):
 
 
 # ---------- 카메라 ----------
-def clip_geom(c, img_w=None):
+def clip_geom(c):
   """기사 조각의 화면 기준 배치: 가운데 (x, y), 폭 w(첫 카메라에서 보이는 크기), 캡처 1px당 화면 px k."""
   x0, y0, x1, y1 = c["box"]
   return c.get("x", 0), c.get("y", 0), c["w"], c["w"] / (x1 - x0)

@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["python-pptx"]
+# dependencies = ["python-pptx", "pillow"]
 # ///
 """영상 스토리보드 spec(storyboard.json)을 검사하고 스케치 프롬프트·pptx·대본을 만든다.
 
