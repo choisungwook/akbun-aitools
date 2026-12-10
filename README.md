@@ -282,9 +282,9 @@ CLAUDE_CONFIG_DIR="$CLAUDE_DIR" claude plugin uninstall akbun-session-meter@akbu
 
 <sub><a href="./plugins/akbun-editvideo/skills/akbun-edit-page-tour-lilac/SKILL.md"><code>akbun-edit-page-tour-lilac</code></a> · <a href="./plugins/akbun-editvideo/skills/akbun-edit-quote-cards-lilac/SKILL.md"><code>akbun-edit-quote-cards-lilac</code></a> · <a href="./plugins/akbun-editvideo/skills/akbun-edit-deck-motion/SKILL.md"><code>akbun-edit-deck-motion</code></a></sub>
 
-<a href="./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/SKILL.md"><img src="./imgs/akbun-davinciresolve-explainer.gif" width="33.33%" align="top" alt="akbun-davinciresolve-explainer"></a><a href="./plugins/akbun-editvideo/skills/akbun-davinciresolve-motion-stamp/SKILL.md"><img src="./imgs/akbun-davinciresolve-motion-stamp.jpg" width="33.33%" align="top" alt="akbun-davinciresolve-motion-stamp"></a>
+<a href="./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/SKILL.md"><img src="./imgs/akbun-davinciresolve-explainer.gif" width="33.33%" align="top" alt="akbun-davinciresolve-explainer"></a><a href="./plugins/akbun-editvideo/skills/akbun-davinciresolve-motion-stamp/SKILL.md"><img src="./imgs/akbun-davinciresolve-motion-stamp.jpg" width="33.33%" align="top" alt="akbun-davinciresolve-motion-stamp"></a><a href="./plugins/akbun-editvideo/skills/akbun-edit-terminal-typing/SKILL.md"><img src="./imgs/akbun-edit-terminal-typing.jpg" width="33.33%" align="top" alt="akbun-edit-terminal-typing"></a>
 
-<sub><a href="./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/SKILL.md"><code>akbun-davinciresolve-explainer</code></a> · <a href="./plugins/akbun-editvideo/skills/akbun-davinciresolve-motion-stamp/SKILL.md"><code>akbun-davinciresolve-motion-stamp</code></a></sub>
+<sub><a href="./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/SKILL.md"><code>akbun-davinciresolve-explainer</code></a> · <a href="./plugins/akbun-editvideo/skills/akbun-davinciresolve-motion-stamp/SKILL.md"><code>akbun-davinciresolve-motion-stamp</code></a> · <a href="./plugins/akbun-editvideo/skills/akbun-edit-terminal-typing/SKILL.md"><code>akbun-edit-terminal-typing</code></a></sub>
 
 ### explainer 색 조합과 외부 디자인
 
@@ -469,6 +469,7 @@ $akbun-davinciresolve-explainer 이 대본을 akbun 발표 디자인(akbun-prese
 | [akbun-edit-hanji](./plugins/akbun-editvideo/skills/akbun-edit-hanji/) | 모션 장면을 의도 한 문장과 4프레임 스케치로 확인받고 종이 콜라주 모션그래픽(회색 종이 hanji 또는 오프화이트 종이 collage)으로 렌더할 때 |
 | [akbun-edit-docflip](./plugins/akbun-editvideo/skills/akbun-edit-docflip/) | 공식문서 여러 개를 근거로 드는 구간을 문서 인쇄물을 한 장씩 넘기며 해당 문장에 빨간 표시를 긋는 장면으로 만들 때 |
 | [akbun-edit-newsprint](./plugins/akbun-editvideo/skills/akbun-edit-newsprint/) | 공식문서의 인용 문장을 신문 기사처럼 바꿔 형광펜으로 가리키고, 여러 문서의 같은 낱말을 매치컷으로 보여 줄 때 |
+| [akbun-edit-terminal-typing](./plugins/akbun-editvideo/skills/akbun-edit-terminal-typing/) | 도구의 설치·사용 명령을 화면 녹화 없이 터미널에 타이핑하는 장면으로 보여 줄 때 |
 | [akbun-edit-sound-design](./plugins/akbun-editvideo/skills/akbun-edit-sound-design/) | 편집한 영상에 음악 한 곡을 통째로 까는 대신 장면 감정에 맞춰 음악 조각·효과음 층을 설계하고 직접 믹스하고 싶을 때 |
 
 </details>

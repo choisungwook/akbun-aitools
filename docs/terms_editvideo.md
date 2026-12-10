@@ -349,6 +349,14 @@ explainer 스킬들과 [공통 Resolve 구현](../plugins/akbun-editvideo/skills
 | 플래시 | 끊어 넘기기(jump) 순간 화면이 하얗게 밝아졌다 돌아오는 효과. 직전에 초점이 잠깐 흐려졌다 돌아온다. |
 | camera_ok | 인터뷰에서 사용자가 화면 이동·확대를 골랐다는 표시. 없으면 카메라는 아주 느린 밀기만 한다. |
 
+## 터미널 타이핑 장면(akbun-edit-terminal-typing)
+
+| 용어 | 뜻 |
+|---|---|
+| 프롬프트 (prompt) | 명령 앞의 금색 `$ `. 금색은 프롬프트와 커서에만 쓴다. |
+| cps | 초당 타이핑 글자 수(characters per second). 장면 길이를 내레이션에 맞출 때 바꾼다. |
+| hold | 마지막 빈 프롬프트를 붙잡아 두는 초. 커서가 깜빡인다. |
+
 ## 사운드 디자인(akbun-edit-sound-design)
 
 | 용어 | 뜻 |

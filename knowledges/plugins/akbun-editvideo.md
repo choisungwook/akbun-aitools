@@ -1,10 +1,10 @@
 ---
 type: Claude Code Plugin
 title: akbun-editvideo
-description: "Video editing skills for DaVinci Resolve — explainer and motion scenes (deck motion, page tours, quote cards, motion stamps, hanji paper-collage scenes, docflip official-doc page turns, newsprint official-doc newspaper clippings with match cuts), subtitles and chapter markers, narration cleanup, saturation top-up on a labeled SAT node, project style guide and vertical YouTube Shorts"
+description: "Video editing skills for DaVinci Resolve — explainer and motion scenes (deck motion, page tours, quote cards, motion stamps, hanji paper-collage scenes, docflip official-doc page turns, newsprint official-doc newspaper clippings with match cuts, terminal-typing command scenes), subtitles and chapter markers, narration cleanup, saturation top-up on a labeled SAT node, project style guide and vertical YouTube Shorts"
 resource: ../../plugins/akbun-editvideo/
 tags: [plugin]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-10T08:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: "2026-12-10T14:00:00Z" }
 stale_after: 2027-02-13T00:00:00Z
 sources:
   - id: manifest
@@ -17,7 +17,7 @@ sources:
     last_modified: 2026-11-13T14:10:15Z
 ---
 
-Video editing skills for DaVinci Resolve — explainer and motion scenes (deck motion, page tours, quote cards, motion stamps, hanji paper-collage scenes with per-scene layouts, switchable cursors, monospace number counters and pulse rings, docflip official-doc page turns, newsprint official-doc newspaper clippings with match cuts), subtitles and chapter markers, narration cleanup, saturation top-up on a labeled SAT node, project style guide and vertical YouTube Shorts[^manifest]
+Video editing skills for DaVinci Resolve — explainer and motion scenes (deck motion, page tours, quote cards, motion stamps, hanji paper-collage scenes with per-scene layouts, switchable cursors, monospace number counters and pulse rings, docflip official-doc page turns, newsprint official-doc newspaper clippings with match cuts, terminal-typing command scenes), subtitles and chapter markers, narration cleanup, saturation top-up on a labeled SAT node, project style guide and vertical YouTube Shorts[^manifest]
 
 ## Where
 

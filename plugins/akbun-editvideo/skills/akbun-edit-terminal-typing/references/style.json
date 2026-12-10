@@ -1,0 +1,13 @@
+{
+  "id": "terminal-typing",
+  "concept": "숯색 배경 위 검은 터미널 창에 명령을 한 글자씩 타이핑하는 화면. 금색은 프롬프트와 커서 하나뿐이고, 출력과 주석은 회색으로 뒤로 물러난다.",
+  "canvas": {"width": 1920, "height": 1080, "fps": 30},
+  "colors": {"bg": "#252525", "window": "#0B0B0B", "dot": "#3A3A3A", "accent": "#FFC000", "text": "#F2F2F2", "dim": "#8C8C8C"},
+  "window": {"x": 200, "y": 90, "w": 1520, "h": 760, "radius": 18, "pad_x": 44, "first_line_y": 110, "title_size": 26, "title_y": 33, "dot_size": 14, "dot_gap": 30},
+  "font": {"name": "D2Coding", "size": 34, "line_height": 54, "license": "SIL OFL",
+           "zip_url": "https://github.com/naver/d2codingfont/releases/download/VER1.3.2/D2Coding-Ver1.3.2-20180524.zip",
+           "member_suffix": "D2Coding-Ver1.3.2-20180524.ttf"},
+  "timing": {"cps": 28, "chars_per_step": 2, "before_type": 0.4, "after_type": 0.5, "out_line": 0.12, "hold": 2.5, "blink": 0.5},
+  "prompt": "$ ",
+  "cursor": "▌"
+}
