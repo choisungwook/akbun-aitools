@@ -1,0 +1,11 @@
+id: no-type-escape
+language: tsx
+severity: error
+message: mod 코드에서 any로 타입 검사를 끄지 않는다. 타입을 좁히거나 unknown을 쓴다.
+files:
+  - mods/**/hooks/**
+rule:
+  any:
+    - pattern: $VALUE as any
+    - kind: predefined_type
+      regex: ^any$

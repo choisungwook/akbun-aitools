@@ -3,30 +3,24 @@
 # dependencies = ["PyYAML==6.0.3"]
 # ///
 
-import json
 import re
 import sys
 from pathlib import Path
+from typing import cast
 from urllib.parse import unquote, urlsplit
 
-import yaml
-
+from repo_model import frontmatter, read_manifest, skill_files
 
 ROOT = Path(__file__).resolve().parents[1]
+CODEX_MANIFEST = ".codex-plugin/plugin.json"
 ALLOWED_KEYS = {"name", "description", "license", "allowed-tools", "metadata", "disable-model-invocation"}
 
 
-def frontmatter_errors(content, directory_name):
-  match = re.match(r"\A---\n(.*?)\n---(?:\n|$)", content, re.S)
-  if not match:
-    return ["YAML frontmatter 없음"]
-  try:
-    data = yaml.safe_load(match[1])
-  except yaml.YAMLError as error:
-    return [f"잘못된 YAML: {error}"]
-  if not isinstance(data, dict):
-    return ["frontmatter는 mapping이어야 함"]
-  errors = []
+def frontmatter_errors(content: str, directory_name: str) -> list[str]:
+  data = frontmatter(content)
+  if isinstance(data, str):
+    return [data]
+  errors: list[str] = []
   unknown = set(data) - ALLOWED_KEYS
   if unknown:
     errors.append(f"허용하지 않은 키: {sorted(map(str, unknown))}")
@@ -43,11 +37,12 @@ def frontmatter_errors(content, directory_name):
   return errors
 
 
-def local_link_errors(path):
-  errors = []
-  for target in re.findall(r"\]\(([^\s)]+)\)", path.read_text()):
-    target = target.strip("<>")
-    if urlsplit(target).scheme or target.startswith("#"):
+def local_link_errors(path: Path) -> list[str]:
+  errors: list[str] = []
+  links: list[str] = re.findall(r"\]\(([^\s)]+)\)", path.read_text())
+  for link in links:
+    target = link.strip("<>")
+    if str(urlsplit(target).scheme) or target.startswith("#"):
       continue
     destination = unquote(target.split("#", 1)[0])
     if not (path.parent / destination).exists():
@@ -55,15 +50,15 @@ def local_link_errors(path):
   return errors
 
 
-def indexed_skills(content):
+def indexed_skills(content: str) -> set[str]:
   return set(re.findall(r"plugins/akbun-editvideo/skills/([^/\s)]+)/", content))
 
 
-def repository_errors(root):
+def repository_errors(root: Path) -> list[str]:
   plugin = root / "plugins/akbun-editvideo"
-  files = sorted((plugin / "skills").glob("*/SKILL.md"))
+  files = skill_files(plugin)
   names = {path.parent.name for path in files}
-  errors = []
+  errors: list[str] = []
   if not files:
     return ["영상 스킬 없음"]
   for path in files:
@@ -76,12 +71,12 @@ def repository_errors(root):
   documents += [root / name for name in ("README.md", "docs/manual_editvideo.md", "docs/terms_editvideo.md", "docs/README.md")]
   for path in documents:
     errors.extend(f"{path.relative_to(root)}: {error}" for error in local_link_errors(path))
-  manifests = [json.loads((plugin / kind / "plugin.json").read_text()) for kind in (".claude-plugin", ".codex-plugin")]
-  versions = [data.get("version") for data in manifests]
-  if versions[0] != versions[1] or not isinstance(versions[0], str) or not re.fullmatch(r"\d+\.\d+\.\d+", versions[0]):
-    errors.append(f"manifest 버전 오류: {versions}")
-  prompts = manifests[1].get("interface", {}).get("defaultPrompt", [])
-  if not isinstance(prompts, list) or not all(isinstance(prompt, str) for prompt in prompts):
+  codex = read_manifest(plugin / CODEX_MANIFEST)
+  if isinstance(codex, str):
+    return [*errors, f"{CODEX_MANIFEST} {codex}"]
+  listed: object = codex.get("interface", {}).get("defaultPrompt", [])
+  prompts = [prompt for prompt in cast(list[object], listed) if isinstance(prompt, str)] if isinstance(listed, list) else None
+  if prompts is None or len(prompts) != len(cast(list[object], listed)):
     errors.append("defaultPrompt는 문자열 목록이어야 함")
     prompts = []
   called = set(re.findall(r"\(((?:akbun-|davinciresolve-)[a-z0-9-]+)\)", "\n".join(prompts)))
@@ -95,12 +90,12 @@ def repository_errors(root):
   return errors
 
 
-def main():
+def main() -> int:
   errors = repository_errors(ROOT)
   if errors:
     print("\n".join(errors))
     return 1
-  count = len(list((ROOT / "plugins/akbun-editvideo/skills").glob("*/SKILL.md")))
+  count = len(skill_files(ROOT / "plugins/akbun-editvideo"))
   print(f"{count}개 스킬: frontmatter·README·매뉴얼·로컬 링크·manifest·prompt 정합성 확인")
   return 0
 

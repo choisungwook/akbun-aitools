@@ -1,10 +1,14 @@
+# pyright: standard
 import json
 import shutil
 import tempfile
 import unittest
 from pathlib import Path
 
-from validate_plugins import ROOT, bump_errors, plugin_errors, plugins_in_paths
+from bump_version import bump, next_version
+
+from repo_model import MANIFESTS, SemVer, manifest_version
+from validate_plugins import ROOT, bump_errors, git, plugin_errors, plugins_in_paths
 
 
 class BumpTests(unittest.TestCase):
@@ -27,6 +31,9 @@ class ChangedPluginTests(unittest.TestCase):
   def test_both_sides_of_a_move_count_and_manifests_do_not(self):
     paths = ["plugins/a/skills/s/SKILL.md", "plugins/b/skills/s/SKILL.md", "plugins/c/.claude-plugin/plugin.json", "README.md", "plugins"]
     self.assertEqual(plugins_in_paths(paths), {"a", "b"})
+
+  def test_paths_shorter_than_a_plugin_file_do_not_count(self):
+    self.assertEqual(plugins_in_paths(["plugins/a", "plugins/a/x.md", "docs/a/b.md", "plugins/b/.codex-plugin/plugin.json"]), {"a"})
 
 
 class RepositoryTests(unittest.TestCase):
@@ -64,7 +71,6 @@ class RepositoryTests(unittest.TestCase):
       self.assertTrue(any("akbun-draw: manifest" in error for error in errors))
       self.assertIn("akbun-pulse: .antigravity-plugin/plugin.json 없음", errors)
 
-
   def test_old_table_header_and_manual_gaps_are_rejected(self):
     with tempfile.TemporaryDirectory() as temporary:
       root = Path(temporary)
@@ -77,8 +83,9 @@ class RepositoryTests(unittest.TestCase):
       self.assertTrue(any("머리줄" in error and "하는 일" in error for error in errors))
       self.assertTrue(any("빠진 skill akbun-draw-explain-sora" in error for error in errors))
       self.assertTrue(any("존재하지 않는 skill akbun-draw-gone" in error for error in errors))
-      readme.write_text(readme.read_text().replace("| 기술 블로그 글을 akbun 말투로 처음부터 쓸 때 |", "| akbun 스타일 기술 글 |", 1)
-                        .replace("| skill | 이럴 때 쓰세요 |", "| Skill | 설명 | 비고 |", 1))
+      readme.write_text(
+        readme.read_text().replace("| 기술 블로그 글을 akbun 말투로 처음부터 쓸 때 |", "| akbun 스타일 기술 글 |", 1).replace("| skill | 이럴 때 쓰세요 |", "| Skill | 설명 | 비고 |", 1)
+      )
       manual.write_text(manual.read_text().replace("../plugins/akbun-draw/skills/akbun-mascot-whale/SKILL.md", "../plugin/akbun-draw/skills/akbun-mascot-whale/SKILL.md"))
       errors = plugin_errors(root)
       self.assertTrue(any("akbun-writing 행은" in error for error in errors))
@@ -87,11 +94,34 @@ class RepositoryTests(unittest.TestCase):
       manual.unlink()
       self.assertIn("docs/manual_draw.md 없음", plugin_errors(root))
       readme.write_text(readme.read_text().replace('width="33.33%"', 'width="260"', 1))
-      self.assertTrue(any("width=\"33.33%\"여야 함" in error for error in plugin_errors(root)))
-      readme.write_text(readme.read_text().replace("### akbun-presentation 예시\n", "### akbun-presentation 예시\n\n<table></table>\n<img src=\"./imgs/x.png\" width=\"33.33%\">\n", 1))
+      self.assertTrue(any('width="33.33%"여야 함' in error for error in plugin_errors(root)))
+      readme.write_text(readme.read_text().replace("### akbun-presentation 예시\n", '### akbun-presentation 예시\n\n<table></table>\n<img src="./imgs/x.png" width="33.33%">\n', 1))
       errors = plugin_errors(root)
       self.assertTrue(any("akbun-presentation 예시는 표 대신" in error for error in errors))
       self.assertTrue(any("SKILL.md 링크로 감싸고" in error and "x.png" in error for error in errors))
+
+
+class BumpVersionTests(unittest.TestCase):
+  def test_changed_plugin_is_bumped_exactly_once(self):
+    with tempfile.TemporaryDirectory() as temporary:
+      root = Path(temporary)
+      for name in ("a", "b"):
+        for rel in MANIFESTS:
+          path = root / "plugins" / name / rel
+          path.parent.mkdir(parents=True)
+          path.write_text(json.dumps({"name": name, "version": "1.0.9"}, indent=2))
+        (root / "plugins" / name / "skills").mkdir()
+      for arguments in (["init", "-q", "-b", "main"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "base"]):
+        git(root, *arguments)
+      (root / "plugins/a/skills/new.md").write_text("새 파일")
+      self.assertEqual(bump(root, "HEAD", minor=False), ["a: 1.0.9 → 1.0.10"])
+      self.assertEqual(manifest_version(root / "plugins/a"), SemVer(1, 0, 10))
+      self.assertEqual(manifest_version(root / "plugins/b"), SemVer(1, 0, 9))
+      self.assertEqual(bump(root, "HEAD", minor=True), ["a: 이미 1.0.10 (base 1.0.9)"])
+      self.assertEqual(bump_errors({"a"}, {"a": "1.0.9"}, {"a": str(manifest_version(root / "plugins/a"))}), [])
+
+  def test_minor_bump_resets_patch(self):
+    self.assertEqual(next_version(SemVer(1, 2, 3), minor=True), SemVer(1, 3, 0))
 
 
 if __name__ == "__main__":

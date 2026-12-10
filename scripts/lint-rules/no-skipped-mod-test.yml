@@ -1,0 +1,14 @@
+id: no-skipped-mod-test
+language: tsx
+severity: error
+message: mod 테스트를 skip·only·todo로 빼지 않는다.
+files:
+  - mods/**/*.ts
+  - mods/**/*.tsx
+rule:
+  any:
+    - pattern: test.skip($$$ARGS)
+    - pattern: test.only($$$ARGS)
+    - pattern: test.todo($$$ARGS)
+    - pattern: describe.skip($$$ARGS)
+    - pattern: describe.only($$$ARGS)

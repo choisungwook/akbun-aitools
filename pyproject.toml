@@ -1,0 +1,65 @@
+[project]
+name = "akbun-aitools-checks"
+version = "0.0.0"
+description = "저장소 검사 도구의 고정된 실행 환경. 배포하는 패키지가 아니다."
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+  "ruff==0.16.9",
+  "pyright==1.1.414",
+  "vulture==2.14",
+  "hypothesis==6.148.7",
+  "z3-solver==4.15.4.0",
+  "ast-grep-cli==0.40.0",
+  "shellcheck-py==0.11.0.1",
+  "actionlint-py==1.7.12.25",
+  "PyYAML==6.0.3",
+]
+# skill 스크립트의 --selftest가 import하는 라이브러리. 검사 환경에서만 쓴다.
+selftest = [
+  "pillow",
+  "numpy>=2",
+  "pygments",
+  "python-pptx",
+  "resvg-py",
+  "svgpathtools",
+]
+
+[tool.uv]
+package = false
+default-groups = ["dev", "selftest"]
+
+[tool.ruff]
+indent-width = 2
+line-length = 200
+target-version = "py312"
+extend-exclude = ["plugins/*/skills/*/examples"]
+
+[tool.ruff.lint]
+# F: 안 쓰는 import·변수, 없는 이름. B: 흔한 버그 패턴. UP: 낡은 문법. PLE: 실행하면 오류인 코드. RUF100: 안 쓰는 noqa.
+select = ["F", "E9", "B", "UP", "PLE", "RUF100", "I"]
+# B905: zip(strict=)는 길이가 다른 입력을 일부러 자르는 곳이 있어 강제하지 않는다.
+ignore = ["B905"]
+
+[tool.ruff.lint.per-file-ignores]
+# skill 스크립트는 죽은 코드와 실행 오류만 본다. 버그 패턴·문법 현대화·import 정렬은 저장소 검사 코드(scripts/)에만 건다.
+"plugins/**" = ["B", "UP", "I", "RUF100"]
+".claude/scripts/**" = ["B", "UP", "I", "RUF100"]
+
+[tool.ruff.format]
+# 포맷터는 scripts/에만 건다. skill 스크립트는 한 번에 1만 줄이 바뀌어 리뷰할 수 없으므로 대상에서 뺀다.
+exclude = ["plugins/**", ".claude/scripts/**"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["repo_model", "check_pr_body", "validate_plugins", "validate_editvideo"]
+
+[tool.pyright]
+pythonVersion = "3.12"
+include = ["scripts"]
+extraPaths = ["scripts"]
+typeCheckingMode = "strict"
+venvPath = "."
+venv = ".venv"
+reportMissingModuleSource = "none"

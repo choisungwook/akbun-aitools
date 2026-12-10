@@ -1,0 +1,15 @@
+id: no-shell-true
+language: python
+severity: error
+message: 명령은 인자 목록으로 실행한다. shell=True와 os.system은 경로·입력이 셸에서 다시 해석된다.
+rule:
+  any:
+    - pattern: os.system($$$ARGS)
+    - all:
+        - kind: keyword_argument
+        - has:
+            field: name
+            regex: ^shell$
+        - has:
+            field: value
+            regex: ^True$
