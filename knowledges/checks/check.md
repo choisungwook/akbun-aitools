@@ -44,7 +44,7 @@ scripts/check.sh --list
 | shell | fast | shellcheck |
 | plugins, editvideo | fast | validate_plugins.py, validate_editvideo.py |
 | tests | fast | `scripts/test_*.py`: integration, property-based (hypothesis, derandomized), differential (two clean_vtt.py), contract (marketplaces, hooks, risk table), hook replay |
-| selftests | fast | every skill script selftest that needs no network or home directory |
+| selftests | fast | every skill script selftest that needs no network or home directory (video selftests need `ffmpeg` on PATH; CI installs it with apt) |
 | proofs | fast | `prove_rules.py`: Z3 proves the version bump and risk prefix rules for all inputs |
 | selftests-slow | full | selftests that are slow or need Chrome or a font download (`FULL_ONLY_SELFTESTS`) |
 | mods | full | `claude plugin validate` and `claude plugin test` per mod, including the seeded simulation of akbun-message-queue |
