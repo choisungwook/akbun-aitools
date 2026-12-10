@@ -1,6 +1,6 @@
 # 요청이 프로그램 안에서 역직렬화 → 검증 → handle() → 직렬화를 지난다.
 # 검증 코드는 Smithy 모델에서 나오고 handle()만 emulator가 직접 구현했다 → 같은 요청이라도 AWS와 같지 않다.
-s = Scene("collage-handle", 29.3, seed=9,
+s = Scene("collage-handle", 29.3, seed=9, layout="close",
           words=["역직렬화", "검증", "직렬화"],  # 사용자가 준 구조도의 단계 이름
           intent="handle()만 emulator가 따로 구현해 AWS와 같지 않다",
           narration="실제로 요청을 받아서 뭘 할지는 aws-emulator 프로그램이 정합니다. Smithy 모델을 보고 operation마다 handle 함수를 직접 구현해 뒀습니다. 여기가 핵심입니다. 인터페이스는 같아도 구현은 AWS가 아니라 emulator가 따로 만든 겁니다. 그래서 AWS의 실제 동작과 emulator의 동작은 같지 않습니다.",

@@ -243,10 +243,12 @@ def state(layer, t):
     x += (1 - p) * fx; y += (1 - p) * fy
   elif how == "fade":
     o *= p
-  elif how in ("type", "draw", "odometer"):
+  elif how in ("type", "draw", "odometer", "count"):
     draw_p = p
   elif how == "accent":
     s *= max(0.0, p)
+  for c in layer.get("click", []):  # 커서 누름: 잠깐 작아졌다 돌아옴
+    s *= 1 - (1 - STYLE["cursor"]["click_scale"]) * math.sin(math.pi * clamp(prog(t, c, STYLE["cursor"]["click"])))
   out = layer.get("out")
   if out:
     om = STYLE["motion"]["out"][out["how"]]
@@ -272,6 +274,8 @@ def text_of(layer, st):
   if how == "type":
     n = len(txt)
     return txt[: math.ceil(n * st["p"])]
+  if how == "count":
+    return count_text(txt, st["p"])
   if how == "odometer" and st["p"] < 1:
     # 슬롯머신: i번째 글자는 p가 (i+1)/n에 닿을 때 멈추고, 그 전에는 같은 종류의 글자가 굴러간다
     n, flip = len(txt), int(st["p"] * STYLE["motion"]["in"]["odometer"]["flips"])
@@ -285,6 +289,73 @@ def text_of(layer, st):
                    r.choice("0123456789") if ch.isdigit() else r.choice("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"))
     return "".join(out)
   return txt
+
+
+NUMBER = re.compile(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?")  # 천 단위 쉼표만 숫자로, "1, 2"의 쉼표는 남김
+
+
+def count_text(txt, p):
+  """숫자 카운터: 글자 속 숫자를 0부터 끝 값의 p(0~1)만큼 센 값으로 바꾼다. 소수 자리·천 단위 쉼표·앞자리 0은 끝 값을 따르고, 끝(p=1)은 쓴 글자 그대로다."""
+  if p >= 1: return txt
+  def f(m):
+    v = m.group(); dec = len(v.split(".")[1]) if "." in v else 0
+    pad = len(v) if v[0] == "0" and len(v) > 1 and "," not in v else 0
+    return f"{float(v.replace(',', '')) * p:0{pad}{',' if ',' in v else ''}.{dec}f}"
+  return NUMBER.sub(f, txt)
+
+
+def mono_len(txt, f):
+  cell = max(f.getlength(c) for c in "0123456789")
+  return sum(cell if c.isdigit() else f.getlength(c) for c in txt)
+
+
+def draw_mono(d, right, y, txt, f, fill):
+  """숫자를 같은 폭 칸에 오른쪽 맞춤으로 그린다. 세는 동안 자리가 흔들리지 않는다."""
+  cell = max(f.getlength(c) for c in "0123456789")
+  x = right - mono_len(txt, f)
+  for ch in txt:
+    w = cell if ch.isdigit() else f.getlength(ch)
+    d.text((x + (w - f.getlength(ch)) / 2, y), ch, font=f, fill=fill)
+    x += w
+
+
+_cursor = {}
+def cursor_img(shape, size):
+  """커서 그림: arrow(화살표), hand(손), text(글자 입력). 흰 몸통에 먹 테두리, 누르는 점이 그림 가운데에 온다."""
+  key = (shape, int(size))
+  if key in _cursor:
+    return _cursor[key]
+  S = int(size)
+  m = Image.new("L", (2 * S, 2 * S), 0)
+  d = ImageDraw.Draw(m)
+  P = lambda *pts: [(S + x * S, S + y * S) for x, y in pts]
+  if shape == "hand":
+    d.rounded_rectangle(P((-.11, 0), (.11, .62)), radius=.11 * S, fill=255)
+    d.rounded_rectangle(P((-.11, .36), (.52, .98)), radius=.16 * S, fill=255)
+  elif shape == "text":
+    d.rectangle(P((-.05, -.42), (.05, .42)), fill=255)
+    for y in (-.42, .34):
+      d.rectangle(P((-.2, y), (.2, y + .08)), fill=255)
+  else:
+    d.polygon(P((0, 0), (0, 1), (.25, .78), (.42, 1.12), (.57, 1.05), (.4, .7), (.72, .7)), fill=255)
+  out = Image.new("RGBA", m.size, rgb("ink") + (0,))
+  out.putalpha(m.filter(ImageFilter.MaxFilter(2 * max(1, S // 16) + 1)))
+  out.paste(rgb("print") + (255,), (0, 0), m)
+  if shape == "hand":
+    o = ImageDraw.Draw(out)
+    for x in (.25, .39):
+      o.line(P((x, .4), (x, .6)), fill=rgb("ink"), width=max(2, S // 20))
+  _cursor[key] = out
+  return out
+
+
+def cursor_shape(layer, t):
+  """move의 shape로 바뀐 지금의 커서 모양."""
+  shape = layer.get("shape", "arrow")
+  for k in layer.get("move", []):
+    if "shape" in k and t >= k["t"]:
+      shape = k["shape"]
+  return shape
 
 
 def text_color(layer, t):
@@ -310,6 +381,8 @@ def text_box(layer, txt=None):
   img = Image.new("L", (1, 1))
   bb = ImageDraw.Draw(img).multiline_textbbox((0, 0), txt or " ", font=f, spacing=size * 0.18)
   w, h = bb[2] - bb[0], bb[3] - bb[1]
+  if entrance(layer).get("how") == "count":
+    w = mono_len(layer["text"], f)
   pad = round(size * STYLE["fonts"]["tag"]["pad_ratio"]) if layer["kind"] == "tag" else 0
   return f, size, w + 2 * pad, h + 2 * pad, pad, bb
 
@@ -326,6 +399,9 @@ def layer_size(layer, base_dir):
     return layer["d"], layer["d"]
   if k == "box":
     return layer["w"], layer["h"]
+  if k == "cursor":
+    s = 2 * layer.get("size", STYLE["cursor"]["size"])
+    return s, s
   return 0, 0
 
 
@@ -395,6 +471,18 @@ def draw_mark(d, layer, st, layers, t, base_dir):
     if ts:
       tb = world_bbox(tgt, ts, base_dir)
   if layer.get("target") and tb is None:
+    return
+  if shape == "pulse":  # 전파 링: 대상 가장자리(또는 한 점)에서 동심원이 차례로 퍼지며 옅어진다
+    pk = STYLE["marks"]["pulse"]
+    cx, cy = ((tb[0] + tb[2]) / 2, (tb[1] + tb[3]) / 2) if tb else (layer["cx"], layer["cy"])
+    r0 = max(tb[2] - tb[0], tb[3] - tb[1]) / 2 if tb else 0
+    age = t - entrance(layer).get("at", 0)
+    for i in range(pk["rings"]):
+      q = age / pk["period"] - i / pk["rings"]
+      if q >= 0:
+        q %= 1
+        r = r0 + pk["reach"] * q
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=col + (int(255 * (1 - q) * st["o"]),), width=wid)
     return
   if shape == "circle":
     if tb:
@@ -471,7 +559,9 @@ def draw_layer(world, layer, st, layers, t, base_dir):
       fill = rgb("print")
     else:
       fill = text_color(layer, t)
-    if txt:
+    if txt and entrance(layer).get("how") == "count":
+      draw_mono(d, w - pad, pad - bb[1], txt, f, fill)
+    elif txt:
       d.multiline_text((pad - bb[0], pad - bb[1]), txt, font=f, fill=fill, spacing=size * 0.18,
                        align=layer.get("align", "center"))
     paste_rgba(world, img, st)
@@ -503,9 +593,11 @@ def draw_layer(world, layer, st, layers, t, base_dir):
         q0, q1 = s0 / seg, min(1, (s0 + dash) / seg)
         d.line([(L(x0, x1, q0), L(y0, y1, q0)), (L(x0, x1, q1), L(y0, y1, q1))], fill=col, width=wid)
     paste_rgba(world, img, st)
+  elif k == "cursor":
+    paste_rgba(world, cursor_img(cursor_shape(layer, t), layer.get("size", STYLE["cursor"]["size"])), st)
   elif k == "mark":
     if st["o"] > 0.01:
-      draw_mark(ImageDraw.Draw(world), layer, st, layers, t, base_dir)
+      draw_mark(ImageDraw.Draw(world, "RGBA"), layer, st, layers, t, base_dir)
 
 
 def transition(img, spec, t):
@@ -644,6 +736,8 @@ def check(spec, base_dir):
       ok("길이가 대본을 담음", dur >= need, f"{dur}s < {need:.1f}s")
     bad = [w for l in spec["layers"] if l["kind"] in TEXT_ROLE for w in off_script(l["text"], narr)]
     ok("화면 글자는 대본 낱말", not bad, f"{bad}")
+  nonum = [l["id"] for l in spec["layers"] if l.get("in", {}).get("how") == "count" and not NUMBER.search(l.get("text", ""))]
+  ok("count 글자에 숫자", not nonum, f"{nonum}")
   verbs = [l["text"] for l in spec["layers"] if l["kind"] in TEXT_ROLE and VERB_END.search(l["text"].strip())]
   ok("화면 글자는 명사로 끝남(동사·존댓말 어미 금지)", not verbs, f"{verbs}")
   ids = {l["id"]: l for l in spec["layers"]}
@@ -867,6 +961,9 @@ def sound_cues(spec):
       add(at, c["mark"][l["shape"]], minor=l.get("color") not in STYLE["colorRoles"]["accent_names"] and l["id"] not in focus)
     elif l["kind"] == "tag":
       add(at, c["tag"])
+  for l in spec["layers"]:
+    for ct in l.get("click", []):
+      add(ct, c["cursor_click"])
   cam = spec.get("camera", [])
   for a, b in zip(cam, cam[1:]):
     if (a.get("x"), a.get("y")) != (b.get("x"), b.get("y")):
@@ -995,6 +1092,18 @@ def selftest():
   verb = json.loads(json.dumps(spec))
   next(l for l in verb["layers"] if l["kind"] in TEXT_ROLE)["text"] = "없습니다"
   assert any("명사" in n and not p for n, p, _ in check(verb, base)), "동사 끝 미검출"
+  assert count_text("3,224명", 0.5) == "1,612명" and count_text("1.50초", 1) == "1.50초", count_text("3,224명", 0.5)
+  assert count_text("1, 2", 0.5) == "0, 1" and count_text("007", 0.5) == "004" and count_text("1,2,3", 1) == "1,2,3", count_text("1, 2", 0.5)
+  f = font("caption", 52)
+  assert mono_len("1,111", f) == mono_len("9,999", f), "숫자 폭이 고정되지 않음"
+  ext = json.loads(json.dumps(spec))
+  ext["layers"] += [
+    {"id": "n", "kind": "caption", "text": "88%", "x": 1420, "y": 420, "in": {"at": 0.5, "how": "count"}, "cue": "큐에"},
+    {"id": "cur", "kind": "cursor", "x": 1050, "y": 640, "in": {"at": 0.5, "how": "pop"}, "move": [{"t": 1.0, "x": 900, "shape": "hand", "cue": "꺼내"}], "click": [1.6], "cue": "처리기가"},
+    {"id": "ping", "kind": "mark", "shape": "pulse", "target": "worker", "in": {"at": 1.7, "how": "draw"}, "cue": "갑니다"}]
+  assert cursor_shape(ext["layers"][-2], 1.2) == "hand"
+  assert any("count" in n and not p for n, p, _ in check({**ext, "layers": ext["layers"] + [{**ext["layers"][-3], "id": "n2", "text": "큐"}]}, base)), "숫자 없는 count 미검출"
+  frame(ext, 2.0, base)
   out = sketch(spec, base, base / "s.png")
   assert Image.open(out).size[0] > W
   mp4 = render(spec, base, base / "s.mp4", scale=0.25, until=1.0)

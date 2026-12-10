@@ -31,7 +31,8 @@
   },
   "texture": {"seed": 5, "crumple": 0.10, "fiber": 0.03, "grain": 4.0, "vignette": 0.25},
   "cutout": {"border_ratio": 0.022, "dot_ratio": 0.012, "contrast": 1.35, "shadow_offset": [10, 14], "shadow_blur": 12, "shadow_alpha": 0.38},
-  "marks": {"width": 7, "circle_turns": 1.08, "circle_pad": 1.18, "dash": [22, 14], "head_min": 48, "head_ratio": 4.5, "head_angle": 0.5},
+  "marks": {"width": 7, "circle_turns": 1.08, "circle_pad": 1.18, "dash": [22, 14], "head_min": 48, "head_ratio": 4.5, "head_angle": 0.5, "pulse": {"rings": 3, "period": 1.5, "reach": 170}},
+  "cursor": {"size": 96, "click": 0.18, "click_scale": 0.82},
   "motion": {
     "move": 0.7,
     "in": {
@@ -44,7 +45,8 @@
       "type": {"dur": 0.6, "ease": "linear"},
       "draw": {"dur": 0.5, "ease": "out"},
       "accent": {"dur": 0.35, "ease": "back", "hold": 0.4, "fade": 0.8},
-      "odometer": {"dur": 0.7, "ease": "linear", "flips": 24}
+      "odometer": {"dur": 0.7, "ease": "linear", "flips": 24},
+      "count": {"dur": 1.2, "ease": "out"}
     },
     "out": {
       "fade": {"dur": 0.3, "ease": "in"},
@@ -80,8 +82,9 @@
     "transition": {"rip": "paper-rip", "slide": "slide", "flash": "shutter"},
     "picture_in": {"rise": ["whoosh-low", "paper-move"], "drop": ["whoosh-low", "paper-move"], "pop": ["whoosh-low", "paper-move"], "slide": ["slide"], "fade": ["paper-move"]},
     "picture_minor": "paper-move",
-    "mark": {"circle": "marker", "underline": "marker", "arrow": "tick", "route": "tick"},
+    "mark": {"circle": "marker", "underline": "marker", "arrow": "tick", "route": "tick", "pulse": "tick"},
     "tag": "click",
+    "cursor_click": "click",
     "camera_shift": "whoosh-low",
     "db": {"whoosh-low": -14, "paper-move": -18, "paper-rip": -12, "slide": -14, "marker": -14, "tick": -20, "shutter": -12, "click": -16},
     "minor_db": -6
@@ -111,6 +114,13 @@
     "tape_size": 44,
     "big_size": 200,
     "arrow": {"width": 16, "gap": 12, "head_min": 64, "head_ratio": 4.5, "head_angle": 0.5},
-    "checks": {"sample_step": 0.25, "clip_run": 4, "arrow_min_ratio": 1.5}
+    "checks": {"sample_step": 0.25, "clip_run": 4, "arrow_min_ratio": 1.5},
+    "layouts": {
+      "center": {"use": "주인공 하나를 가운데 크게. 등장·정의·결론", "band": [0.33, 0.67]},
+      "left": {"use": "주인공은 왼쪽, 설명 글은 오른쪽", "max": 0.42},
+      "right": {"use": "주인공은 오른쪽, 설명 글은 왼쪽", "max": 0.42},
+      "edge": {"use": "큰 오림이 화면 왼쪽·오른쪽 끝에 잘려 걸림. 인물·제품 소개"},
+      "close": {"use": "카메라가 한 부분으로 바짝 들어감. 문서 구절·구조의 한 칸", "min_z": 1.3}
+    }
   }
 }
