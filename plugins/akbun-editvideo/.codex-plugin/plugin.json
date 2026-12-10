@@ -1,6 +1,6 @@
 {
   "name": "akbun-editvideo",
-  "version": "1.3.16",
+  "version": "1.3.17",
   "description": "Video editing skills for DaVinci Resolve — explainer and motion scenes (deck motion, page tours, quote cards, motion stamps), subtitles and chapter markers, narration cleanup, saturation top-up on a labeled SAT node, project style guide and vertical YouTube Shorts",
   "author": {
     "name": "akbun",
@@ -55,7 +55,8 @@
       "이 폴더로 설명 영상 편집을 시작할 Resolve 프로젝트와 트랙을 준비해줘 (akbun-davinciresolve-prepare)",
       "이 장면을 의도 한 문장과 4프레임 스케치로 보여 주고 승인하면 종이 콜라주 모션으로 렌더해줘 (akbun-edit-hanji)",
       "이 대본 구간이 인용하는 공식문서 세 개를 한 장씩 넘기며 해당 문장에 빨간 표시를 긋는 장면으로 만들어줘 (akbun-edit-docflip)",
-      "이 구간이 인용하는 AWS 문서 문장을 신문 기사처럼 바꿔 형광펜으로 가리키는 장면으로 만들어줘 (akbun-edit-newsprint)"
+      "이 구간이 인용하는 AWS 문서 문장을 신문 기사처럼 바꿔 형광펜으로 가리키는 장면으로 만들어줘 (akbun-edit-newsprint)",
+      "이 영상 사운드 디자인 계획을 세우고 같은 조의 음악·패드·라이저·히트로 직접 편집해 Resolve 트랙에 올려줘 (akbun-edit-sound-design)"
     ],
     "brandColor": "#7C3AED",
     "screenshots": []

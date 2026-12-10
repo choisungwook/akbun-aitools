@@ -24,6 +24,7 @@
 | 발표 덱(akbun-presentation)의 단계 슬라이드를 움직이는 설명 영상으로 만들고 싶음 | [akbun-edit-deck-motion](../plugins/akbun-editvideo/skills/akbun-edit-deck-motion/SKILL.md) | 디자인 원천이 export한 렌더 폴더에 시간표만 입힌다. 같은 id 요소는 위치를 보간하고 새 요소는 교차 페이드, 슬라이드가 바뀌면 배경을 거쳐 넘어간다. edit.json·SRT·video.html·콘택트 시트를 만들고, MP4와 Resolve 내보내기는 영상 내보내기 앱이 한다. |
 | 설명 영상 편집을 시작하기 전에 프로젝트를 준비하고 싶음 | [akbun-davinciresolve-prepare](../plugins/akbun-editvideo/skills/akbun-davinciresolve-prepare/SKILL.md) | 새 프로젝트를 1920x1080으로 만들고 폴더를 import한 뒤, 메인 영상·덧붙임 3개·SUBTITLE 비디오 트랙과 메인 소리·후시녹음·여분·효과음·배경음악 오디오 트랙에 이름을 붙인 빈 타임라인을 만든다. 프레임레이트는 가장 긴 영상에 맞추고 같은 이름의 프로젝트가 있으면 멈춘다. |
 | 녹음의 숨소리와 빈 시간을 덜어 내고 싶음 | [akbun-davinciresolve-narration-cleanup](../plugins/akbun-editvideo/skills/akbun-davinciresolve-narration-cleanup/SKILL.md) | 주파수 프로필로 숨소리를 찾아 지우고 긴 쉼을 줄인 장면별 음성 파일과 지운 구간 보고서를 만든다. 직접 편집한 타임라인이면 같은 판정으로 녹음·화면 녹화 클립을 잘라 새 판에 잇는다. 애매한 구간은 남긴다. |
+| 편집한 영상의 음악·효과음을 장면 감정에 맞춰 설계하고 직접 믹스하고 싶음 | [akbun-edit-sound-design](../plugins/akbun-editvideo/skills/akbun-edit-sound-design/SKILL.md) | 먼저 사운드 소스를 구할 도구(Epidemic Sound MCP, 로컬 폴더)와 편집 도구(Resolve, ffmpeg)를 묻는다. 장면마다 감정을 정하고 같은 조의 음악 조각·패드·라이저·히트와 붐·우쉬·앰비언스·폴리·침묵을 plan.json 층으로 쌓은 뒤, 레벨·조 검사, 역할별 stem과 -14 LUFS 마스터·합본을 만들고 Resolve에는 역할별 오디오 트랙으로 올린다. |
 | 한 단계만 처리하고 싶음 | 아래의 해당 작업별 스킬 | 필요한 채도·자막·오디오·출력만 따로 요청한다. |
 
 ## 시나리오별 사용 순서
