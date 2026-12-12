@@ -39,22 +39,35 @@ NOTE = 20         # 메모
 TITLE = 32        # 판 제목
 HG, VG = 150, 120  # 도형 사이 가로·세로 빈 거리(테두리 사이)
 GPAD, GTOP = 36, 64  # 경계 안쪽 여백, 위쪽(이름 자리)
+CELL = 24         # 표 칸 글자
+ROW, RGAP = 60, 10  # 표 행 카드 높이, 행 사이
+TPAD = 28         # 표 면 안쪽 여백
 
 
 def tw(text, size):
   return cb.title_width(text, size)
 
 
+def col_widths(n):
+  return [max([tw(c, SMALL)] + [tw(r["cells"][j], CELL) for r in n["rows"]]) + 44 for j, c in enumerate(n["cols"])]
+
+
 def dims(n):
   lines = n["label"]
   w = max(tw(l, NAME) for l in lines)
   shape = n["shape"]
+  if shape == "table":
+    head = tw(lines[0], NAME) + (tw(n["role"], SMALL) + 20 if "role" in n else 0)
+    return max(sum(col_widths(n)), head) + TPAD * 2, 70 + 44 + len(n["rows"]) * (ROW + RGAP) + TPAD
+  extra = 30 if "role" in n else 0  # 이름 아래 역할 줄 자리
+  if extra:
+    w = max(w, tw(n["role"], SMALL))
   if shape == "circle":
-    d = max(124, w + 48, 110 + 34 * (len(lines) - 1))
+    d = max(124, w + 48, 110 + 34 * (len(lines) - 1) + extra)
     return d, d
   if shape == "cylinder":
-    return max(170, w + 60), 150 + 30 * (len(lines) - 1)
-  return max(190, w + 64), 96 if len(lines) == 1 else 132
+    return max(170, w + 60), 150 + 30 * (len(lines) - 1) + extra
+  return max(190, w + 64), (96 if len(lines) == 1 else 132) + extra
 
 
 # ---------- 배치: 도형 가운데 좌표를 정한다 ----------
@@ -67,9 +80,14 @@ def place_row(nodes, pos, cx=0.0, cy=0.0, gap=150):
     x += n["_w"] + gap
 
 
-def place_col(nodes, pos, cx=0.0, cy=0.0, gap=VG):
-  total = sum(n["_h"] for n in nodes) + gap * (len(nodes) - 1)
-  y = cy - total / 2
+def col_h(nodes, gap):
+  return sum(n["_h"] for n in nodes) + gap * (len(nodes) - 1)
+
+
+def place_col(nodes, pos, cx=0.0, cy=0.0, gap=VG, top=None, first=0.0):
+  """top이 있으면 위쪽 맞춤: 열마다 첫 도형을 같은 줄에 둔다.
+  높이가 다른 첫 도형(원·원통)은 가운데를 맞춰(first = 첫 줄 최대 높이) 그 줄 화살표가 수평으로 남는다."""
+  y = cy - col_h(nodes, gap) / 2 if top is None else top + (first - nodes[0]["_h"]) / 2
   for n in nodes:
     pos[n["id"]] = (cx, y + n["_h"] / 2)
     y += n["_h"] + gap
@@ -102,13 +120,29 @@ def layout(spec, nodes):
     place_row(nodes, pos, gap=HG + extra)
   elif lay == "column":
     place_col(nodes, pos, gap=VG + extra * 0.6)
-  elif lay in ("columns", "layers"):
-    groups = by_key(nodes, "col" if lay == "columns" else "tier")
-    if lay == "columns":
+  elif lay in ("columns", "layers", "zones"):
+    groups = by_key(nodes, {"columns": "col", "layers": "tier", "zones": "zone"}[lay])
+    if lay == "zones":
+      # 틈은 좁게, 구역 안 여백은 넓게: 구역을 건너는 화살표 이름이 틈이 아닌 구역 면 안에 들어간다
+      zg, zpad = 44, HG + extra / 2 - 40
+      widths = [max(n["_w"] for n in g) for g in groups]
+      x = -(sum(widths) + 2 * zpad * len(groups) + zg * (len(groups) - 1)) / 2
+      top = -max(col_h(g, VG + extra * 0.4) for g in groups) / 2
+      for g, w in zip(groups, widths):
+        place_col(g, pos, cx=x + zpad + w / 2, gap=VG + extra * 0.4, top=top, first=max(q[0]["_h"] for q in groups))
+        x += w + 2 * zpad + zg
+      y0 = min(pos[n["id"]][1] - n["_h"] / 2 for n in nodes) - 100
+      y1 = max(pos[n["id"]][1] + n["_h"] / 2 for n in nodes) + 56
+      for g, w in zip(groups, widths):
+        cx = pos[g[0]["id"]][0]
+        panels.append((cx - w / 2 - zpad, y0, w + 2 * zpad, y1 - y0, "fill"))
+        titles.append((cx, y0 + 44, spec["titles"][str(g[0]["zone"])], "zone"))
+    elif lay == "columns":
       widths = [max(n["_w"] for n in g) for g in groups]
       x = -(sum(widths) + (HG + extra) * (len(groups) - 1)) / 2
+      top = -max(col_h(g, VG + extra * 0.4) for g in groups) / 2
       for g, w in zip(groups, widths):
-        place_col(g, pos, cx=x + w / 2, gap=VG + extra * 0.4)
+        place_col(g, pos, cx=x + w / 2, gap=VG + extra * 0.4, top=top, first=max(q[0]["_h"] for q in groups))
         x += w + HG + extra
     else:
       heights = [max(n["_h"] for n in g) for g in groups]
@@ -150,10 +184,10 @@ def layout(spec, nodes):
       x0, y0, x1, y1 = b[0] + dx, b[1] + dy, b[2] + dx, b[3] + dy
       if lay == "stack":
         wmax = max(bb[2] - bb[0] for bb in boxes)
-        panels.append((x0 - 50, y0 - 96, wmax + 100, y1 - y0 + 146))
-        titles.append((x0 - 26, y0 - 52, spec["titles"][title_key]))
+        panels.append((x0 - 50, y0 - 96, wmax + 100, y1 - y0 + 146, "frame"))
+        titles.append((x0 - 26, y0 - 52, spec["titles"][title_key], "panel"))
       else:
-        titles.append((x0, y0 - 70 - (extra if spec.get("groups") else 0), spec["titles"][title_key]))
+        titles.append((x0, y0 - 70 - (extra if spec.get("groups") else 0), spec["titles"][title_key], "panel"))
   elif lay == "hub":
     deg = {n["id"]: 0 for n in nodes}
     for e in spec["edges"]:
@@ -230,8 +264,9 @@ def hits(r, a, b, pad=6):
 # ---------- 그리기 ----------
 
 class Canvas:
-  def __init__(self, ink, bg):
-    self.ink, self.bg, self.out, self.box = ink, bg, [], [math.inf, math.inf, -math.inf, -math.inf]
+  def __init__(self, ink, bg, muted="#77736C", panel="#F2F0EB"):
+    self.ink, self.bg, self.muted, self.panel = ink, bg, muted, panel
+    self.out, self.box, self.no_halo = [], [math.inf, math.inf, -math.inf, -math.inf], False
 
   def grow(self, x0, y0, x1, y1):
     b = self.box
@@ -241,7 +276,7 @@ class Canvas:
     w = tw(s, size)
     x0 = x - (w if anchor == "end" else w / 2 if anchor == "middle" else 0)
     self.grow(x0, y - size * 0.85, x0 + w, y + size * 0.2)
-    h = f' stroke="{self.bg}" stroke-width="8" paint-order="stroke"' if halo else ""
+    h = f' stroke="{self.bg}" stroke-width="8" paint-order="stroke"' if halo and not self.no_halo else ""
     self.out.append(f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}" font-family="{SANS}" font-size="{size}" '
                     f'font-weight="{weight}" fill="{fill or self.ink}"{h}>{escape(s)}</text>')
     return w
@@ -271,19 +306,58 @@ def arrow(c, a, b, kind):
                  f'stroke="{c.ink}" stroke-width="{LINE + 1}" stroke-linecap="round"/>')
 
 
-def edge_label(c, a, b, text, chip, chips, side=1):
-  mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+def label_pos(a, b, text, side=1, t=0.5):
+  """선 위 비율 t 자리의 화살표 이름 좌표와 차지하는 사각형(x0, y0, x1, y1)."""
+  mx, my = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
   ang = math.atan2(b[1] - a[1], b[0] - a[0])
-  horiz = abs(math.cos(ang)) >= 0.5
-  if horiz:
+  if abs(math.cos(ang)) >= 0.5:
     x, y, anchor = mx, my - 18 * side + (SMALL * 0.7 if side < 0 else 0), "middle"
   else:
-    x, y, anchor = mx + 20 * side, my + 8, "start" if side > 0 else "end"
+    x, y, anchor = mx + 28 * side, my + 8, "start" if side > 0 else "end"
+  w = tw(text, SMALL)
+  x0 = x - w / 2 if anchor == "middle" else x if anchor == "start" else x - w
+  return x, y, anchor, (x0, y - SMALL * 0.85, x0 + w, y + SMALL * 0.2)
+
+
+def edge_label(c, a, b, text, chip, chips, side=1, t=0.5):
+  x, y, anchor, _ = label_pos(a, b, text, side, t)
   if chip:
     w = tw(text, SMALL) + 20
     x0 = x - w / 2 if anchor == "middle" else x - 10 if anchor == "start" else x - w + 10
     c.out.append(f'<rect x="{x0:.1f}" y="{y - SMALL * 0.95:.1f}" width="{w:.1f}" height="{SMALL * 1.35:.1f}" rx="6" fill="{chips[chip]}"/>')
   c.text(x, y, text, SMALL, anchor=anchor, halo=not chip)
+
+
+def zone_t(panels, a, b, text, t0=0.5):
+  """구역을 건너는 가로 화살표의 이름 자리(선 위 비율): 출발 구역 면 안쪽, 안 되면 도착 구역 면 안쪽."""
+  fills = [p for p in panels if p[4] == "fill"]
+  dx = b[0] - a[0]
+  if not fills or abs(dx) < 1:
+    return t0
+  inside = lambda x: next((p for p in fills if p[0] <= x <= p[0] + p[2]), None)
+  pa, pb = inside(a[0]), inside(b[0])
+  if pa is None or pa is pb:
+    return t0
+  need = tw(text, SMALL) + 24
+  for p, x in ((pa, a[0]), (pb, b[0])):
+    if p is None:
+      continue
+    edge = p[0] + p[2] if dx * (1 if p is pa else -1) > 0 else p[0]
+    if abs(edge - x) >= need:
+      return ((x + edge) / 2 - a[0]) / dx
+  return 0.5
+
+
+def box_hit(p, q, pad=8):
+  return p[0] - pad < q[2] and q[0] < p[2] + pad and p[1] - pad < q[3] and q[1] < p[3] + pad
+
+
+def on_outline(p, r, pad=8):
+  """사각형 p가 경계 r의 테두리에 걸치는가(완전히 안이나 밖이면 아님)."""
+  x, y, w, h = r
+  q = (x, y, x + w, y + h)
+  inside = q[0] + pad < p[0] and p[2] < q[2] - pad and q[1] + pad < p[1] and p[3] < q[3] - pad
+  return box_hit(p, q, 0) and not inside
 
 
 def step_badge(c, a, b, n, side=-1, t=0.5):
@@ -298,9 +372,43 @@ def step_badge(c, a, b, n, side=-1, t=0.5):
   c.grow(x - 17, y - 17, x + 17, y + 17)
 
 
+def table(c, n, r):
+  """옅은 회색 면 위에 이름·역할, 회색 칸 머리, 흰 행 카드. live 행은 한 잉크 테두리로 묶고 done 행 글자는 회색."""
+  x, y, w, h = r
+  c.out.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="18" fill="{c.panel}"/>')
+  c.grow(x, y, x + w, y + h)
+  nw = c.text(x + TPAD, y + 50, n["label"][0], NAME, 700)
+  if "role" in n:
+    c.text(x + TPAD + nw + 20, y + 50, n["role"], SMALL, fill=c.muted)
+  xs, cx = [], x + TPAD
+  for cw in col_widths(n):
+    xs.append(cx + 22)
+    cx += cw
+  for j, t in enumerate(n["cols"]):
+    c.text(xs[j], y + 98, t, SMALL, 600, fill=c.muted)
+  ry = y + 70 + 44
+  rows = n["rows"]
+  for i, row in enumerate(rows):
+    ty = ry + i * (ROW + RGAP)
+    live = row.get("state") == "live"
+    if not live:
+      c.out.append(f'<rect x="{x + TPAD - 6:.1f}" y="{ty:.1f}" width="{w - TPAD * 2 + 12:.1f}" height="{ROW}" rx="10" fill="{c.bg}" stroke="{c.muted}" stroke-opacity="0.35" stroke-width="2"/>')
+    elif i == 0 or rows[i - 1].get("state") != "live":  # 이어진 live 행을 한 테두리로
+      k = next((j for j in range(i, len(rows)) if rows[j].get("state") != "live"), len(rows)) - i
+      hh = k * ROW + (k - 1) * RGAP
+      c.out.append(f'<rect x="{x + TPAD - 6:.1f}" y="{ty:.1f}" width="{w - TPAD * 2 + 12:.1f}" height="{hh}" rx="10" fill="{c.bg}" stroke="{c.ink}" stroke-width="{LINE + 0.5}"/>')
+    if live and i > 0 and rows[i - 1].get("state") == "live":
+      c.out.append(f'<path d="M{x + TPAD + 16:.1f} {ty - RGAP / 2:.1f} L{x + w - TPAD - 16:.1f} {ty - RGAP / 2:.1f}" stroke="{c.muted}" stroke-opacity="0.35" stroke-width="1.5"/>')
+    for j, t in enumerate(row["cells"]):
+      c.text(xs[j], ty + ROW / 2 + CELL * 0.36, t, CELL, 600 if live and j == len(row["cells"]) - 1 else 400,
+             fill=c.muted if row.get("state") == "done" else None)
+
+
 def shape(c, n, r):
   x, y, w, h = r
-  ink, bg = c.ink, c.bg
+  if n["shape"] == "table":
+    return table(c, n, r)
+  ink, bg = (c.muted if n.get("muted") else c.ink), c.bg
   if n["shape"] == "circle":
     c.out.append(f'<ellipse cx="{x + w / 2:.1f}" cy="{y + h / 2:.1f}" rx="{w / 2:.1f}" ry="{h / 2:.1f}" fill="{bg}" stroke="{ink}" stroke-width="{LINE}"/>')
     cy = y + h / 2
@@ -315,23 +423,27 @@ def shape(c, n, r):
     cy = y + h / 2
   c.grow(x, y, x + w, y + h)
   lines = n["label"]
+  lift = 15 if "role" in n else 0
   for i, t in enumerate(lines):
-    c.text(x + w / 2, cy + (i - (len(lines) - 1) / 2) * NAME * 1.22 + NAME * 0.36, t, NAME, 600, "middle")
+    c.text(x + w / 2, cy - lift + (i - (len(lines) - 1) / 2) * NAME * 1.22 + NAME * 0.36, t, NAME, 600, "middle", fill=ink)
+  if "role" in n:
+    c.text(x + w / 2, cy - lift + (len(lines) - 1) / 2 * NAME * 1.22 + NAME * 0.36 + 36, n["role"], SMALL, anchor="middle", fill=c.muted)
 
 
 def render(spec):
   pal = hp.LIB["palettes"][spec["palette"]]
-  c = Canvas(pal["ink"], pal["bg"])
+  c = Canvas(pal["ink"], pal["bg"], pal["muted"], pal["panel"])
   nodes = [{**n} for n in spec["nodes"]]
   for n in nodes:
     n["_w"], n["_h"] = dims(n)
   notes = [f"도형 {n['id']}의 shape {n['shape']}는 SVG에서 box로 그린다" for n in nodes
-           if n["shape"] not in ("box", "cylinder", "circle")]
+           if n["shape"] not in ("box", "cylinder", "circle", "table")]
   byid = {n["id"]: n for n in nodes}
   if spec["layout"] == "sequence":
     draw_sequence(c, spec, nodes)
   else:
     pos, panels, titles = layout(spec, nodes)
+    c.no_halo = spec["layout"] == "zones"  # 라벨이 회색 면과 흰 틈에 걸치므로 흰 테두리 글자를 쓰지 않는다
     rects = {n["id"]: rect_of(n, pos) for n in nodes}
     for i, a in enumerate(nodes):
       for b in nodes[i + 1:]:
@@ -345,11 +457,15 @@ def render(spec):
       x0, y0 = min(r[0] for r in rs) - GPAD, min(r[1] for r in rs) - GTOP
       x1, y1 = max(r[0] + r[2] for r in rs) + GPAD, max(r[1] + r[3] for r in rs) + GPAD
       rects[gid] = (x0, y0, x1 - x0, y1 - y0)
-    for x, y, w, h in panels:
-      c.out.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="18" fill="none" stroke="{c.ink}" stroke-width="2"/>')
+    for x, y, w, h, kind in panels:
+      look = f'fill="{c.panel}"' if kind == "fill" else f'fill="none" stroke="{c.ink}" stroke-width="2"'
+      c.out.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="18" {look}/>')
       c.grow(x, y, x + w, y + h)
-    for x, y, t in titles:
-      c.text(x, y, t, TITLE, 700)
+    for x, y, t, kind in titles:
+      if kind == "zone":
+        c.text(x, y, t, SMALL, 700, "middle", fill=c.muted)
+      else:
+        c.text(x, y, t, TITLE, 700)
     for gid in sorted(groups, key=lambda g: depth[g]):
       x, y, w, h = rects[gid]
       c.out.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="6" fill="none" stroke="{c.ink}" stroke-width="2" stroke-dasharray="10 8"/>')
@@ -381,16 +497,28 @@ def render(spec):
         if oid not in (e["from"], e["to"]) and oid in byid and hits(r, a2, b2):
           notes.append(f"화살표 {e['from']}->{e['to']}가 {oid}를 가로지른다: 배치(layout·key 값·nodes 순서)를 바꾼다")
       side, paired = 1, bool(off) and e["kind"] != "sync-pair"
-      if paired:  # 평행한 두 선: 이름은 각자 바깥쪽에
+      if paired or e["kind"] == "sync-pair":  # 평행한 두 선: 이름은 각자(sync-pair는 a2 선의) 바깥쪽에
         side = (-1 if ny > 0 else 1) if abs(math.cos(ang)) >= 0.5 else (1 if nx > 0 else -1)
       later.append((a2, b2, e, side, paired))
     for n in nodes:
       shape(c, n, rects[n["id"]])
+    placed = []
+    outlines = [rects[g] for g in groups] + [p[:4] for p in panels if p[4] == "frame"]
     for a2, b2, e, side, paired in later:
+      # 이름·번호는 누가 보내는지 보이게 출발점 쪽 30% 자리에, 구역을 건너면 출발 구역 면 안에.
+      # 다른 도형·이름과 겹치면 가운데로 되돌린다.
+      # 평행선은 번호가 출발점 가까이 있어 이름은 가운데에 둔다.
+      zt = zone_t(panels, a2, b2, e.get("label") or "00", 0.5 if paired else 0.3)
+      if e.get("label") and zt == 0.3:
+        bx = label_pos(a2, b2, e["label"], side, zt)[3]
+        if any(box_hit(bx, (r[0], r[1], r[0] + r[2], r[1] + r[3])) for oid, r in rects.items() if oid in byid) \
+           or any(box_hit(bx, q) for q in placed) or any(on_outline(bx, r) for r in outlines):
+          zt = 0.5
       if e.get("label"):
-        edge_label(c, a2, b2, e["label"], e.get("chip"), pal["chips"], side)
+        placed.append(label_pos(a2, b2, e["label"], side, zt)[3])
+        edge_label(c, a2, b2, e["label"], e.get("chip"), pal["chips"], side, zt)
       if "step" in e:  # 평행선이면 번호도 바깥쪽, 출발점 가까이
-        step_badge(c, a2, b2, e["step"], side if paired else -side, 0.1 if paired else 0.5)
+        step_badge(c, a2, b2, e["step"], side if paired else -side, 0.1 if paired else zt)
     for x in spec.get("notes", []):  # 메모는 화살표가 닿지 않는 쪽(아래 → 위 → 오른쪽)에
       r = rects[x["node"]]
       used = {side_name(r, p) for a2, b2, e, *_ in later for p, end in ((a2, e["from"]), (b2, e["to"])) if end == x["node"]}
@@ -448,6 +576,7 @@ def draw_sequence(c, spec, nodes):
 
 
 def selftest():
+  assert dims({"label": ["User"], "shape": "circle", "role": "Browser"})[0] == dims({"label": ["User"], "shape": "circle", "role": "Browser"})[1]
   ex = HERE.parent / "references" / "example"
   for path in sorted(ex.glob("*.json")):
     spec = json.loads(path.read_text(encoding="utf-8"))
@@ -455,8 +584,8 @@ def selftest():
     vb = info["viewBox"]
     assert abs(vb[2] / vb[3] - 16 / 9) < 0.01, "viewBox는 16:9"
     for n in spec["nodes"]:
-      for t in n["label"]:
-        assert f">{escape(t)}</text>" in svg, f"{path.name}: 도형 이름 {t}"
+      for t in n["label"] + [n.get("role", n["label"][0])] + n.get("cols", []) + [c for r in n.get("rows", []) for c in r["cells"]]:
+        assert f">{escape(t)}</text>" in svg, f"{path.name}: 글자 {t}"
     assert "<image" not in svg and "filter" not in svg and "linearGradient" not in svg
     assert svg.count('stroke-dasharray="10 8"') == len(spec.get("groups", []))
     assert svg.count("<circle") == sum(1 for e in spec["edges"] if "step" in e), f"{path.name}: step 원 수"

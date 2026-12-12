@@ -72,7 +72,8 @@
     {
       "from": "api",
       "to": "etcd",
-      "kind": "sync-pair"
+      "kind": "sync-pair",
+      "label": "store"
     }
   ],
   "notes": [
