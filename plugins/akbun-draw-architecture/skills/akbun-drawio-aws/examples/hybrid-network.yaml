@@ -1,0 +1,82 @@
+title: 본사-AWS 하이브리드 네트워크 허브 구조
+subtitle: 본사 데이터센터가 Direct Connect(주)와 Site-to-Site VPN(백업)으로 Transit Gateway에 연결되고 워크로드 VPC로 라우팅되는 경로
+layout: row
+gap: 80
+body:
+  - id: onprem
+    group: corporate_dc
+    label: 본사 데이터센터
+    layout: column
+    children:
+      - {id: servers, icon: servers, label: 사내 서버, sub: 172.16.0.0/16}
+      - {id: cgw, icon: router, label: Customer router, sub: BGP ASN 65000}
+  - id: dx-location
+    group: generic
+    label: 연결 경로
+    layout: column
+    children:
+      - {id: dx, icon: dx, label: Direct Connect, sub: 10 Gbps}
+      - {id: vpn, icon: vpn, label: Site-to-Site VPN, sub: 백업 경로}
+  - id: cloud
+    group: aws_cloud
+    label: AWS Cloud
+    layout: row
+    gap: 80
+    children:
+      - id: network
+        group: account
+        label: Network account
+        layout: column
+        gap: 50
+        children:
+          - {id: dxgw, icon: aws4:direct_connect, label: Direct Connect gateway, color: "#8C4FFF"}
+          - {id: tgw, icon: tgw, label: Transit Gateway, sub: route tables prod · dev}
+          - id: inspection
+            group: vpc
+            label: Inspection VPC
+            layout: row
+            children:
+              - {id: nfw, icon: network_firewall, label: Network Firewall}
+      - id: workloads
+        group: generic
+        label: "OU: Workloads"
+        layout: column
+        children:
+          - id: prod
+            group: account
+            label: Prod account
+            children:
+              - id: prod-vpc
+                group: vpc
+                label: Prod VPC 10.1.0.0/16
+                layout: row
+                children:
+                  - {id: prod-att, icon: tgw_attachment, label: TGW attachment}
+                  - {id: prod-app, icon: instances, label: App servers}
+          - id: dev
+            group: account
+            label: Dev account
+            children:
+              - id: dev-vpc
+                group: vpc
+                label: Dev VPC 10.2.0.0/16
+                layout: row
+                children:
+                  - {id: dev-att, icon: tgw_attachment, label: TGW attachment}
+                  - {id: dev-app, icon: instances, label: App servers}
+edges:
+  - {from: cgw, to: dx, label: private VIF, step: 1}
+  - {from: dx, to: dxgw, label: transit VIF}
+  - {from: dxgw, to: tgw, step: 2}
+  - {from: cgw, to: vpn, label: IPsec, dashed: true, step: 3}
+  - {from: vpn, to: tgw, dashed: true}
+  - {from: tgw, to: nfw, label: inspect, step: 4}
+  - {from: tgw, to: prod-att, step: 5}
+  - {from: tgw, to: dev-att}
+  - {from: servers, to: cgw}
+steps:
+  - {n: 1, title: 주 경로, text: 사내 라우터가 Direct Connect location에서 transit VIF로 AWS에 연결됨}
+  - {n: 2, title: DX gateway, text: Direct Connect gateway가 BGP 경로를 Transit Gateway로 전달함}
+  - {n: 3, title: 백업 경로, text: DX가 끊기면 Site-to-Site VPN 터널 두 개가 같은 TGW로 트래픽을 넘김}
+  - {n: 4, title: 검사, text: 온프레미스와 VPC 사이 트래픽은 Inspection VPC의 Network Firewall을 거침}
+  - {n: 5, title: 워크로드, text: TGW route table이 Prod와 Dev VPC attachment로 트래픽을 나눔}

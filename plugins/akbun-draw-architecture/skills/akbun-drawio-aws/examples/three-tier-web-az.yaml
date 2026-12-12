@@ -1,0 +1,80 @@
+title: 2개 AZ에 걸친 3-tier 웹 서비스 구성
+subtitle: CloudFront와 ALB를 거쳐 2개 AZ의 웹 서버가 Aurora에 주문을 저장하는 구조
+body:
+  - id: users-box
+    group: external
+    label: 사용자
+    align_x: alb
+    children:
+      - {id: users, icon: users, label: ""}
+  - id: cloud
+    group: aws_cloud
+    label: AWS Cloud
+    layout: column
+    children:
+      - {id: cloudfront, icon: cloudfront, label: CloudFront, sub: WAF · Route 53 alias, align_x: alb}
+      - id: region
+        group: region
+        label: ap-northeast-2
+        layout: row
+        children:
+          - id: vpc
+            group: vpc
+            label: Service VPC 10.0.0.0/16
+            layout: grid
+            cols: 3
+            az_columns: [Availability Zone A, null, Availability Zone B]
+            children:
+              - {id: igw, icon: igw, label: Internet Gateway, dock: top, col: 1}
+              - id: pub-a
+                group: public_subnet
+                label: Public 10.0.1.0/24
+                children: [{id: nat-a, icon: nat, label: NAT Gateway}]
+              - {id: alb, icon: alb, label: ALB, sub: internet-facing}
+              - id: pub-b
+                group: public_subnet
+                label: Public 10.0.2.0/24
+                children: [{id: nat-b, icon: nat, label: NAT Gateway}]
+              - id: app-a
+                group: private_subnet
+                label: App 10.0.11.0/24
+                children: [{id: web-a, icon: instance, label: Web server}]
+              - {empty: true}
+              - id: app-b
+                group: private_subnet
+                label: App 10.0.12.0/24
+                children: [{id: web-b, icon: instance, label: Web server}]
+              - id: db-a
+                group: private_subnet
+                label: Data 10.0.21.0/24
+                children: [{id: aurora-w, icon: aurora_instance, label: Writer}]
+              - {empty: true}
+              - id: db-b
+                group: private_subnet
+                label: Data 10.0.22.0/24
+                children: [{id: aurora-r, icon: aurora_instance, label: Reader}]
+          - id: regional
+            group: generic
+            label: Regional services
+            layout: column
+            children:
+              - {id: s3, icon: s3, label: S3, sub: static assets}
+              - {id: secrets, icon: secrets_manager, label: Secrets Manager}
+              - {id: cw, icon: cloudwatch, label: CloudWatch}
+overlays:
+  - {id: asg, group: asg, label: Auto Scaling group, over: [web-a, web-b]}
+  - {id: aurora-cluster, group: generic, color: "#C925D1", solid: true, label: Aurora cluster, over: [aurora-w, aurora-r]}
+edges:
+  - {from: users, to: cloudfront, label: HTTPS, step: 1}
+  - {from: cloudfront, to: igw, label: origin, step: 2}
+  - {from: igw, to: alb}
+  - {from: alb, to: web-a, step: 3}
+  - {from: alb, to: web-b}
+  - {from: web-a, to: aurora-w, step: 4}
+  - {from: aurora-w, to: aurora-r, label: replication, dashed: true}
+  - {from: cloudfront, to: s3, dashed: true, label: static}
+steps:
+  - {n: 1, title: 진입, text: 사용자는 Route 53 alias로 CloudFront에 HTTPS로 접속하고 WAF가 요청을 필터링함}
+  - {n: 2, title: 원본 요청, text: 동적 요청은 Internet Gateway를 지나 ALB 하나로 들어감}
+  - {n: 3, title: 웹 처리, text: ALB가 두 AZ의 Auto Scaling group 웹 서버로 요청을 분산함}
+  - {n: 4, title: 저장, text: 웹 서버는 Aurora writer에 쓰고 reader로 복제됨}

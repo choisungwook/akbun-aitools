@@ -1,0 +1,54 @@
+title: 서울-도쿄 멀티 리전 웜 스탠바이 구성
+subtitle: Route 53 failover가 평소 서울 리전으로, 장애 시 도쿄 리전으로 트래픽을 보내고 Aurora Global Database와 S3 복제가 데이터를 따라가는 구조
+body:
+  - id: actors
+    group: external
+    label: 사용자
+    layout: row
+    gap: 120
+    children:
+      - {id: users, icon: users, label: ""}
+  - id: cloud
+    group: aws_cloud
+    label: AWS Cloud
+    layout: column
+    children:
+      - {id: route53, icon: route53, label: Route 53, sub: failover routing}
+      - id: regions
+        group: layout
+        layout: row
+        gap: 140
+        children:
+          - id: seoul
+            group: region
+            label: ap-northeast-2 (primary)
+            layout: column
+            children:
+              - {id: alb-1, icon: alb, label: ALB}
+              - {id: ecs-1, icon: ecs, label: ECS service, sub: 6 tasks}
+              - {id: db-1, icon: aurora, label: Aurora, sub: primary cluster}
+              - {id: s3-1, icon: s3, label: S3, sub: source bucket}
+          - id: tokyo
+            group: region
+            label: ap-northeast-1 (standby)
+            layout: column
+            children:
+              - {id: alb-2, icon: alb, label: ALB}
+              - {id: ecs-2, icon: ecs, label: ECS service, sub: 2 tasks}
+              - {id: db-2, icon: aurora, label: Aurora, sub: secondary cluster}
+              - {id: s3-2, icon: s3, label: S3, sub: replica bucket}
+edges:
+  - {from: users, to: route53, step: 1}
+  - {from: route53, to: alb-1, label: primary, step: 2}
+  - {from: route53, to: alb-2, label: failover, dashed: true}
+  - {from: alb-1, to: ecs-1}
+  - {from: ecs-1, to: db-1}
+  - {from: alb-2, to: ecs-2}
+  - {from: ecs-2, to: db-2}
+  - {from: db-1, to: db-2, label: Global Database, dashed: true, step: 3}
+  - {from: s3-1, to: s3-2, label: CRR, dashed: true, step: 4}
+steps:
+  - {n: 1, title: DNS, text: 사용자는 Route 53 failover 레코드로 접속함}
+  - {n: 2, title: 평소 경로, text: health check가 정상이면 서울 리전 ALB로 보냄. 실패하면 도쿄 ALB로 전환함}
+  - {n: 3, title: DB 복제, text: Aurora Global Database가 1초 안팎 지연으로 도쿄 secondary에 복제함}
+  - {n: 4, title: 객체 복제, text: S3 Cross-Region Replication이 객체를 도쿄 버킷으로 복제함}
