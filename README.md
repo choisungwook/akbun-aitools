@@ -270,6 +270,10 @@ CLAUDE_CONFIG_DIR="$CLAUDE_DIR" claude plugin uninstall akbun-session-meter@akbu
 
 <sub><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-vpc/SKILL.md"><code>akbun-drawio-vpc</code></a> · <a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-elb-asg/SKILL.md"><code>akbun-drawio-elb-asg</code></a> · <a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-db/SKILL.md"><code>akbun-drawio-db</code></a></sub>
 
+<a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-aws/SKILL.md"><img src="./imgs/akbun-drawio-aws-three-tier.png" width="33.33%" align="top" alt="akbun-drawio-aws 3-tier"></a><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-aws/SKILL.md"><img src="./imgs/akbun-drawio-aws-hybrid.png" width="66.66%" align="top" alt="akbun-drawio-aws hybrid network"></a>
+
+<sub><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-aws/SKILL.md"><code>akbun-drawio-aws</code></a> 3-tier · hybrid network</sub>
+
 ### akbun-presentation 예시
 
 <a href="./plugins/akbun-presentation/skills/akbun-presentation-paper/SKILL.md"><img src="./imgs/akbun-presentation.png" width="33.33%" align="top" alt="akbun-presentation-paper"></a>
