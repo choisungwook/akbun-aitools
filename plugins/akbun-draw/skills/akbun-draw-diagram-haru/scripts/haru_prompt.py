@@ -21,12 +21,14 @@ BANNED_RE = re.compile(rf"\b({'|'.join(BANNED)})s?\b", re.I)
 KEYS = {
   "spec": {"palette", "layout", "subject", "titles", "nodes", "edges", "notes", "groups", "spans"},
   "groups": {"id", "label", "members"},
-  "nodes": {"id", "label", "shape", "same"},
+  "nodes": {"id", "label", "shape", "same", "role", "muted", "cols", "rows"},
   "edges": {"from", "to", "kind", "label", "step", "chip", "wait"},
   "notes": {"node", "edge", "text"},
   "spans": {"first", "last", "label"},
 }
 
+
+DASHED = {"sync", "sync-pair", "blocked"}  # 점선은 뜻이 있을 때만: 이름으로 그 뜻을 적는다
 
 def load(name):
   lines = (REF / f"{name}.jsonl").read_text(encoding="utf-8").splitlines()
@@ -38,7 +40,7 @@ LIB = {name: load(name) for name in ("style", "palettes", "layouts", "shapes", "
 LAYOUT_KEYS = sorted({l["key"] for l in LIB["layouts"].values() if "key" in l})
 KEYS["nodes"] |= set(LAYOUT_KEYS)
 # 작업 폴더에서 더할 수 있는 라이브러리와 줄마다 있어야 하는 필드.
-LOCAL = {"shapes": {"id", "ko", "prompt"}, "palettes": {"id", "use", "ink", "bg", "chips"}}
+LOCAL = {"shapes": {"id", "ko", "prompt"}, "palettes": {"id", "use", "ink", "bg", "muted", "panel", "chips"}}
 
 
 def extend(folder):
@@ -87,9 +89,27 @@ def titles_ok(spec):
   lay = lay_of(spec)
   if "title" not in lay:
     return "titles" not in spec
-  titles = spec.get("titles")
-  return (isinstance(titles, dict) and set(titles) == set(lay["values"])
+  titles, used = spec.get("titles"), {str(n.get(lay["key"])) for n in spec.get("nodes", [])}
+  return (isinstance(titles, dict) and set(titles) == used
           and all(isinstance(t, str) and text_ok(t, 20) for t in titles.values()))
+
+
+def tables_ok(spec):
+  """table 도형만 cols(2~4개, 각 1~14자)·rows(2~5행, 칸 수 = cols 수, 칸마다 1~18자, state는 live·done)를 갖고 이름은 1줄."""
+  for n in spec.get("nodes", []):
+    cols, rows = n.get("cols"), n.get("rows")
+    if n.get("shape") != "table":
+      if "cols" in n or "rows" in n:
+        return False
+      continue
+    if not (isinstance(cols, list) and 2 <= len(cols) <= 4 and all(text_ok(c, 14) for c in cols)
+            and isinstance(rows, list) and 2 <= len(rows) <= 5 and len(n.get("label", [])) == 1):
+      return False
+    for r in rows:
+      if not (isinstance(r, dict) and set(r) <= {"cells", "state"} and r.get("state") in ("live", "done")
+              and isinstance(r.get("cells"), list) and len(r["cells"]) == len(cols) and all(text_ok(c, 18) for c in r["cells"])):
+        return False
+  return True
 
 
 def chips_ok(spec):
@@ -215,7 +235,8 @@ def check(spec):
   linked = {e.get("from") for e in es} | {e.get("to") for e in es}
   words = len(subject.split())
   titles = spec.get("titles")
-  free = " ".join([subject] + [str(e.get("wait", "")) for e in es] + [" ".join(x.get("label", [])) for x in spec.get("spans", []) if isinstance(x.get("label"), list)] + [str(t) for t in (titles.values() if isinstance(titles, dict) else [])] + [name(n) for n in nodes] + [name(g) for g in spec.get("groups", [])] + [e.get("label", "") for e in es] + [x.get("text", "") for x in notes])
+  free = " ".join([str(n.get("role", "")) for n in nodes] + [str(c) for n in nodes for c in n.get("cols", []) if isinstance(n.get("cols"), list)]
+                  + [str(c) for n in nodes for r in n.get("rows", []) if isinstance(r, dict) for c in r.get("cells", [])] + [subject] + [str(e.get("wait", "")) for e in es] + [" ".join(x.get("label", [])) for x in spec.get("spans", []) if isinstance(x.get("label"), list)] + [str(t) for t in (titles.values() if isinstance(titles, dict) else [])] + [name(n) for n in nodes] + [name(g) for g in spec.get("groups", [])] + [e.get("label", "") for e in es] + [x.get("text", "") for x in notes])
   extra = unknown_keys(spec)
   return [
     ("keys", not extra, f"쓸 수 없는 키: {extra}"),
@@ -228,7 +249,10 @@ def check(spec):
      "도형 이름 1~2줄, 줄마다 1~12자(공백 포함), 영어·한글"),
     *[(key, key_ok(nodes, key, this), f"layouts.jsonl에서 key가 {key}인 배치면 모든 도형에 {key}(그 줄의 values), 2칸 이상, 아니면 {key} 없음")
       for key in LAYOUT_KEYS],
-    ("titles", titles_ok(spec), "layouts.jsonl 줄에 title이 있으면 titles에 values 칸마다 제목(각 1~20자, 영어·한글), 아니면 titles 없음"),
+    ("roles", all(text_ok(n["role"], 24) for n in nodes if "role" in n) and all(n["muted"] is True and n.get("shape") != "table" for n in nodes if "muted" in n),
+     "role은 도형 이름 아래 작은 회색 역할 줄 1~24자, muted는 true만(택하지 않은 경로·끝난 것), table에는 쓰지 않음"),
+    ("tables", tables_ok(spec), "table 도형만 cols 2~4개(각 1~14자)·rows 2~5행(칸 수 = cols 수, 칸마다 1~18자, state는 live·done), 이름 1줄"),
+    ("titles", titles_ok(spec), "layouts.jsonl 줄에 title이 있으면 titles에 쓰인 칸마다 제목(각 1~20자, 영어·한글), 아니면 titles 없음"),
     ("chips", chips_ok(spec), "chip은 비교해 보여 줄 때만, 이름 붙은 화살표에 팔레트 chips 색 이름 하나, 쓰면 서로 다른 색 2개 이상"),
     ("sequence", sequence_ok(spec), "sequence 배치면 groups·step 없음, wait 1~14자, spans 0~2개(first<last, 이름 1~2줄 각 1~14자), 메모 edge는 화살표 번호. 다른 배치면 wait·spans·edge 메모 없음"),
     ("panel groups", panels_ok(spec), "판이 있는 배치면 묶음은 한 판 안의 도형만 감쌈"),
@@ -241,6 +265,9 @@ def check(spec):
     ("edge kinds", all(e.get("kind") in kinds for e in es), f"edges.jsonl id: {sorted(kinds)}"),
     ("edge labels", len(labeled) <= 5 and all(text_ok(e["label"], 14) for e in labeled),
      f"이름 붙은 화살표 {len(labeled)}개, 0~5개, 각 1~14자"),
+    ("dashed meaning", all(e.get("label") for e in es if e.get("kind") in DASHED),
+     f"점선 화살표(sync·sync-pair·blocked)는 실선과 다른 뜻을 label로 적음, 뜻이 따로 없으면 call 실선으로: "
+     f"{[e.get('from') + '->' + e.get('to') for e in es if e.get('kind') in DASHED and not e.get('label')]}"),
     ("steps", steps_ok(spec),
      f"step {steps}: 없거나, 2개 이상이면 1부터 빠짐없이 이어지는 정수(판이 있는 배치는 판마다 1부터도 됨)"),
     ("all linked", all(i in linked or set(ancestors(spec, i)) & linked for i in ids),
@@ -277,7 +304,24 @@ def build(spec):
   def shape(n):
     text = " over ".join(f'"{l}"' for l in n["label"]) + (" on two lines" if len(n["label"]) == 2 else "")
     where = layout["where"].format(v=n[layout["key"]]) if "key" in layout else ""
-    return f"{num[n['id']]}. {LIB['shapes'][n['shape']]['prompt']}{where} named {text}."
+    out = f"{num[n['id']]}. {LIB['shapes'][n['shape']]['prompt'].format(**p)}{where} named {text}"
+    if n["shape"] == "table":
+      out = (f"{num[n['id']]}. {LIB['shapes']['table']['prompt'].format(**p)}{where}, its name {text} in heavier {p['ink']} lettering at the top-left inside the panel"
+             + (f' with "{n["role"]}" beside it in smaller {p["muted"]} lettering' if "role" in n else "")
+             + ". Below the name, column headers " + ", ".join(f'"{c}"' for c in n["cols"]) + f" in small heavier {p['muted']} lettering, then {len(n['rows'])} rows, each a white rounded card spanning the panel width: "
+             + "; ".join(f"row {i} reads " + " | ".join(f'"{c}"' for c in r["cells"]) for i, r in enumerate(n["rows"], 1)))
+      live = [i for i, r in enumerate(n["rows"], 1) if r.get("state") == "live"]
+      done = [i for i, r in enumerate(n["rows"], 1) if r.get("state") == "done"]
+      if live:
+        out += f". Row{'s' if len(live) > 1 else ''} {' and '.join(map(str, live))} {'are' if len(live) > 1 else 'is'} waiting, enclosed together in one thicker {p['ink']} rounded outline"
+      if done:
+        out += f". Row{'s' if len(done) > 1 else ''} {' and '.join(map(str, done))} {'are' if len(done) > 1 else 'is'} finished, {'their' if len(done) > 1 else 'its'} text in {p['muted']}"
+      return out + "."
+    if "role" in n:
+      out += f', with "{n["role"]}" on a line just below the name in smaller regular-weight {p["muted"]} lettering'
+    if n.get("muted"):
+      out += f", drawn faded as an option not taken: {p['muted']} outline and {p['muted']} name"
+    return out + "."
 
   def arrow(i, e):
     out = f"{i}. from {ref(e['from'])} to {ref(e['to'])}: {LIB['edges'][e['kind']]['prompt'].format(**p)}"
@@ -306,7 +350,9 @@ def build(spec):
             f'with {text} written in {p["ink"]} beside the bracket, outside it.')
 
   chips = sorted({e["chip"] for e in spec["edges"] if "chip" in e})
-  titles = [layout["title"].format(v=v, text=spec["titles"][v], **p) for v in layout["values"]] if "titles" in spec else []
+  panel = spec["layout"] == "zones" or any(n["shape"] == "table" for n in nodes)
+  muted = panel or any("role" in n or n.get("muted") for n in nodes)
+  titles = [layout["title"].format(v=v, text=spec["titles"][str(v)], **p) for v in layout.get("values", []) if str(v) in spec.get("titles", {})]
   same = [layout["same"].format(a=num[n["same"]], b=num[n["id"]], **p) for n in nodes if "same" in n]
   parts = [
     style["medium"]["prompt"],
@@ -321,8 +367,11 @@ def build(spec):
     "NOTES: " + " ".join(map(note, spec["notes"])) if spec.get("notes") else "",
     "TEXT: The only words in the image are the quoted texts above, spelled exactly.",
     f"COLOR PALETTE: background {p['bg']}; ink {p['ink']} for every outline, arrow and letter" +
-    (f"; pale label chips {', '.join(p['chips'][c] for c in chips)} only behind the arrow labels named with them, the same chip color for the same role" if chips else "") + ". Use no other colors.",
-    "STYLE: " + " ".join(style[k]["prompt"].format(**p) for k in style if k not in ("medium", "avoid")),
+    (f"; pale label chips {', '.join(p['chips'][c] for c in chips)} only behind the arrow labels named with them, the same chip color for the same role" if chips else "") +
+    (f"; muted gray {p['muted']} only for role lines, table headers, finished rows, muted shapes and zone titles" if muted else "") +
+    (f"; flat pale {p['panel']} only for table and zone panels" if panel else "") + ". Use no other colors.",
+    "STYLE: " + " ".join(style[k]["prompt"].format(**p) for k in style  # 회색 면·글자 문장은 쓸 때만: 안 쓰는 부분을 말하면 그려 넣는다
+                         if k not in ("medium", "avoid") and (k != "panel-fill" or panel) and (k != "gray-text" or muted)),
     style["avoid"]["prompt"],
   ]
   return "\n\n".join(filter(None, parts))
@@ -372,7 +421,7 @@ def selftest():
               {"id": "db", "label": ["etcd"], "shape": "cylinder"}],
     "edges": [{"from": "spec", "to": "ctl", "kind": "call"},
               {"from": "ctl", "to": "db", "kind": "sync", "label": "watch"},
-              {"from": "db", "to": "spec", "kind": "sync-pair"}],
+              {"from": "db", "to": "spec", "kind": "sync-pair", "label": "sync"}],
     "notes": [{"node": "db", "text": "실제 상태 저장"}],
   }
   cache = {"id": "x", "label": ["Cache"], "shape": "box"}
@@ -401,6 +450,7 @@ def selftest():
   assert "main" not in LIB["edges"] and failed(dict(good, edges=[dict(good["edges"][0], kind="main")] + good["edges"][1:])) == {"edge kinds"}
   assert " icon " not in out and "no icons or pictograms" in out
   assert "centered on the canvas both horizontally and vertically" in out
+  assert failed(dict(good, edges=good["edges"][:2] + [{"from": "db", "to": "spec", "kind": "sync-pair"}])) == {"dashed meaning"}
   assert "forming an X" in build(dict(good, edges=[dict(good["edges"][0], kind="blocked")] + good["edges"][1:]))
   assert out.rstrip().endswith(LIB["style"]["avoid"]["prompt"]) and out.count("DO NOT") == 1
   assert all(set(p) == LOCAL["palettes"] and isinstance(p["chips"], dict) for p in LIB["palettes"].values())
@@ -423,7 +473,7 @@ def selftest():
 
   twin_nodes = good["nodes"] + [{"id": "db2", "label": ["etcd"], "shape": "cylinder"}]
   twin = dict(good, layout="split", titles={"left": "Before", "right": "캐시 추가 후"}, nodes=[dict(n, half=h) for n, h in zip(twin_nodes, ("left", "left", "left", "right"))],
-              edges=good["edges"] + [{"from": "ctl", "to": "db2", "kind": "sync"}])
+              edges=good["edges"] + [{"from": "ctl", "to": "db2", "kind": "sync", "label": "copy"}])
   assert score(check(twin)) == 100, check(twin)
   assert "cylinder in the right half" in build(twin) and 'to shape 4 ("etcd")' in build(twin)
   assert "half" in failed(dict(twin, nodes=good["nodes"] + [twin["nodes"][3]]))
@@ -461,14 +511,14 @@ def selftest():
     assert path.with_suffix(".txt").read_text(encoding="utf-8") == build(spec) + "\n", path.name
   nested = dict(good, groups=[{"id": "outer", "label": ["Host"], "members": ["ctl", "inner"]},
                               {"id": "inner", "label": ["Storage"], "members": ["db"]}],
-                edges=good["edges"][:2] + [{"from": "inner", "to": "spec", "kind": "sync"}])
+                edges=good["edges"][:2] + [{"from": "inner", "to": "spec", "kind": "sync", "label": "report"}])
   assert score(check(nested)) == 100, failed(nested)
   nb = build(nested)
   assert "encloses shape 2 and group B" in nb and 'outline of group B ("Storage")' in nb and "{" not in nb
   assert "groups" in failed(dict(nested, groups=nested["groups"] + [{"id": "x2", "label": ["X"], "members": ["db"]}]))
   assert "groups" in failed(dict(nested, groups=[dict(nested["groups"][0], members=["outer"])]))
   assert "edge ends" in failed(dict(nested, edges=good["edges"][:2] + [{"from": "nope", "to": "spec", "kind": "sync"}]))
-  assert failed(dict(nested, edges=nested["edges"] + [{"from": "db", "to": "outer", "kind": "sync"}])) == {"edge ends"}
+  assert failed(dict(nested, edges=nested["edges"] + [{"from": "db", "to": "outer", "kind": "sync", "label": "x"}])) == {"edge ends"}
   assert "GROUPS" not in out and nb.count('"Storage"') == 2 and "named \"Storage\"" not in nb
 
   cols = dict(tiered, layout="columns", nodes=[{**{k: v for k, v in n.items() if k != "tier"}, "col": n["tier"]} for n in tiered["nodes"]])
@@ -481,8 +531,8 @@ def selftest():
   stack = dict(good, layout="stack", titles={"top": "Write", "bottom": "Read"},
                nodes=[dict(n, panel=v) for n, v in zip(twin_nodes, sides)],
                edges=[{"from": "spec", "to": "ctl", "kind": "call", "step": 1, "label": "send"},
-                      {"from": "db", "to": "db2", "kind": "sync", "step": 2},
-                      {"from": "db2", "to": "db", "kind": "sync", "step": 3}])
+                      {"from": "db", "to": "db2", "kind": "call", "step": 2},
+                      {"from": "db2", "to": "db", "kind": "call", "step": 3}])
   stack["nodes"][3] = dict(stack["nodes"][3], label=["Desired", "State"], shape="box", same="spec")
   stack["nodes"][2]["label"] = ["etcd"]
   stack["nodes"][3]["same"] = "spec"
@@ -495,13 +545,13 @@ def selftest():
   assert "parallel straight lines" in sb and 'holding the number "1" in #1E1E1E, placed just before its label' in sb and "{" not in sb
   assert failed(dict(stack, groups=[{"id": "g", "label": ["Job"], "members": ["ctl", "db"]}])) == {"panel groups"}
   gstack = dict(stack, groups=[{"id": "g", "label": ["Job"], "members": ["ctl"]}],
-                edges=[{"from": "spec", "to": "g", "kind": "call", "step": 1}, {"from": "g", "to": "spec", "kind": "sync", "step": 2},
-                       {"from": "db", "to": "db2", "kind": "sync", "step": 1}, {"from": "db2", "to": "db", "kind": "sync", "step": 2}])
+                edges=[{"from": "spec", "to": "g", "kind": "call", "step": 1}, {"from": "g", "to": "spec", "kind": "call", "step": 2},
+                       {"from": "db", "to": "db2", "kind": "call", "step": 1}, {"from": "db2", "to": "db", "kind": "call", "step": 2}])
   assert failed(gstack) == set(), failed(gstack)
   assert "tier" in failed(dict(tiered, nodes=[dict(n, tier=True) for n in tiered["nodes"]]))
   assert failed(dict(stack, nodes=stack["nodes"][:3] + [dict(stack["nodes"][3], label=["Other"])])) == {"same"}
   assert "same" in failed(dict(stack, layout="hub"))
-  restart = [dict(e, step=n) for e, n in zip(stack["edges"], (1, 1, 2))] + [{"from": "ctl", "to": "spec", "kind": "sync", "step": 2}]
+  restart = [dict(e, step=n) for e, n in zip(stack["edges"], (1, 1, 2))] + [{"from": "ctl", "to": "spec", "kind": "call", "step": 2}]
   assert failed(dict(stack, edges=restart)) == set() and failed(dict(good, edges=[dict(e, step=n) for e, n in zip(good["edges"], (1, 1, 2))])) == {"steps"}
   assert failed(dict(stack, edges=[dict(e, step=n) for e, n in zip(stack["edges"], (1, 2, 2))])) == {"steps"}
   assert failed(dict(stack, titles={"left": "A", "right": "B"})) == {"titles"} and "panel" in failed(dict(stack, layout="split"))
@@ -530,12 +580,36 @@ def selftest():
   assert "sequence" in failed(dict(seq, edges=seq["edges"][:2] + [dict(seq["edges"][2], wait=5)])) and "chips" in failed(dict(seq, edges=[dict(seq["edges"][0], chip=["blue"])] + seq["edges"][1:]))
   assert "chip" not in out.split("COLOR PALETTE")[1] and "Except in a sequence diagram" in qb
 
+  # table: 기록 행을 담은 옅은 회색 면, live 행은 한 테두리로 묶고 done 행은 회색. role은 이름 아래 회색 줄, muted는 흐린 도형.
+  tbl = {"id": "db", "label": ["Jobs"], "role": "Database table", "shape": "table", "cols": ["When", "Job", "Status"],
+         "rows": [{"cells": ["09:00", "Build", "done"], "state": "done"}, {"cells": ["09:05", "Test", "pending"], "state": "live"},
+                  {"cells": ["09:06", "Lint", "pending"], "state": "live"}]}
+  tabled = dict(good, nodes=[dict(good["nodes"][0], role="Spec file", muted=True), good["nodes"][1], tbl])
+  assert failed(tabled) == set(), failed(tabled)
+  tb2 = build(tabled)
+  assert 'row 2 reads "09:05" | "Test" | "pending"' in tb2 and "Rows 2 and 3 are waiting" in tb2 and "Row 1 is finished" in tb2
+  assert '"Spec file" on a line just below the name' in tb2 and "drawn faded" in tb2 and "#F2F0EB only for table" in tb2 and "{" not in tb2
+  assert "muted gray" not in out.split("COLOR PALETTE")[1].split("STYLE")[0] and "#F2F0EB only" not in out
+  assert "#F2F0EB" not in out and "#77736C" not in out, "쓰지 않는 회색 면·글자 문장이 STYLE에 남음"
+  for bad_tbl in (dict(tbl, cols=["A"]), dict(tbl, rows=tbl["rows"][:1]), dict(tbl, rows=[{"cells": ["a"]}] * 2),
+                  dict(tbl, rows=[dict(r, state="new") for r in tbl["rows"]]), dict(tbl, label=["Jobs", "table"]), dict(good["nodes"][2], cols=["A", "B"])):
+    assert "tables" in failed(dict(tabled, nodes=tabled["nodes"][:2] + [bad_tbl])), bad_tbl
+  assert failed(dict(tabled, nodes=[dict(good["nodes"][0], muted="yes")] + tabled["nodes"][1:])) == {"roles"}
+  assert failed(dict(tabled, nodes=[dict(good["nodes"][0], role="x" * 25)] + tabled["nodes"][1:])) == {"roles"}
+  # zones: 쓰인 구역마다 제목, 구역 제목은 회색.
+  zoned = dict(cols, layout="zones", titles={"1": "Starts", "2": "Works with", "3": "Leaves"},
+               nodes=[{**{k: v for k, v in n.items() if k != "col"}, "zone": n["col"]} for n in cols["nodes"]])
+  assert failed(zoned) == set(), failed(zoned)
+  zb = build(zoned)
+  assert 'Zone 2 has the title "Works with" in small heavier #77736C' in zb and "in zone 3 from the left" in zb and "Zone 4" not in zb
+  assert failed(dict(zoned, titles={"1": "A", "2": "B"})) == {"titles"} and failed(dict(zoned, titles={"1": "A", "2": "B", "3": "C", "4": "D"})) == {"titles"}
+
   # 작업 폴더의 shapes·palettes는 새 id만 더하고, 덮거나 필드·타입이 틀리면 멈춘다.
   import tempfile
   with tempfile.TemporaryDirectory() as d:
     saved = {k: dict(LIB[k]) for k in LOCAL}
     Path(d, "shapes.jsonl").write_text('{"id": "queue", "ko": "q", "prompt": "a lying cylinder"}\n', encoding="utf-8")
-    Path(d, "palettes.jsonl").write_text('{"id": "mint", "use": "u", "ink": "#111111", "bg": "#FFFFFF", "chips": {"mint": "#CFF3E6", "sand": "#F3E3C8"}}\n', encoding="utf-8")
+    Path(d, "palettes.jsonl").write_text('{"id": "mint", "use": "u", "ink": "#111111", "bg": "#FFFFFF", "muted": "#777777", "panel": "#EEEEEE", "chips": {"mint": "#CFF3E6", "sand": "#F3E3C8"}}\n', encoding="utf-8")
     extend(d)
     local = dict(good, palette="mint", nodes=good["nodes"][:2] + [dict(good["nodes"][2], shape="queue")], edges=[dict(good["edges"][0], label="go", chip="sand"), dict(good["edges"][1], chip="mint")] + good["edges"][2:])
     assert failed(local) == set() and "a lying cylinder" in build(local) and "#CFF3E6" in build(local)
@@ -547,7 +621,7 @@ def selftest():
       except SystemExit:
         pass
     Path(d, "shapes.jsonl").unlink()
-    Path(d, "palettes.jsonl").write_text('{"id": "p2", "use": "u", "ink": "#111111", "bg": "#FFFFFF", "chips": ["red"]}\n', encoding="utf-8")
+    Path(d, "palettes.jsonl").write_text('{"id": "p2", "use": "u", "ink": "#111111", "bg": "#FFFFFF", "muted": "#777777", "panel": "#EEEEEE", "chips": ["red"]}\n', encoding="utf-8")
     try:
       extend(d)
       raise AssertionError("list chips")

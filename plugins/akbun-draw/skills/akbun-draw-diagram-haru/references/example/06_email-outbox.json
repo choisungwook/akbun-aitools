@@ -1,0 +1,23 @@
+{
+  "palette": "pastel",
+  "layout": "zones",
+  "subject": "A signup service writes emails to an outbox table and a sender delivers only queued rows to the mail provider.",
+  "titles": {"1": "Writes", "2": "Stores", "3": "Delivers"},
+  "nodes": [
+    {"id": "signup", "label": ["Signup"], "role": "Web service", "shape": "box", "zone": 1},
+    {"id": "outbox", "label": ["Outbox"], "role": "Database table", "shape": "table", "zone": 2,
+     "cols": ["Time", "Email", "Status"],
+     "rows": [
+       {"cells": ["08:10", "Welcome", "sent"], "state": "done"},
+       {"cells": ["08:12", "Verify address", "queued"], "state": "live"},
+       {"cells": ["08:15", "Password reset", "queued"], "state": "live"}
+     ]},
+    {"id": "sender", "label": ["Sender"], "role": "Background job", "shape": "box", "zone": 3},
+    {"id": "skip", "label": ["Bounced"], "shape": "box", "muted": true, "zone": 3}
+  ],
+  "edges": [
+    {"from": "signup", "to": "outbox", "kind": "call", "label": "insert row", "step": 1},
+    {"from": "outbox", "to": "sender", "kind": "sync", "label": "read queued", "step": 2},
+    {"from": "sender", "to": "skip", "kind": "blocked", "label": "bounce"}
+  ]
+}
