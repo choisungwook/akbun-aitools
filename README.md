@@ -436,6 +436,7 @@ $akbun-davinciresolve-explainer 이 대본을 akbun 발표 디자인(akbun-prese
 | [akbun-recall](./plugins/akbun-agent-ops/skills/akbun-recall/) | 새 세션에서 이전 작업 맥락을 이어받을 때 |
 | [akbun-reflect](./plugins/akbun-agent-ops/skills/akbun-reflect/) | 세션에서 배운 것을 skill이나 AGENTS.md에 남길 때 |
 | [akbun-agentops-prune-comments](./plugins/akbun-agent-ops/skills/akbun-agentops-prune-comments/) | 문서나 코드와 어긋난 주석을 지울 때 |
+| [akbun-clear-workfiles](./plugins/akbun-agent-ops/skills/akbun-clear-workfiles/) | AI 작업이 남긴 임시 파일·렌더 결과를 지워 디스크가 차지 않게 할 때 |
 
 </details>
 
