@@ -375,6 +375,7 @@ $akbun-davinciresolve-explainer 이 대본을 akbun 발표 디자인(akbun-prese
 |---|---|
 | [akbun-drawio-vpc](./plugins/akbun-draw-architecture/skills/akbun-drawio-vpc/) | AWS VPC 구성을 draw.io에서 고칠 수 있는 다이어그램으로 남길 때 |
 | [akbun-drawio-elb-asg](./plugins/akbun-draw-architecture/skills/akbun-drawio-elb-asg/) | VPC 그림 위에 ELB와 Auto Scaling group, EC2 배치를 draw.io 다이어그램으로 남길 때 |
+| [akbun-drawio-aws](./plugins/akbun-draw-architecture/skills/akbun-drawio-aws/) | 요청·코드·AWS CLI 조회로 파악한 AWS 아키텍처를 공식 Reference Architecture 스타일 draw.io로 남길 때 |
 | [akbun-drawio-db](./plugins/akbun-draw-architecture/skills/akbun-drawio-db/) | VPC subnet에 놓인 DB를 cluster와 instance로 구분해 draw.io 다이어그램으로 남길 때 |
 | [akbun-draw-architecture](./plugins/akbun-draw-architecture/skills/akbun-draw-architecture/) | 시스템 경계와 데이터 흐름을 아키텍처 그림 한 장으로 보여 줄 때 |
 

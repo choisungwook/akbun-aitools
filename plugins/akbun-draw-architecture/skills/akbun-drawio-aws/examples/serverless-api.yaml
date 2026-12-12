@@ -1,0 +1,47 @@
+title: 서버리스 주문 API 구성
+subtitle: API Gateway와 Lambda가 주문을 DynamoDB에 저장하고 이벤트로 후속 처리를 비동기 실행하는 구조
+layout: row
+body:
+  - id: actors
+    group: external
+    label: Client
+    align_y: apigw
+    children:
+      - {id: app, icon: mobile, label: 모바일 앱}
+  - id: cloud
+    group: aws_cloud
+    label: AWS Cloud
+    layout: grid
+    cols: 4
+    gap: 90
+    children:
+      - {id: apigw, icon: api_gateway, label: API Gateway, sub: REST}
+      - {id: order-fn, icon: lambda, label: Lambda, sub: create order}
+      - {id: table, icon: dynamodb, label: DynamoDB, sub: orders}
+      - {empty: true}
+      - {id: cognito, icon: cognito, label: Cognito, sub: user pool}
+      - {id: bus, icon: eventbridge, label: EventBridge, sub: OrderCreated}
+      - {id: queue, icon: sqs, label: SQS, sub: buffer}
+      - {id: worker-fn, icon: lambda, label: Lambda, sub: fulfil order}
+      - {empty: true}
+      - {empty: true}
+      - {empty: true}
+      - {id: receipts, icon: s3, label: S3, sub: receipts}
+overlays:
+  - {id: sync, group: generic, label: 동기 경로, over: [apigw, order-fn, table]}
+  - {id: async, group: generic, label: 비동기 경로, over: [bus, queue, worker-fn, receipts]}
+edges:
+  - {from: app, to: apigw, label: HTTPS + JWT, step: 1}
+  - {from: apigw, to: cognito, label: JWT 검증, dashed: true, step: 2}
+  - {from: apigw, to: order-fn, step: 3}
+  - {from: order-fn, to: table, label: PutItem}
+  - {from: order-fn, to: bus, label: event, step: 4}
+  - {from: bus, to: queue, dashed: true}
+  - {from: queue, to: worker-fn, dashed: true, step: 5}
+  - {from: worker-fn, to: receipts}
+steps:
+  - {n: 1, title: 진입, text: 앱은 API Gateway 하나로만 진입함. JWT는 미리 Cognito에서 발급받음}
+  - {n: 2, title: 인증, text: API Gateway의 Cognito authorizer가 JWT를 검증함}
+  - {n: 3, title: 주문 저장, text: Lambda가 주문을 DynamoDB에 저장함}
+  - {n: 4, title: 이벤트 발행, text: 같은 Lambda가 EventBridge에 OrderCreated를 발행함}
+  - {n: 5, title: 후속 처리, text: SQS가 이벤트를 모아 두고 worker Lambda가 영수증을 S3에 저장함}

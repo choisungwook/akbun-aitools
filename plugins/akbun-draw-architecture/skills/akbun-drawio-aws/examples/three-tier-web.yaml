@@ -1,0 +1,62 @@
+title: 3-tier 웹 서비스 구성
+subtitle: CloudFront와 ALB를 거쳐 웹 서버가 Aurora에 주문을 저장하는 구조
+body:
+  - id: users-box
+    group: external
+    label: 사용자
+    align_x: alb
+    children:
+      - {id: users, icon: users, label: ""}
+  - id: cloud
+    group: aws_cloud
+    label: AWS Cloud
+    layout: column
+    children:
+      - {id: cloudfront, icon: cloudfront, label: CloudFront, sub: WAF · Route 53 alias, align_x: alb}
+      - id: region
+        group: region
+        label: ap-northeast-2
+        layout: row
+        children:
+          - id: vpc
+            group: vpc
+            label: Service VPC 10.0.0.0/16
+            children:
+              - {id: igw, icon: igw, label: Internet Gateway, dock: top, align_x: alb}
+              - id: pub
+                group: public_subnet
+                label: Public subnet ×2 AZ
+                layout: row
+                children:
+                  - {id: alb, icon: alb, label: ALB, sub: internet-facing}
+                  - {id: nat, icon: nat, label: NAT Gateway, sub: ×2 AZ}
+              - id: app
+                group: private_subnet
+                label: App subnet ×2 AZ
+                children:
+                  - {id: web, icon: instance, label: Web server, sub: Auto Scaling ×2 AZ, align_x: alb}
+              - id: data
+                group: private_subnet
+                label: Data subnet ×2 AZ
+                children:
+                  - {id: aurora, icon: aurora, label: Aurora, sub: writer + reader, align_x: alb}
+          - id: regional
+            group: generic
+            label: Regional services
+            layout: column
+            children:
+              - {id: s3, icon: s3, label: S3, sub: static assets}
+              - {id: secrets, icon: secrets_manager, label: Secrets Manager}
+              - {id: cw, icon: cloudwatch, label: CloudWatch}
+edges:
+  - {from: users, to: cloudfront, label: HTTPS, step: 1}
+  - {from: cloudfront, to: igw, label: origin, step: 2}
+  - {from: igw, to: alb}
+  - {from: alb, to: web, step: 3}
+  - {from: web, to: aurora, step: 4}
+  - {from: cloudfront, to: s3, dashed: true, label: static}
+steps:
+  - {n: 1, title: 진입, text: 사용자는 Route 53 alias로 CloudFront에 HTTPS로 접속하고 WAF가 요청을 필터링함}
+  - {n: 2, title: 원본 요청, text: 동적 요청은 Internet Gateway를 지나 ALB 하나로 들어감}
+  - {n: 3, title: 웹 처리, text: ALB가 두 AZ의 Auto Scaling group 웹 서버로 요청을 분산함}
+  - {n: 4, title: 저장, text: 웹 서버는 Aurora writer에 쓰고 reader로 복제됨}

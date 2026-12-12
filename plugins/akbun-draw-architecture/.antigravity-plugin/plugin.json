@@ -1,8 +1,8 @@
 {
   "name": "akbun-draw-architecture",
   "displayName": "akbun Draw Architecture",
-  "version": "1.1.1",
-  "description": "Architecture drawing skills by akbun — AWS VPC draw.io diagrams and flat boundary architecture SVGs",
+  "version": "1.1.2",
+  "description": "Architecture drawing skills by akbun — AWS VPC and AWS Reference Architecture style draw.io diagrams and flat boundary architecture SVGs",
   "author": {
     "name": "akbun",
     "url": "https://github.com/choisungwook"

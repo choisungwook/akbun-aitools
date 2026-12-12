@@ -1,0 +1,93 @@
+title: 멀티 계정 랜딩 존 조직 구조
+subtitle: Control Tower가 OU별 계정과 guardrail을 관리하고 모든 계정의 로그와 보안 결과를 Security OU로 모으는 구조
+body:
+  - id: org
+    group: generic
+    color: "#E7157B"
+    solid: true
+    label: AWS Organizations
+    layout: column
+    gap: 70
+    children:
+      - id: mgmt
+        group: account
+        label: Management account
+        layout: row
+        gap: 60
+        children:
+          - {id: organizations, icon: organizations, label: Organizations, sub: SCP}
+          - {id: control-tower, icon: control_tower, label: Control Tower, sub: Account Factory}
+          - {id: identity-center, icon: identity_center, label: IAM Identity Center, sub: SSO}
+      - id: ous
+        group: generic
+        label: Organizational units
+        layout: row
+        gap: 50
+        children:
+          - id: ou-security
+            group: generic
+            label: "OU: Security"
+            layout: column
+            children:
+              - id: log-archive
+                group: account
+                label: Log Archive account
+                layout: row
+                children:
+                  - {id: log-bucket, icon: s3, label: S3, sub: 중앙 로그}
+              - id: audit
+                group: account
+                label: Audit account
+                layout: row
+                children:
+                  - {id: sechub, icon: security_hub, label: Security Hub}
+                  - {id: guardduty, icon: guardduty, label: GuardDuty}
+          - id: ou-workloads
+            group: generic
+            label: "OU: Workloads"
+            layout: column
+            children:
+              - id: prod
+                group: account
+                label: Prod account
+                layout: row
+                children:
+                  - {id: prod-trail, icon: cloudtrail, label: CloudTrail}
+                  - {id: prod-vpc, icon: vpc, label: Prod VPC}
+              - id: dev
+                group: account
+                label: Dev account
+                layout: row
+                children:
+                  - {id: dev-trail, icon: cloudtrail, label: CloudTrail}
+                  - {id: dev-vpc, icon: vpc, label: Dev VPC}
+          - id: ou-infra
+            group: generic
+            label: "OU: Infrastructure"
+            layout: column
+            children:
+              - id: network
+                group: account
+                label: Network account
+                layout: row
+                children:
+                  - {id: tgw, icon: tgw, label: Transit Gateway}
+                  - {id: dns, icon: resolver, label: Route 53 Resolver}
+              - id: shared
+                group: account
+                label: Shared Services account
+                layout: row
+                children:
+                  - {id: ecr, icon: ecr, label: ECR}
+                  - {id: ssm, icon: ssm, label: Systems Manager}
+edges:
+  - {from: control-tower, to: ous, label: guardrail · SCP, step: 1}
+  - {from: identity-center, to: ous, dashed: true, label: 권한 세트, step: 2}
+  - {from: prod-trail, to: log-bucket, dashed: true, label: logs, step: 3}
+  - {from: prod-vpc, to: tgw, label: attachment, step: 4}
+  - {from: dev-vpc, to: tgw}
+steps:
+  - {n: 1, title: 계정과 guardrail, text: Control Tower Account Factory가 OU마다 계정을 만들고 SCP guardrail을 적용함}
+  - {n: 2, title: 접근, text: 사람은 IAM Identity Center 권한 세트로 각 계정에 접근함}
+  - {n: 3, title: 로그 수집, text: 모든 계정의 CloudTrail 로그가 Log Archive 계정 S3로 수집됨}
+  - {n: 4, title: 네트워크, text: 워크로드 VPC는 Network 계정의 Transit Gateway에 연결됨}

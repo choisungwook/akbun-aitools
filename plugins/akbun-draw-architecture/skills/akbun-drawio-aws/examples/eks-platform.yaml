@@ -1,0 +1,75 @@
+title: EKS 기반 서비스 플랫폼 구성
+subtitle: ALB가 managed node group으로 트래픽을 보내고 노드가 ECR 이미지와 Aurora를 사용하는 구조
+body:
+  - id: users-box
+    group: external
+    label: 서비스 사용자
+    align_x: alb
+    children:
+      - {id: users, icon: users, label: ""}
+  - id: main
+    group: layout
+    layout: row
+    gap: 60
+    children:
+      - id: cloud
+        group: aws_cloud
+        label: AWS Cloud
+        layout: column
+        children:
+          - id: region
+            group: region
+            label: ap-northeast-2
+            layout: row
+            children:
+              - id: vpc
+                group: vpc
+                label: EKS VPC 10.20.0.0/16
+                children:
+                  - {id: igw, icon: igw, label: Internet Gateway, dock: top, align_x: alb}
+                  - id: pub
+                    group: public_subnet
+                    label: Public subnet ×2 AZ
+                    layout: row
+                    children:
+                      - {id: alb, icon: alb, label: ALB, sub: AWS Load Balancer Controller}
+                      - {id: nat, icon: nat, label: NAT Gateway, sub: ×2 AZ}
+                  - id: nodes
+                    group: private_subnet
+                    label: Private subnet ×2 AZ
+                    children:
+                      - {id: node, icon: instance, label: Managed node group, sub: 4 nodes · pods, align_x: alb}
+                  - id: data
+                    group: private_subnet
+                    label: Data subnet ×2 AZ
+                    children:
+                      - {id: db, icon: aurora, label: Aurora, sub: writer + reader, align_x: alb}
+              - id: managed
+                group: generic
+                label: AWS managed
+                layout: column
+                children:
+                  - {id: eks, icon: eks, label: EKS control plane}
+                  - {id: ecr, icon: ecr, label: ECR, sub: container images}
+                  - {id: s3, icon: s3, label: S3, sub: app data}
+                  - {id: cw, icon: cloudwatch, label: CloudWatch, sub: Container Insights}
+      - id: ops-box
+        group: external
+        label: 운영자
+        align_y: eks
+        children:
+          - {id: dev, icon: client, label: kubectl}
+edges:
+  - {from: users, to: igw, label: HTTPS, step: 1}
+  - {from: igw, to: alb}
+  - {from: alb, to: node, step: 2}
+  - {from: dev, to: eks, label: kubectl, step: 3}
+  - {from: eks, to: node, dashed: true, label: schedule, step: 4}
+  - {from: node, to: ecr, dashed: true, label: pull}
+  - {from: node, to: db, step: 5}
+steps:
+  - {n: 1, title: 서비스 요청, text: 사용자 요청이 Internet Gateway를 지나 ALB에 도달함}
+  - {n: 2, title: 파드 전달, text: ALB가 AWS Load Balancer Controller가 만든 target group으로 두 AZ의 파드에 요청을 분산함}
+  - {n: 3, title: 클러스터 관리, text: 운영자는 kubectl로 EKS API endpoint에 배포를 요청함}
+  - {n: 4, title: 스케줄과 이미지, text: control plane이 노드에 파드를 배치하고 노드는 ECR에서 이미지를 받음}
+  - {n: 5, title: 데이터 저장, text: 파드는 Aurora writer에 쓰고 reader로 복제됨}
