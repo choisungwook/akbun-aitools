@@ -1,4 +1,4 @@
-# collage 장면 파일
+# 기존 장면 전용 · collage 장면 파일
 
 collage 장면은 `scene.py` 한 파일에 `Scene` 호출만 쓴다. `import`는 쓰지 않는다. `scripts/collage.py`가 이 파일을 읽어 검사·스케치·렌더를 한다. 좌표는 1920x1080 화면 기준 px이고 물체의 가운데를 가리킨다. 시간은 초다. 파일 경로는 장면 파일 기준이고, 여러 장면이 같이 쓰는 소재는 `<작업 폴더>/hanji/assets/`에 두고 `../assets/<id>.png`로 적는다. 파일이 아직 없으면 자리표시로 그려지고 검사·스케치는 그대로 돈다. skill의 `examples/collage-handle`은 혼자 돌도록 장면 폴더 안 `assets/`를 쓴다. 아래는 장면 파일의 시작이다.
 

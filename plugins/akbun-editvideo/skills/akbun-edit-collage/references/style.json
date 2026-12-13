@@ -1,5 +1,37 @@
 {
-  "id": "hanji",
+  "id": "collage",
+  "editorial": {
+    "concept": "저채도 단색 바탕, 거친 사진 오림과 다른 깊이의 망점, 발화에 맞춰 움직이는 강조색으로 질문을 푸는 편집.",
+    "paper": "#E5E3DA",
+    "sheet": "#FFFCF3",
+    "muted": "#CCC4B4",
+    "ink": "#181818",
+    "gray": "#57534B",
+    "red": "#C6351D",
+    "blue": "#194E93",
+    "yellow": "#FFCD32",
+    "sky": "#A2D2E4",
+    "grain": 0,
+    "headline": "heavy",
+    "copy": "tape",
+    "quote": "title",
+    "size": {
+      "headline": 86,
+      "deck": 41,
+      "body": 56,
+      "note": 36,
+      "caption": 64
+    },
+    "subtitle": {
+      "fill": "#FFFFFF",
+      "ink": "#151617",
+      "edge": 4.5,
+      "spread": 12,
+      "sigma": 6,
+      "opacity": 0.88,
+      "dy": 6
+    }
+  },
   "concept": "구겨진 회색 종이 위에 흑백 망점 사진 오림을 한 장씩 올리는 신문 콜라주. 색은 금색과 코발트 두 가지만 강조에 쓴다.",
   "canvas": {"width": 1920, "height": 1080, "fps": 30},
   "colors": {
@@ -24,6 +56,7 @@
     }
   },
   "fonts": {
+    "heavy": {"file": "Pretendard-Black.otf", "url": "https://raw.githubusercontent.com/orioncactus/pretendard/main/packages/pretendard/dist/public/static/Pretendard-Black.otf", "license": "SIL OFL"},
     "title": {"file": "NanumMyeongjo-ExtraBold.ttf", "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/nanummyeongjo/NanumMyeongjo-ExtraBold.ttf", "size": 124, "license": "SIL OFL"},
     "caption": {"file": "NanumGothicCoding-Bold.ttf", "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/nanumgothiccoding/NanumGothicCoding-Bold.ttf", "size": 52, "license": "SIL OFL"},
     "tape": {"file": "Pretendard-Bold.otf", "url": "https://raw.githubusercontent.com/orioncactus/pretendard/main/packages/pretendard/dist/public/static/Pretendard-Bold.otf", "size": 44, "license": "SIL OFL", "look": "collage"},
