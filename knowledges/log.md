@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-14
+
+* **Created**: akbun-writing-outsider writes a long outsider-observation list post from the user's notes: one title line ending in a colon (speaker, subject, "surprised"), 15 to 22 `•` items of 3 to 5 sentences (a short verdict first, then two or more of scene, contrast with the speaker's old baseline, and a change in the speaker's thinking), and two closing paragraphs (admitting how little was seen, then addressing insiders for whom the list is ordinary); first person `-다` voice, no exclamation marks, headings, bold, links or hashtags, nothing invented beyond the notes; self-review counts items and points to the akbun-writing-humanize rule files; three evals (on-prem to AWS, a month in Jeju, first conference talk) run with fresh-context agents; akbun-writing 1.1.1. 결정 없음: 새 skill 추가뿐이고 삭제로 되돌릴 수 있음.
+
 ## 2026-12-12
 
 * **Created**: akbun-clear-workfiles lists files AI work sessions leave behind, biggest first, and deletes only the ones the user picks so the disk does not fill up: Claude Code temp session folders (`/private/tmp/claude-<uid>/`, `$TMPDIR/claude-<uid>/`, extra roots via `CLEAR_WORKFILES_TMP_ROOTS`) untouched for 24 hours by default, so the live session is skipped, and untracked git-ignored paths of a given repo except `.venv`, `venv`, `node_modules`, `.env`, `.git`; `delete` rebuilds the candidate list and removes only an exact candidate (no `..`, no parent of a candidate, no live session, symlinks removed as links), reporting `refused` and `failed` paths; deletion is permanent because the Trash frees no space; stdlib only with `--selftest`; akbun-agent-ops 1.1.1. 결정 없음: 새 skill 추가뿐이고 삭제로 되돌릴 수 있음.

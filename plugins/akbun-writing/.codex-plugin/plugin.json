@@ -1,6 +1,6 @@
 {
   "name": "akbun-writing",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Writing, review, and blog support skills by akbun",
   "author": {
     "name": "akbun",
@@ -32,6 +32,7 @@
     "defaultPrompt": [
       "Write a Korean technical blog post in akbun's style",
       "Write an akbun-style study post driven by questions",
+      "이 메모로 처음 겪은 사람이 놀란 점 목록 글을 써줘 (akbun-writing-outsider)",
       "Correct terminology and factual errors in this Korean technical document without changing its structure or style",
       "Convert this Obsidian markdown post for publishing",
       "이 글에서 AI 티 나는 표현과 맞춤법을 고쳐줘 (akbun-writing-humanize)",
