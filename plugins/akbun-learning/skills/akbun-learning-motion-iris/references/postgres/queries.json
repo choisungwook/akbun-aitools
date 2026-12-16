@@ -1,0 +1,11 @@
+{
+  "select": "SELECT id, qty FROM orders;",
+  "where": "SELECT id, qty FROM orders WHERE qty >= 3;",
+  "index": "SELECT name FROM users WHERE id = 2042;",
+  "join": "SELECT o.id, d.name FROM orders o JOIN drinks d ON o.drink_id = d.id;",
+  "multi1": "SELECT name FROM drinks WHERE id = 2;",
+  "multi2": "SELECT sum(qty) FROM orders WHERE drink_id = 2;",
+  "sub": "SELECT name FROM drinks WHERE id = (SELECT drink_id FROM orders WHERE id = 4);",
+  "union": "SELECT id FROM orders WHERE qty >= 3 UNION ALL SELECT id FROM orders WHERE drink_id = 2;",
+  "insert": "INSERT INTO orders (id, drink_id, qty) VALUES (7, 2, 3);"
+}

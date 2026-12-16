@@ -256,15 +256,6 @@ explainer 스킬들과 [공통 Resolve 구현](../plugins/akbun-editvideo/skills
 | 코드 카드 | 터미널 창 모양 레이어. 첫 줄은 `$ cat <php 파일 이름>`, 그 아래는 실제 파일에서 뽑은 줄만 쓰고 건너뛴 자리는 `...`로 표시한다. 코드 글자는 D2Coding 29px(기본 24px의 1.2배). |
 | 펀치 인 | 장면의 핵심 순간에 강조 대상 중심으로 화면 전체를 0.2초 만에 1.3~1.8배 확대하는 움직임. 장면당 한 번까지이고, 확대한 대상이 자막 자리(y 860)를 덮지 않는 배율까지만 쓴다. |
 
-## 입체 모형 설명(akbun-davinciresolve-explainer-garnet)
-
-[akbun-davinciresolve-explainer-garnet](../plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer-garnet/SKILL.md)은 [akbun-draw-motion-garnet](../plugins/akbun-draw/skills/akbun-draw-motion-garnet/SKILL.md)의 출력 폴더를 사용한다.
-
-| 용어 | 뜻 |
-|---|---|
-| 분해도 | 결합한 부품을 떨어뜨려 내부 구조와 관계를 보이는 그림. 논리 모형에서 거리는 실제 물리적 간격을 뜻하지 않는다. |
-| 글자 표 | 투명 그림과 따로 보관하는 문구, 글꼴, 좌표와 등장 프레임 정보. Text+를 만들 때 사용한다. |
-
 ## 덱 움직임(akbun-edit-deck-motion)
 
 [akbun-edit-deck-motion](../plugins/akbun-editvideo/skills/akbun-edit-deck-motion/SKILL.md)에서 사용하는 용어다.

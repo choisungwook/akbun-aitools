@@ -2,7 +2,7 @@
 
 ## 2026-12-16
 
-* **Created**: Garnet adds offline rotating 3D lessons and motion artwork (akbun-draw 1.2.3) with a Text+ timeline companion (akbun-editvideo 1.3.20). 결정 없음: 기존 렌더러와 타임라인 규약을 그대로 쓰는 독립 스킬 추가.
+* **Created**: akbun-learning-motion-iris in akbun-learning 1.2.7 builds a single offline HTML lesson and optional chaptered video from the same component operations. The PostgreSQL example traces queries against measured plans and rows. 결정 없음: 기존 공개 인터페이스를 바꾸지 않는 독립 학습 예제와 도구 추가.
 
 ## 2026-12-12
 
