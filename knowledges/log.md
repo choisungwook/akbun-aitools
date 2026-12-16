@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-16
+
+* **Created**: Garnet adds offline rotating 3D lessons and motion artwork (akbun-draw 1.2.3) with a Text+ timeline companion (akbun-editvideo 1.3.20). 결정 없음: 기존 렌더러와 타임라인 규약을 그대로 쓰는 독립 스킬 추가.
+
 ## 2026-12-12
 
 * **Created**: akbun-clear-workfiles lists files AI work sessions leave behind, biggest first, and deletes only the ones the user picks so the disk does not fill up: Claude Code temp session folders (`/private/tmp/claude-<uid>/`, `$TMPDIR/claude-<uid>/`, extra roots via `CLEAR_WORKFILES_TMP_ROOTS`) untouched for 24 hours by default, so the live session is skipped, and untracked git-ignored paths of a given repo except `.venv`, `venv`, `node_modules`, `.env`, `.git`; `delete` rebuilds the candidate list and removes only an exact candidate (no `..`, no parent of a candidate, no live session, symlinks removed as links), reporting `refused` and `failed` paths; deletion is permanent because the Trash frees no space; stdlib only with `--selftest`; akbun-agent-ops 1.1.1. 결정 없음: 새 skill 추가뿐이고 삭제로 되돌릴 수 있음.

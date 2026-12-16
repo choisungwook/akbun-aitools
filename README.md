@@ -260,9 +260,9 @@ CLAUDE_CONFIG_DIR="$CLAUDE_DIR" claude plugin uninstall akbun-session-meter@akbu
 
 <sub><a href="./plugins/akbun-draw/skills/akbun-draw-folk/SKILL.md"><code>akbun-draw-folk</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-camera/SKILL.md"><code>akbun-draw-camera</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-recap-nuri/SKILL.md"><code>akbun-draw-recap-nuri</code></a></sub>
 
-<a href="./plugins/akbun-draw/skills/akbun-draw-crumb/SKILL.md"><img src="./imgs/akbun-draw-crumb.jpg" width="33.33%" align="top" alt="akbun-draw-crumb"></a><a href="./plugins/akbun-draw/skills/akbun-draw-codeblock/SKILL.md"><img src="./imgs/akbun-draw-codeblock.png" width="33.33%" align="top" alt="akbun-draw-codeblock"></a>
+<a href="./plugins/akbun-draw/skills/akbun-draw-crumb/SKILL.md"><img src="./imgs/akbun-draw-crumb.jpg" width="33.33%" align="top" alt="akbun-draw-crumb"></a><a href="./plugins/akbun-draw/skills/akbun-draw-codeblock/SKILL.md"><img src="./imgs/akbun-draw-codeblock.png" width="33.33%" align="top" alt="akbun-draw-codeblock"></a><a href="./plugins/akbun-draw/skills/akbun-draw-motion-garnet/SKILL.md"><img src="./imgs/akbun-draw-motion-garnet.jpg" width="33.33%" align="top" alt="akbun-draw-motion-garnet"></a>
 
-<sub><a href="./plugins/akbun-draw/skills/akbun-draw-crumb/SKILL.md"><code>akbun-draw-crumb</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-codeblock/SKILL.md"><code>akbun-draw-codeblock</code></a></sub>
+<sub><a href="./plugins/akbun-draw/skills/akbun-draw-crumb/SKILL.md"><code>akbun-draw-crumb</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-codeblock/SKILL.md"><code>akbun-draw-codeblock</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-motion-garnet/SKILL.md"><code>akbun-draw-motion-garnet</code></a></sub>
 
 ### akbun-draw-architecture 예시
 
@@ -289,6 +289,10 @@ CLAUDE_CONFIG_DIR="$CLAUDE_DIR" claude plugin uninstall akbun-session-meter@akbu
 <a href="./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/SKILL.md"><img src="./imgs/akbun-davinciresolve-explainer.gif" width="33.33%" align="top" alt="akbun-davinciresolve-explainer"></a><a href="./plugins/akbun-editvideo/skills/akbun-davinciresolve-motion-stamp/SKILL.md"><img src="./imgs/akbun-davinciresolve-motion-stamp.jpg" width="33.33%" align="top" alt="akbun-davinciresolve-motion-stamp"></a><a href="./plugins/akbun-editvideo/skills/akbun-edit-terminal-typing/SKILL.md"><img src="./imgs/akbun-edit-terminal-typing.jpg" width="33.33%" align="top" alt="akbun-edit-terminal-typing"></a>
 
 <sub><a href="./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/SKILL.md"><code>akbun-davinciresolve-explainer</code></a> · <a href="./plugins/akbun-editvideo/skills/akbun-davinciresolve-motion-stamp/SKILL.md"><code>akbun-davinciresolve-motion-stamp</code></a> · <a href="./plugins/akbun-editvideo/skills/akbun-edit-terminal-typing/SKILL.md"><code>akbun-edit-terminal-typing</code></a></sub>
+
+<a href="./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer-garnet/SKILL.md"><img src="./imgs/akbun-davinciresolve-explainer-garnet.jpg" width="33.33%" align="top" alt="akbun-davinciresolve-explainer-garnet"></a>
+
+<sub><a href="./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer-garnet/SKILL.md"><code>akbun-davinciresolve-explainer-garnet</code></a></sub>
 
 ### explainer 색 조합과 외부 디자인
 
@@ -335,6 +339,7 @@ $akbun-davinciresolve-explainer 이 대본을 akbun 발표 디자인(akbun-prese
 
 | skill | 이럴 때 쓰세요 |
 |---|---|
+| [akbun-draw-motion-garnet](./plugins/akbun-draw/skills/akbun-draw-motion-garnet/) | 입체 모형을 분해하고 부품 간 흐름을 학습 HTML이나 영상으로 설명할 때 |
 | [akbun-draw-motion-doodle](./plugins/akbun-draw/skills/akbun-draw-motion-doodle/) | 흰 종이 낙서 캐릭터가 연기하는 짧은 모션그래픽이 필요할 때 |
 | [akbun-draw-code-window-lilac](./plugins/akbun-draw/skills/akbun-draw-code-window-lilac/) | 코드를 한 줄씩 타이핑하며 짚어 주는 영상 장면이 필요할 때 |
 | [akbun-draw-code-nari](./plugins/akbun-draw/skills/akbun-draw-code-nari/) | 터미널·AI 도구 화면 녹화에 화살표·라벨을 붙여 짚는 영상 장면이 필요할 때 |
@@ -462,6 +467,7 @@ $akbun-davinciresolve-explainer 이 대본을 akbun 발표 디자인(akbun-prese
 | [akbun-davinciresolve-make-subtitle](./plugins/akbun-editvideo/skills/akbun-davinciresolve-make-subtitle/) | 영상에 자막·챕터 제목을 넣거나 같은 모양의 자막을 다시 쓰고 싶을 때 |
 | [davinciresolve-youtube-shorts](./plugins/akbun-editvideo/skills/davinciresolve-youtube-shorts/) | 긴 영상에서 세로 Shorts를 뽑아 렌더·업로드할 때 |
 | [davinciresolve-style-project](./plugins/akbun-editvideo/skills/davinciresolve-style-project/) | 프로젝트 과정을 기록하는 diary형 영상의 편집 기준이 필요할 때 |
+| [akbun-davinciresolve-explainer-garnet](./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer-garnet/) | 입체 모형의 설명 문구를 Resolve에서 직접 고쳐야 할 때 |
 | [akbun-davinciresolve-explainer-dark-diagram](./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer-dark-diagram/) | 어두운 다이어그램 설명 영상을 만들고 내 녹음에 맞출 때 |
 | [akbun-davinciresolve-explainer](./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/) | 대본을 그림이 자막에 맞춰 튀어나오는 설명 영상으로 만들고, 색 조합·도형 스타일을 골라 쓰고 싶을 때 |
 | [akbun-davinciresolve-motion-stamp](./plugins/akbun-editvideo/skills/akbun-davinciresolve-motion-stamp/) | 내레이션 영상의 사진 컷을 숫자·키워드 모션그래픽으로 바꿀 때 |

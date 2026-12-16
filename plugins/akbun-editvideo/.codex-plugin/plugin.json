@@ -1,6 +1,6 @@
 {
   "name": "akbun-editvideo",
-  "version": "1.3.19",
+  "version": "1.3.20",
   "description": "Video editing skills for DaVinci Resolve — explainer and motion scenes (deck motion, page tours, quote cards, motion stamps), subtitles and chapter markers, narration cleanup, saturation top-up on a labeled SAT node, project style guide and vertical YouTube Shorts",
   "author": {
     "name": "akbun",
@@ -37,6 +37,7 @@
     "privacyPolicyURL": "https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement",
     "termsOfServiceURL": "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service",
     "defaultPrompt": [
+      "입체 부품 설명을 Resolve에서 Text+로 고칠 수 있게 만들어줘 (akbun-davinciresolve-explainer-garnet)",
       "이 발표 덱 렌더 폴더를 단계마다 자막에 맞춰 움직이는 설명 영상 편집본으로 만들어줘 (akbun-edit-deck-motion)",
       "이 내레이션 타임라인에 레퍼런스 영상 스타일로 숫자 타일·칩·도장 모션그래픽을 넣어줘. 배치는 장면마다 내용에 맞게 정하고 효과음도 같이 (akbun-davinciresolve-motion-stamp)",
       "이 대본을 설명 영상으로 만들어줘. fiery-ocean 색으로 그림이 자막에 맞춰 튀어나오게 (akbun-davinciresolve-explainer)",

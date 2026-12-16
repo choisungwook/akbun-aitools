@@ -4,7 +4,7 @@ title: akbun-editvideo
 description: "Video editing skills for DaVinci Resolve — explainer and motion scenes (deck motion, page tours, quote cards, motion stamps, hanji paper-collage scenes, docflip official-doc page turns, newsprint official-doc newspaper clippings with match cuts, terminal-typing command scenes), subtitles and chapter markers, narration cleanup, saturation top-up on a labeled SAT node, project style guide and vertical YouTube Shorts"
 resource: ../../plugins/akbun-editvideo/
 tags: [plugin]
-generated: { by: claude-code/claude-opus-5-5, at: "2026-12-10T14:00:00Z" }
+generated: { by: codex, at: 2026-12-16T12:30:00Z }
 stale_after: 2027-02-13T00:00:00Z
 sources:
   - id: manifest
@@ -22,6 +22,7 @@ Video editing skills for DaVinci Resolve — explainer and motion scenes (deck m
 ## Where
 
 - Skills: [plugins/akbun-editvideo/skills/](../../plugins/akbun-editvideo/skills/)
+- [akbun-davinciresolve-explainer-garnet](../../plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer-garnet/SKILL.md) — imports Garnet artwork and text metadata into a new Fusion timeline using the shared explainer conventions.
 - Three manifests (`.claude-plugin`, `.codex-plugin`, `.antigravity-plugin`), same `version`. Rules: [plugin-versioning](../policies/plugin-versioning.md)
 - Skill list and when to use each: README `## plugin 목록` → `### akbun-editvideo` table (source of truth)[^readme]
 - Deck motion: `akbun-edit-deck-motion` adds only motion and timing to a design source render folder (ADR 0010 contract); interpolation lives only in its `scripts/motion.js`, timing only in `scripts/motion.py`
