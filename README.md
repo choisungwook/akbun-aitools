@@ -260,9 +260,9 @@ CLAUDE_CONFIG_DIR="$CLAUDE_DIR" claude plugin uninstall akbun-session-meter@akbu
 
 <sub><a href="./plugins/akbun-draw/skills/akbun-draw-folk/SKILL.md"><code>akbun-draw-folk</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-camera/SKILL.md"><code>akbun-draw-camera</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-recap-nuri/SKILL.md"><code>akbun-draw-recap-nuri</code></a></sub>
 
-<a href="./plugins/akbun-draw/skills/akbun-draw-crumb/SKILL.md"><img src="./imgs/akbun-draw-crumb.jpg" width="33.33%" align="top" alt="akbun-draw-crumb"></a><a href="./plugins/akbun-draw/skills/akbun-draw-codeblock/SKILL.md"><img src="./imgs/akbun-draw-codeblock.png" width="33.33%" align="top" alt="akbun-draw-codeblock"></a>
+<a href="./plugins/akbun-draw/skills/akbun-draw-crumb/SKILL.md"><img src="./imgs/akbun-draw-crumb.jpg" width="33.33%" align="top" alt="akbun-draw-crumb"></a><a href="./plugins/akbun-draw/skills/akbun-draw-codeblock/SKILL.md"><img src="./imgs/akbun-draw-codeblock.png" width="33.33%" align="top" alt="akbun-draw-codeblock"></a><a href="./plugins/akbun-draw/skills/akbun-draw-iris/SKILL.md"><img src="./imgs/akbun-draw-iris.jpg" width="33.33%" align="top" alt="쿼리가 PostgreSQL 내부에서 처리되는 과정"></a>
 
-<sub><a href="./plugins/akbun-draw/skills/akbun-draw-crumb/SKILL.md"><code>akbun-draw-crumb</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-codeblock/SKILL.md"><code>akbun-draw-codeblock</code></a></sub>
+<sub><a href="./plugins/akbun-draw/skills/akbun-draw-crumb/SKILL.md"><code>akbun-draw-crumb</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-codeblock/SKILL.md"><code>akbun-draw-codeblock</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-iris/SKILL.md"><code>akbun-draw-iris</code></a></sub>
 
 ### akbun-draw-architecture 예시
 
@@ -307,12 +307,6 @@ CLAUDE_CONFIG_DIR="$CLAUDE_DIR" claude plugin uninstall akbun-session-meter@akbu
 $akbun-davinciresolve-explainer 이 대본을 fiery-ocean 색으로 만들어줘.
 $akbun-davinciresolve-explainer 이 대본을 akbun 발표 디자인(akbun-presentation 토큰)으로 만들어줘.
 ```
-
-### akbun-learning 예시
-
-<a href="./plugins/akbun-learning/skills/akbun-learning-motion-iris/SKILL.md"><img src="./imgs/akbun-learning-motion-iris.jpg" alt="쿼리를 처리하는 PostgreSQL 부품과 연결선" width="33.33%" align="top"></a>
-
-<sub><a href="./plugins/akbun-learning/skills/akbun-learning-motion-iris/SKILL.md"><code>akbun-learning-motion-iris</code></a></sub>
 
 ## plugin 목록
 
@@ -366,6 +360,7 @@ $akbun-davinciresolve-explainer 이 대본을 akbun 발표 디자인(akbun-prese
 | [akbun-draw-template-cartoon](./plugins/akbun-draw/skills/akbun-draw-template-cartoon/) | 쓰던 그림체 그대로 4컷 만화·인스타툰·유튜브 커뮤니티 만화를 만들 때 |
 | [akbun-draw-template-cartoon-maru](./plugins/akbun-draw/skills/akbun-draw-template-cartoon-maru/) | 짧은 일상 이야기를 말풍선 연출이 살아 있는 세로 인스타툰 캐러셀로 만들 때 |
 | [akbun-draw-animation-dami](./plugins/akbun-draw/skills/akbun-draw-animation-dami/) | 짧은 이야기를 회화풍 세로 애니메이션 쇼츠로 만들 때 |
+| [akbun-draw-iris](./plugins/akbun-draw/skills/akbun-draw-iris/) | 주제나 자료 폴더에서 원리를 조사하고 조건을 바꿔 가며 배우는 HTML을 만들 때 |
 | [akbun-draw-learning-mono](./plugins/akbun-draw/skills/akbun-draw-learning-mono/) | 논문·학습 자료를 흑백 16:9 학습 이미지와 대본으로 바꿀 때 |
 | [akbun-draw-recap-nuri](./plugins/akbun-draw/skills/akbun-draw-recap-nuri/) | 글·스크린샷·표를 거부감 없이 끝까지 읽히는 밝은 요약 카드 이미지로 정리할 때 |
 | [akbun-draw-thumbnail-retro](./plugins/akbun-draw/skills/akbun-draw-thumbnail-retro/) | IT·여행 글과 영상의 썸네일을 레트로 포스터처럼 만들고 싶을 때 |
@@ -405,12 +400,11 @@ $akbun-davinciresolve-explainer 이 대본을 akbun 발표 디자인(akbun-prese
 
 ### akbun-learning
 
-<details><summary>개념 학습, 3D 동작 원리, 영상 대본, 발음, Anki</summary>
+<details><summary>개념 학습, 영상 대본, 발음, Anki</summary>
 
 | skill | 이럴 때 쓰세요 |
 |---|---|
 | [akbun-driven-learning](./plugins/akbun-learning/skills/akbun-driven-learning/) | 내가 이해한 내용을 확인받으며 개념을 파고들 때 |
-| [akbun-learning-motion-iris](./plugins/akbun-learning/skills/akbun-learning-motion-iris/) | 복잡한 시스템을 입체로 분해하고 입력에 따라 부품이 상호작용하는 과정을 HTML로 학습할 때 |
 | [akbun-describe-youtube-transcript](./plugins/akbun-learning/skills/akbun-describe-youtube-transcript/) | 유튜브 영상의 말을 한국어 대본으로 옮겨 읽고 싶을 때 |
 | [akbun-describe-twitter-transcript](./plugins/akbun-learning/skills/akbun-describe-twitter-transcript/) | x.com 영상 내용을 대본으로 정리하고 싶을 때 |
 | [akbun-learning-english](./plugins/akbun-learning/skills/akbun-learning-english/) | 영어 문장의 발음과 끊어 읽기를 익힐 때 |

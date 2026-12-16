@@ -1,4 +1,4 @@
-import lesson from 'iris-lesson'
+import lesson from '../references/postgres/lesson.js'
 import { stage } from './stage.js'
 import { clamp, stamp } from './math.js'
 import { get, notebook } from './notebook.js'
@@ -207,14 +207,16 @@ function run() {
   }
   seek.oninput = () => {
     pause()
-    variant = undefined
     time = Number(seek.value)
-    rest = false
+    const { start, stop, end } = frame.shot
+    if (time < start || time >= end) variant = undefined
+    rest = !!variant && time >= stop
     detail.hidden = true
     draw()
   }
   document.onkeydown = (e) => {
     if (book.panel.open || e.metaKey || e.altKey || e.ctrlKey) return
+    if (e.key === ' ' && e.target instanceof HTMLButtonElement) return
     if (e.target === seek && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return
     const key = e.key.toLowerCase()
     const shortcuts = {
@@ -298,6 +300,7 @@ Promise.allSettled([...document.fonts].map((face) => face.load())).then(() => {
     document.body.classList.add('capture')
     player.resize(innerWidth, innerHeight)
     player.show(0)
-    window.iris = player
+    const { seconds, chapters } = player.graph
+    window.iris = { ...player, canvas, seconds, chapters }
   } else run()
 })

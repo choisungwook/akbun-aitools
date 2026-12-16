@@ -2,7 +2,7 @@
 
 ## 2026-12-16
 
-* **Created**: akbun-learning-motion-iris in akbun-learning 1.2.7 builds a single offline HTML lesson and optional chaptered video from the same component operations. The PostgreSQL example traces queries against measured plans and rows. 결정 없음: 기존 공개 인터페이스를 바꾸지 않는 독립 학습 예제와 도구 추가.
+* **Created**: [akbun-draw-iris](../plugins/akbun-draw/skills/akbun-draw-iris/SKILL.md) in akbun-draw 1.2.3 puts source research before AI-designed interactive lessons, with layout-independent HTML checks and MP4 export. PostgreSQL remains a reproducible example. Loupe lists its tools as a YAML array for Antigravity. 결정 없음: 미배포 시안을 독립 스킬 하나로 정리하고 기존 에이전트 권한은 유지함.
 
 ## 2026-12-12
 

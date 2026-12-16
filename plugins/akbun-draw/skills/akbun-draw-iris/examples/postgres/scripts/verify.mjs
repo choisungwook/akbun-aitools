@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { openBrowser, capture } from './browser.mjs'
+import { openBrowser, capture } from '../../../scripts/browser.mjs'
 
-const source = process.argv[2] || 'iris.html'
+const source = process.argv[2] || 'query-lab.html'
 
 async function frames(browser) {
-  const page = await capture(browser, source, 1280, 720)
+  const { page } = await capture(browser, source, 1280, 720)
   const result = await page.evaluate(() => {
     const player = window.iris
     const { graph } = player
@@ -38,12 +38,44 @@ async function frames(browser) {
       actions,
       legs,
       frames: count,
+      experiments: graph.shots
+        .filter((s) => s.exercise)
+        .map((s) => ({
+          chapter: s.c,
+          name: s.exercise.options[0][1],
+          start: s.start,
+          stop: s.stop,
+          end: s.end,
+          expected: s.exercise.select(s.exercise.options[0][0]).result.split('\n').at(-1),
+        })),
       refs: Object.keys(player.lesson.shelf || {}).length,
       stop: graph.shots[0].stop,
     }
   })
   await page.close()
   return result
+}
+
+async function seek(page, time) {
+  await page.locator('#seek').evaluate((slider, value) => {
+    slider.value = value
+    slider.dispatchEvent(new Event('input'))
+  }, time)
+}
+
+async function tryChange(page, example) {
+  await page.locator('#chapters button').nth(example.chapter).click()
+  await page.locator('#practice').click()
+  await page.getByRole('button', { name: example.name, exact: true }).click()
+  for (const offset of [0, -0.1, 0.1]) {
+    await seek(page, example.stop + offset)
+    assert.ok((await page.locator('#summary').textContent()).includes(example.expected))
+  }
+  await page.locator('#play').click()
+  const elapsed = Number(await page.locator('#seek').inputValue()) - example.start
+  assert.ok(elapsed >= -0.01 && elapsed < 1, '실험 재생은 같은 장면에서 시작합니다.')
+  await seek(page, example.end + 0.1)
+  assert.ok(!(await page.locator('#summary').textContent()).includes(example.expected))
 }
 
 async function exercise(browser, viewport, result) {
@@ -68,8 +100,14 @@ async function exercise(browser, viewport, result) {
     assert.equal(await page.locator('body').evaluate((e) => e.scrollWidth), viewport.width)
     await page.locator('#notes').click()
     assert.ok((await page.locator('#paper').innerText()).trim().length)
+    if (i === 0) {
+      await page.locator('#paper button').first().press('Enter')
+      assert.ok(await page.locator('dialog').isVisible(), '키보드로 답하면 해설이 사라집니다.')
+      assert.match(await page.locator('#paper [aria-live]').innerText(), /맞습니다/)
+    }
     await page.keyboard.press('Escape')
   }
+  for (const example of result.experiments) await tryChange(page, example)
   if (result.refs) {
     await page.locator('#sources').click()
     assert.equal(await page.locator('#paper a').count(), result.refs)
@@ -89,12 +127,10 @@ async function exercise(browser, viewport, result) {
   assert.ok(original !== (await image()), '회전하지 않음')
   await page.locator('#home').click()
   assert.ok(original === (await image()), '시점 복원 실패')
-  await page.locator('#rate').click()
+  await page.locator('#rate').press('Space')
   assert.notEqual(await page.locator('#rate').textContent(), '1×')
-  await page.locator('#seek').evaluate((s, v) => {
-    s.value = v
-    s.dispatchEvent(new Event('input'))
-  }, result.stop - 0.17)
+  assert.equal(await page.locator('#play').getAttribute('aria-label'), '재생')
+  await seek(page, result.stop - 0.17)
   if (await page.locator('#mode').isVisible()) {
     await page.locator('#mode').click()
     await page.locator('#play').click()
@@ -111,7 +147,7 @@ async function exercise(browser, viewport, result) {
 await openBrowser(async (browser) => {
   const result = await frames(browser)
   console.log(JSON.stringify(result))
-  const large = await capture(browser, source, 3840, 2160)
+  const { page: large } = await capture(browser, source, 3840, 2160)
   await large.close()
   console.log('3840×2160 capture OK')
   for (const viewport of [

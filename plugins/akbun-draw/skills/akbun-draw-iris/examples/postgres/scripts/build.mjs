@@ -7,11 +7,9 @@ const root = fileURLToPath(new URL('../', import.meta.url))
 const read = (p) => readFile(join(root, p), 'utf8')
 const require = createRequire(join(process.cwd(), 'package.json'))
 const { build } = require('esbuild')
-const topic = resolve(process.argv[2] || join(root, 'references/postgres/lesson.js'))
-const dest = resolve(process.argv[3] || 'iris.html')
+const dest = resolve(process.argv[2] || 'query-lab.html')
 const files = await build({
   entryPoints: [join(root, 'player/main.js')],
-  alias: { 'iris-lesson': topic },
   nodePaths: [resolve('node_modules')],
   bundle: true,
   write: false,
@@ -46,5 +44,5 @@ const readCSS = (await Promise.all(families.map(embed))).join('') + (await read(
 const page = (await read('player/page.html'))
   .replace('/*style*/', () => readCSS)
   .replace('/*code*/', () => '/* ' + license + ' */\n' + js)
-await writeFile(dest, page)
+await writeFile(dest, page, { flag: 'wx' })
 console.log(dest, Buffer.byteLength(page), 'bytes')

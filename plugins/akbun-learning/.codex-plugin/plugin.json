@@ -1,6 +1,6 @@
 {
   "name": "akbun-learning",
-  "version": "1.2.7",
+  "version": "1.2.6",
   "description": "Study and learning helpers — English and Japanese practice tools, plus YouTube and X (Twitter) video transcript Markdown conversion",
   "author": {
     "name": "akbun",
@@ -23,7 +23,7 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "akbun Learning",
-    "shortDescription": "Interactive 3D lessons, language study and video transcripts",
+    "shortDescription": "English / Japanese study and YouTube / X video transcript Markdown skills",
     "longDescription": "Learning support skills for Korean learners — English pronunciation guidance, Japanese study tooling, and YouTube / X (Twitter) video transcript workflows that download captions with yt-dlp (with a local whisper fallback for X videos) and convert them into a Markdown script.",
     "developerName": "akbun",
     "category": "Education",
@@ -41,8 +41,7 @@
       "이 유튜브 영상 자막을 Markdown 대본으로 옮겨줘: <YOUTUBE_URL>",
       "이 x.com post 영상을 Markdown 대본으로 옮겨줘: <X_POST_URL>",
       "내 가설이 맞는지 판정하면서 이 기술 개념을 설명해줘 (가설 검증형 학습)",
-      "내가 인상 깊게 본 유튜브 채널·테크블로그 목록 보여줘",
-      "$akbun-learning-motion-iris PostgreSQL을 분해해 쿼리가 각 부품을 지나는 과정을 회전할 수 있는 단일 HTML로 만들어줘"
+      "내가 인상 깊게 본 유튜브 채널·테크블로그 목록 보여줘"
     ],
     "brandColor": "#2563EB",
     "screenshots": []

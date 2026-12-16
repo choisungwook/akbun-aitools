@@ -157,7 +157,7 @@ export function notebook(lesson, onOpen) {
   }
   panel.querySelector('.close').onclick = () => panel.close()
   panel.onclick = (e) => {
-    if (e.clientX < panel.getBoundingClientRect().left) panel.close()
+    if (e.target === panel && e.clientX < panel.getBoundingClientRect().left) panel.close()
   }
   return { panel, notes, sources, practice }
 }
