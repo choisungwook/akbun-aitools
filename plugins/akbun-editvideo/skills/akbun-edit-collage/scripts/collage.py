@@ -4,7 +4,7 @@ uv run --python 3.12 --with pillow --with numpy python -I scripts/collage.py tim
 uv run --python 3.12 --with pillow --with numpy python -I scripts/collage.py check  <scene.py>
 uv run --python 3.12 --with pillow --with numpy python -I scripts/collage.py sketch <scene.py> [out.jpg]   # frames 네 장 2x2, 생략하면 장면 폴더의 sketch.jpg
 uv run --python 3.12 --with pillow --with numpy python -I scripts/collage.py still  <scene.py> out/still.jpg 3.5 8.0
-uv run --python 3.12 --with pillow --with numpy python -I scripts/collage.py render <scene.py> out/scene.mp4  # 효과음 포함
+uv run --python 3.12 --with pillow --with numpy python -I scripts/collage.py render <scene.py> out/scene.mp4  # 무음. 효과음 선택 시 render-sfx
 uv run --python 3.12 --with pillow --with numpy python -I scripts/collage.py vary   <scene.py ...>  # 장면 순서대로, 구도가 바뀌는지
 uv run --python 3.12 --with pillow --with numpy python -I scripts/collage.py selftest
 
@@ -181,7 +181,7 @@ class Item:
 
 
 class Scene:
-  """좌표는 1920x1080 화면 기준. 시간은 초. 모든 등장·표시에는 효과음이 저절로 붙는다."""
+  """좌표는 1920x1080 화면 기준. 시간은 초. 등장·표시에 맞춘 소리는 render-sfx에서만 합친다."""
   def __init__(s, sid, dur, intent="", frames=(), narration="", seed=5, words=(), layout=None):
     s.id, s.dur, s.intent, s.frames, s.narration, s.seed, s.words = sid, dur, intent, list(frames), narration, seed, list(words)
     s.layout = layout
@@ -484,27 +484,50 @@ class Scene:
     for i, im in enumerate(tiles): g.paste(im, ((i % 2) * 960, (i // 2) * 540))
     g.save(out, quality=85); return out
 
-  def mix(s, video, out):
+  def effects(s, duration):
     snd = hj.STYLE["sound"]; sdir = s.dir / snd["dir"]; kept, last = [], -9
     for t, n in sorted(s.sfx):
+      if t >= duration: break
       files = sorted(sdir.glob(f"{n}.*")) + sorted(sdir.glob(f"{n}-*.*"))
       if files and t - last >= snd["min_gap"]: kept.append((t, files[len(kept) % len(files)], snd["db"].get(n, -16))); last = t
     if not kept:
-      Path(video).replace(out); return
+      raise FileNotFoundError(f"렌더 구간에 맞는 효과음이 없습니다. 파일 위치 {sdir.resolve()}")
+    return kept
+
+  def mix(s, video, out, kept, duration):
+    snd = hj.STYLE["sound"]
     args, fc = [], ""
     for i, (t, f, db) in enumerate(kept, 1):
       args += ["-i", str(f)]; fc += f"[{i}]adelay={int(max(0, t - snd['lead']) * 1000)}:all=1,volume={db}dB[a{i}];"
-    fc += "".join(f"[a{i}]" for i in range(1, len(kept) + 1)) + f"amix=inputs={len(kept)}:normalize=0:duration=longest,apad=whole_dur={s.dur}[a]"
+    fc += "".join(f"[a{i}]" for i in range(1, len(kept) + 1)) + f"amix=inputs={len(kept)}:normalize=0:duration=longest,apad=whole_dur={duration}[a]"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video), *args, "-filter_complex", fc, "-map", "0:v", "-map", "[a]", "-c:v", "copy",
-                    "-c:a", "aac", "-b:a", "192k", "-t", str(s.dur), str(out)], check=True, stdin=subprocess.DEVNULL, timeout=300)
-    Path(video).unlink()
+                    "-c:a", "aac", "-b:a", "192k", "-t", str(duration), str(out)], check=True, stdin=subprocess.DEVNULL, timeout=300)
+
+  def frame_count(s, until):
+    frames = round((s.dur if until is None else until) * FPS)
+    if frames < 1:
+      raise ValueError("영상은 한 프레임 이상이어야 합니다.")
+    return frames
 
   def render(s, out, until=None):
-    tmp = str(out) + ".v.mp4"
+    frames = s.frame_count(until)
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{OW}x{OH}", "-r", str(FPS), "-i", "-",
-                          "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", tmp], stdin=subprocess.PIPE)
-    for i in range(round((until or s.dur) * FPS)): p.stdin.write(s.frame(i / FPS, i).tobytes())
-    p.stdin.close(); p.wait(); s.mix(tmp, out); return out
+                          "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", str(out)], stdin=subprocess.PIPE)
+    for i in range(frames): p.stdin.write(s.frame(i / FPS, i).tobytes())
+    p.stdin.close()
+    if p.wait():
+      raise RuntimeError("콜라주 영상 인코딩 실패")
+    return out
+
+  def render_sfx(s, out, until=None):
+    duration = s.frame_count(until) / FPS
+    kept = s.effects(duration)
+    with tempfile.TemporaryDirectory(dir=Path(out).parent) as temp:
+      video = s.render(Path(temp) / "picture.mp4", until)
+      mixed = Path(temp) / ("mixed" + Path(out).suffix)
+      s.mix(video, mixed, kept, duration)
+      mixed.replace(out)
+    return out
 
 
 def vary(scenes):
@@ -561,7 +584,28 @@ def selftest():
   b.layout = "close"; assert all(p for _, p, _ in vary([a, b]))
   with tempfile.TemporaryDirectory() as d:
     s.sketch(Path(d) / "s.jpg"); assert Image.open(Path(d) / "s.jpg").size == (1920, 1080)
-    s.render(Path(d) / "s.mp4", until=0.5); assert (Path(d) / "s.mp4").stat().st_size > 0
+    s.dir = Path(d) / "scene"
+    s.dir.mkdir()
+    fx = s.dir / hj.STYLE["sound"]["dir"]
+    fx.mkdir(parents=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "sine=duration=0.2", str(fx / "click.wav")], check=True)
+    s.sfx = [(0.1, "click")]
+    picture = s.render(Path(d) / "picture.mp4", until=0.5)
+    audible = s.render_sfx(Path(d) / "mixed.mp4", until=0.5)
+    probe = ["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,duration", "-of", "json"]
+    for path, types in [(picture, ["video"]), (audible, ["video", "audio"])]:
+      streams = json.loads(subprocess.check_output([*probe, str(path)]))["streams"]
+      assert [stream["codec_type"] for stream in streams] == types
+      assert all(abs(float(stream["duration"]) - 0.5) < 1 / FPS for stream in streams), streams
+    before = audible.read_bytes()
+    s.sfx = [(0.1, "missing"), (0.5, "click")]
+    try:
+      s.render_sfx(audible, until=0.5)
+    except FileNotFoundError as error:
+      assert str(fx.resolve()) in str(error)
+    else:
+      raise AssertionError("구간 밖 효과음만 있는데 합본을 저장함")
+    assert audible.read_bytes() == before
   print("selftest ok")
 
 
@@ -584,6 +628,7 @@ def main():
     for i, im in enumerate(tiles): g.paste(im, ((i % 3) * 640, (i // 3) * 360))
     g.save(sys.argv[3], quality=82)
   elif cmd == "render": print(s.render(sys.argv[3]))
+  elif cmd == "render-sfx": print(s.render_sfx(sys.argv[3]))
 
 
 if __name__ == "__main__":
