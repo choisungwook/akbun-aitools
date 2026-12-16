@@ -290,6 +290,10 @@ CLAUDE_CONFIG_DIR="$CLAUDE_DIR" claude plugin uninstall akbun-session-meter@akbu
 
 <sub><a href="./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/SKILL.md"><code>akbun-davinciresolve-explainer</code></a> · <a href="./plugins/akbun-editvideo/skills/akbun-davinciresolve-motion-stamp/SKILL.md"><code>akbun-davinciresolve-motion-stamp</code></a> · <a href="./plugins/akbun-editvideo/skills/akbun-edit-terminal-typing/SKILL.md"><code>akbun-edit-terminal-typing</code></a></sub>
 
+<a href="./plugins/akbun-editvideo/skills/akbun-edit-collage/SKILL.md"><img src="./imgs/akbun-edit-collage.jpg" width="33.33%" align="top" alt="akbun-edit-collage"></a>
+
+<sub><a href="./plugins/akbun-editvideo/skills/akbun-edit-collage/SKILL.md"><code>akbun-edit-collage</code></a></sub>
+
 ### explainer 색 조합과 외부 디자인
 
 `akbun-davinciresolve-explainer`는 호출할 때 색 조합을 고릅니다. 말하지 않으면 `night` 색이고, 도형은 `gouache`(손채색 질감, 붓 화살표)입니다. 색 값은 [palettes.jsonl](./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/references/palettes.jsonl)에 있습니다. akbun 다크 발표 디자인처럼 다른 디자인은 그 디자인 원천의 토큰으로 만든 외부 디자인 파일로 받고, 디자인 값은 원천 한 곳에만 둡니다.
@@ -473,7 +477,7 @@ $akbun-davinciresolve-explainer 이 대본을 akbun 발표 디자인(akbun-prese
 | [akbun-edit-page-tour-lilac](./plugins/akbun-editvideo/skills/akbun-edit-page-tour-lilac/) | 웹 페이지 스크린샷을 짚어 가며 설명할 때 |
 | [akbun-edit-quote-cards-lilac](./plugins/akbun-editvideo/skills/akbun-edit-quote-cards-lilac/) | 인용 글 카드를 쌓고 형광펜으로 강조할 때 |
 | [akbun-edit-deck-motion](./plugins/akbun-editvideo/skills/akbun-edit-deck-motion/) | 발표 덱처럼 단계로 나뉜 장면을 움직이는 설명 영상 편집본으로 만들 때 |
-| [akbun-edit-hanji](./plugins/akbun-editvideo/skills/akbun-edit-hanji/) | 모션 장면을 의도 한 문장과 4프레임 스케치로 확인받고 종이 콜라주 모션그래픽(회색 종이 hanji 또는 오프화이트 종이 collage)으로 렌더할 때 |
+| [akbun-edit-collage](./plugins/akbun-editvideo/skills/akbun-edit-collage/) | 내레이션에 맞춰 종이 오림과 근거 자료로 짧은 설명 영상과 선택한 사운드 트랙을 만들 때 |
 | [akbun-edit-docflip](./plugins/akbun-editvideo/skills/akbun-edit-docflip/) | 공식문서 여러 개를 근거로 드는 구간을 문서 인쇄물을 한 장씩 넘기며 해당 문장에 빨간 표시를 긋는 장면으로 만들 때 |
 | [akbun-edit-newsprint](./plugins/akbun-editvideo/skills/akbun-edit-newsprint/) | 공식문서의 인용 문장을 신문 기사처럼 바꿔 형광펜으로 가리키고, 여러 문서의 같은 낱말을 매치컷으로 보여 줄 때 |
 | [akbun-edit-terminal-typing](./plugins/akbun-editvideo/skills/akbun-edit-terminal-typing/) | 도구의 설치·사용 명령을 화면 녹화 없이 터미널에 타이핑하는 장면으로 보여 줄 때 |

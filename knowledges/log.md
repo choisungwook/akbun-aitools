@@ -4,6 +4,10 @@
 
 * **Created**: [akbun-draw-iris](../plugins/akbun-draw/skills/akbun-draw-iris/SKILL.md) in akbun-draw 1.2.3 puts source research before AI-designed interactive lessons, with layout-independent HTML checks and MP4 export. PostgreSQL remains a reproducible example. Loupe lists its tools as a YAML array for Antigravity. 결정 없음: 미배포 시안을 독립 스킬 하나로 정리하고 기존 에이전트 권한은 유지함.
 
+## 2026-12-13
+
+* **Updated**: akbun-edit-hanji → akbun-edit-collage. Use spoken headings, outlined dialogue captions, plain backgrounds, bundled Kubernetes resource SVGs and narration-timed cutouts for engineering explainers. Reuse the SVG renderer and sound-design skill. Build a Resolve timeline per topic with editable text, cuts and separate audio, then check playback in the viewer. Keep both legacy renderers in the full test set and preserve existing output when a preview has no matching effects. 결정 없음: 이전 장면 파일을 유지해 되돌릴 수 있음.
+
 ## 2026-12-12
 
 * **Created**: akbun-clear-workfiles lists files AI work sessions leave behind, biggest first, and deletes only the ones the user picks so the disk does not fill up: Claude Code temp session folders (`/private/tmp/claude-<uid>/`, `$TMPDIR/claude-<uid>/`, extra roots via `CLEAR_WORKFILES_TMP_ROOTS`) untouched for 24 hours by default, so the live session is skipped, and untracked git-ignored paths of a given repo except `.venv`, `venv`, `node_modules`, `.env`, `.git`; `delete` rebuilds the candidate list and removes only an exact candidate (no `..`, no parent of a candidate, no live session, symlinks removed as links), reporting `refused` and `failed` paths; deletion is permanent because the Trash frees no space; stdlib only with `--selftest`; akbun-agent-ops 1.1.1. 결정 없음: 새 skill 추가뿐이고 삭제로 되돌릴 수 있음.

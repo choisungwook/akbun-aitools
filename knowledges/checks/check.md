@@ -4,13 +4,13 @@ title: check.sh
 description: "Single entry that runs every repository check with pinned tools; fast set before push, full set for check code, hooks, mods and toolchain"
 resource: ../../scripts/check.sh
 tags: [check, ci]
-generated: { by: claude-code, at: 2026-12-10T12:00:00Z }
+generated: { by: codex, at: 2026-12-13T14:30:00Z }
 stale_after: 2027-06-10T00:00:00Z
 sources:
   - id: runner
     resource: ../../scripts/check.py
     title: check.py
-    last_modified: 2026-12-10T12:00:00Z
+    last_modified: 2026-12-13T14:30:00Z
   - id: workflow
     resource: ../../.github/workflows/check.yml
     title: check.yml
@@ -46,7 +46,7 @@ scripts/check.sh --list
 | tests | fast | `scripts/test_*.py`: integration, property-based (hypothesis, derandomized), differential (two clean_vtt.py), contract (marketplaces, hooks, risk table), hook replay |
 | selftests | fast | every skill script selftest that needs no network or home directory (video selftests need `ffmpeg` on PATH; CI installs it with apt) |
 | proofs | fast | `prove_rules.py`: Z3 proves the version bump and risk prefix rules for all inputs |
-| selftests-slow | full | selftests that are slow or need Chrome or a font download (`FULL_ONLY_SELFTESTS`) |
+| selftests-slow | full | `FULL_ONLY_SELFTESTS` includes slow tests and scripts that need Chrome or a font download. Both legacy renderers under `akbun-edit-collage` stay in this set after the rename. |
 | mods | full | `claude plugin validate` and `claude plugin test` per mod, including the seeded simulation of akbun-message-queue |
 | mutation | full | `mutation_test.py`: AST mutants of the check code must be killed at or above `MIN_SCORE` |
 

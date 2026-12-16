@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <title>세 건 중 한 건의 처리를 시작하면 두 건이 대기한다.</title>
+  <defs>
+    <g id="sheet">
+      <path d="M0 0H395V411L382 401 363 413 345 401 320 412 292 401 265 413 240 401 210 412 190 401 162 413 143 401 110 413 90 401 60 412 30 401 0 413Z" fill="#FFFCF3" stroke="#CCC4B4" stroke-width="3"/>
+      <path d="M45 60H210M45 108H342M45 149H325M45 188H235M45 345H310" stroke="#CCC4B4" stroke-width="13"/>
+    </g>
+  </defs>
+  <g font-family="Pretendard" font-weight="900" fill="#181818">
+    <text x="120" y="134" font-size="86">작업이 몇 건 남을까요?</text>
+    <text x="122" y="209" font-size="41" fill="#57534B" font-weight="700">큐에 3건만 넣고 하나를 꺼내 볼게요.</text>
+    <g text-anchor="middle" font-size="56">
+      <g transform="translate(284 342)"><use href="#sheet"/><text x="196" y="289">대기</text></g>
+      <g transform="translate(762 342)"><use href="#sheet"/><text x="196" y="289">대기</text></g>
+      <g transform="translate(1240 342)" data-move="0 1.3 80 -36 1 1440 540">
+        <use href="#sheet"/>
+        <g data-show="1.35">
+          <path d="M106 284L288 281" data-draw="1.35 1.76" fill="none" stroke="#FFCD32" stroke-width="29"/>
+          <text x="196" y="289" fill="#194E93">처리 중</text>
+        </g>
+      </g>
+    </g>
+    <defs>
+      <filter id="subtitle-shadow" x="-40%" y="-120%" width="180%" height="380%" color-interpolation-filters="sRGB">
+        <feGaussianBlur stdDeviation="6"/>
+      </filter>
+      <text id="line" x="960" y="999" font-size="64" font-weight="700" text-anchor="middle">하나를 꺼내면 두 건이 대기합니다.</text>
+    </defs>
+    <g data-show="1.75" stroke-linejoin="round" fill="#151617">
+      <g filter="url(#subtitle-shadow)" opacity="0.88" transform="translate(0 6)">
+        <use href="#line" stroke="#151617" stroke-width="12"/>
+      </g>
+      <use href="#line" stroke="#151617" stroke-width="4.5"/>
+      <use href="#line" fill="#FFFFFF"/>
+    </g>
+  </g>
+</svg>
