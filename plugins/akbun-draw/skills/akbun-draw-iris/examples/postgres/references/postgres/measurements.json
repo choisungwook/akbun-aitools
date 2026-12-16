@@ -1,0 +1,538 @@
+{
+  "environment": {
+    "version": "17.12",
+    "block": "8192",
+    "sync": "on",
+    "fsync": "on"
+  },
+  "orders": [
+    {
+      "id": 1,
+      "drink_id": 2,
+      "qty": 1
+    },
+    {
+      "id": 2,
+      "drink_id": 1,
+      "qty": 3
+    },
+    {
+      "id": 3,
+      "drink_id": 2,
+      "qty": 2
+    },
+    {
+      "id": 4,
+      "drink_id": 3,
+      "qty": 1
+    },
+    {
+      "id": 5,
+      "drink_id": 4,
+      "qty": 4
+    },
+    {
+      "id": 6,
+      "drink_id": 9,
+      "qty": 2
+    }
+  ],
+  "drinks": [
+    {
+      "id": 1,
+      "name": "커피"
+    },
+    {
+      "id": 2,
+      "name": "라테"
+    },
+    {
+      "id": 3,
+      "name": "모카"
+    },
+    {
+      "id": 4,
+      "name": "홍차"
+    }
+  ],
+  "userCount": 4096,
+  "tree": {
+    "root": 3,
+    "separators": [
+      {
+        "page": 1,
+        "from": 1
+      },
+      {
+        "page": 2,
+        "from": 367
+      },
+      {
+        "page": 4,
+        "from": 733
+      },
+      {
+        "page": 5,
+        "from": 1099
+      },
+      {
+        "page": 6,
+        "from": 1465
+      },
+      {
+        "page": 7,
+        "from": 1831
+      },
+      {
+        "page": 8,
+        "from": 2197
+      },
+      {
+        "page": 9,
+        "from": 2563
+      },
+      {
+        "page": 10,
+        "from": 2929
+      },
+      {
+        "page": 11,
+        "from": 3295
+      },
+      {
+        "page": 12,
+        "from": 3661
+      },
+      {
+        "page": 13,
+        "from": 4027
+      }
+    ],
+    "indexEntry": 213,
+    "sample": [
+      {
+        "pos": "(11,5)",
+        "id": 2040,
+        "name": "guest-2040"
+      },
+      {
+        "pos": "(11,6)",
+        "id": 2041,
+        "name": "guest-2041"
+      },
+      {
+        "pos": "(11,7)",
+        "id": 2042,
+        "name": "지우"
+      },
+      {
+        "pos": "(11,8)",
+        "id": 2043,
+        "name": "guest-2043"
+      },
+      {
+        "pos": "(11,9)",
+        "id": 2044,
+        "name": "guest-2044"
+      }
+    ]
+  },
+  "plans": {
+    "cold": {
+      "Node Type": "Index Scan",
+      "Index Name": "users_pkey",
+      "Relation Name": "users",
+      "Alias": "users",
+      "Startup Cost": 0.28,
+      "Total Cost": 8.3,
+      "Plan Rows": 1,
+      "Actual Rows": 1,
+      "Actual Loops": 1,
+      "Index Cond": "(id = 2042)",
+      "Shared Hit Blocks": 2,
+      "Shared Read Blocks": 1,
+      "Shared Dirtied Blocks": 0
+    },
+    "index": {
+      "Node Type": "Index Scan",
+      "Index Name": "users_pkey",
+      "Relation Name": "users",
+      "Alias": "users",
+      "Startup Cost": 0.28,
+      "Total Cost": 8.3,
+      "Plan Rows": 1,
+      "Actual Rows": 1,
+      "Actual Loops": 1,
+      "Index Cond": "(id = 2042)",
+      "Shared Hit Blocks": 3,
+      "Shared Read Blocks": 0,
+      "Shared Dirtied Blocks": 0
+    },
+    "select": {
+      "Node Type": "Seq Scan",
+      "Relation Name": "orders",
+      "Alias": "orders",
+      "Startup Cost": 0,
+      "Total Cost": 1.06,
+      "Plan Rows": 6,
+      "Actual Rows": 6,
+      "Actual Loops": 1,
+      "Shared Hit Blocks": 1,
+      "Shared Read Blocks": 0,
+      "Shared Dirtied Blocks": 0
+    },
+    "where": {
+      "Node Type": "Seq Scan",
+      "Relation Name": "orders",
+      "Alias": "orders",
+      "Startup Cost": 0,
+      "Total Cost": 1.07,
+      "Plan Rows": 2,
+      "Actual Rows": 2,
+      "Actual Loops": 1,
+      "Filter": "(qty >= 3)",
+      "Rows Removed by Filter": 4,
+      "Shared Hit Blocks": 1,
+      "Shared Read Blocks": 0,
+      "Shared Dirtied Blocks": 0
+    },
+    "join": {
+      "Node Type": "Hash Join",
+      "Join Type": "Inner",
+      "Startup Cost": 1.09,
+      "Total Cost": 2.18,
+      "Plan Rows": 5,
+      "Actual Rows": 5,
+      "Actual Loops": 1,
+      "Hash Cond": "(o.drink_id = d.id)",
+      "Shared Hit Blocks": 2,
+      "Shared Read Blocks": 0,
+      "Shared Dirtied Blocks": 0,
+      "Plans": [
+        {
+          "Node Type": "Seq Scan",
+          "Parent Relationship": "Outer",
+          "Relation Name": "orders",
+          "Alias": "o",
+          "Startup Cost": 0,
+          "Total Cost": 1.06,
+          "Plan Rows": 6,
+          "Actual Rows": 6,
+          "Actual Loops": 1,
+          "Shared Hit Blocks": 1,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0
+        },
+        {
+          "Node Type": "Hash",
+          "Parent Relationship": "Inner",
+          "Startup Cost": 1.04,
+          "Total Cost": 1.04,
+          "Plan Rows": 4,
+          "Actual Rows": 4,
+          "Actual Loops": 1,
+          "Hash Buckets": 1024,
+          "Hash Batches": 1,
+          "Shared Hit Blocks": 1,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0,
+          "Plans": [
+            {
+              "Node Type": "Seq Scan",
+              "Parent Relationship": "Outer",
+              "Relation Name": "drinks",
+              "Alias": "d",
+              "Startup Cost": 0,
+              "Total Cost": 1.04,
+              "Plan Rows": 4,
+              "Actual Rows": 4,
+              "Actual Loops": 1,
+              "Shared Hit Blocks": 1,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0
+            }
+          ]
+        }
+      ]
+    },
+    "multi1": {
+      "Node Type": "Seq Scan",
+      "Relation Name": "drinks",
+      "Alias": "drinks",
+      "Startup Cost": 0,
+      "Total Cost": 1.05,
+      "Plan Rows": 1,
+      "Actual Rows": 1,
+      "Actual Loops": 1,
+      "Filter": "(id = 2)",
+      "Rows Removed by Filter": 3,
+      "Shared Hit Blocks": 1,
+      "Shared Read Blocks": 0,
+      "Shared Dirtied Blocks": 0
+    },
+    "multi2": {
+      "Node Type": "Aggregate",
+      "Strategy": "Plain",
+      "Startup Cost": 1.08,
+      "Total Cost": 1.09,
+      "Plan Rows": 1,
+      "Actual Rows": 1,
+      "Actual Loops": 1,
+      "Shared Hit Blocks": 1,
+      "Shared Read Blocks": 0,
+      "Shared Dirtied Blocks": 0,
+      "Plans": [
+        {
+          "Node Type": "Seq Scan",
+          "Parent Relationship": "Outer",
+          "Relation Name": "orders",
+          "Alias": "orders",
+          "Startup Cost": 0,
+          "Total Cost": 1.07,
+          "Plan Rows": 2,
+          "Actual Rows": 2,
+          "Actual Loops": 1,
+          "Filter": "(drink_id = 2)",
+          "Rows Removed by Filter": 4,
+          "Shared Hit Blocks": 1,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0
+        }
+      ]
+    },
+    "sub": {
+      "Node Type": "Seq Scan",
+      "Relation Name": "drinks",
+      "Alias": "drinks",
+      "Startup Cost": 1.07,
+      "Total Cost": 2.12,
+      "Plan Rows": 1,
+      "Actual Rows": 1,
+      "Actual Loops": 1,
+      "Filter": "(id = (InitPlan 1).col1)",
+      "Rows Removed by Filter": 3,
+      "Shared Hit Blocks": 2,
+      "Shared Read Blocks": 0,
+      "Shared Dirtied Blocks": 0,
+      "Plans": [
+        {
+          "Node Type": "Seq Scan",
+          "Parent Relationship": "InitPlan",
+          "Subplan Name": "InitPlan 1",
+          "Relation Name": "orders",
+          "Alias": "orders",
+          "Startup Cost": 0,
+          "Total Cost": 1.07,
+          "Plan Rows": 1,
+          "Actual Rows": 1,
+          "Actual Loops": 1,
+          "Filter": "(id = 4)",
+          "Rows Removed by Filter": 5,
+          "Shared Hit Blocks": 1,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0
+        }
+      ]
+    },
+    "union": {
+      "Node Type": "Append",
+      "Startup Cost": 0,
+      "Total Cost": 2.17,
+      "Plan Rows": 4,
+      "Actual Rows": 4,
+      "Actual Loops": 1,
+      "Shared Hit Blocks": 2,
+      "Shared Read Blocks": 0,
+      "Shared Dirtied Blocks": 0,
+      "Plans": [
+        {
+          "Node Type": "Seq Scan",
+          "Parent Relationship": "Member",
+          "Relation Name": "orders",
+          "Alias": "orders",
+          "Startup Cost": 0,
+          "Total Cost": 1.07,
+          "Plan Rows": 2,
+          "Actual Rows": 2,
+          "Actual Loops": 1,
+          "Filter": "(qty >= 3)",
+          "Rows Removed by Filter": 4,
+          "Shared Hit Blocks": 1,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0
+        },
+        {
+          "Node Type": "Seq Scan",
+          "Parent Relationship": "Member",
+          "Relation Name": "orders",
+          "Alias": "orders_1",
+          "Startup Cost": 0,
+          "Total Cost": 1.07,
+          "Plan Rows": 2,
+          "Actual Rows": 2,
+          "Actual Loops": 1,
+          "Filter": "(drink_id = 2)",
+          "Rows Removed by Filter": 4,
+          "Shared Hit Blocks": 1,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0
+        }
+      ]
+    },
+    "insert": {
+      "Node Type": "ModifyTable",
+      "Operation": "Insert",
+      "Relation Name": "orders",
+      "Alias": "orders",
+      "Startup Cost": 0,
+      "Total Cost": 0.01,
+      "Plan Rows": 0,
+      "Actual Rows": 0,
+      "Actual Loops": 1,
+      "Shared Hit Blocks": 2,
+      "Shared Read Blocks": 0,
+      "Shared Dirtied Blocks": 2,
+      "WAL Records": 2,
+      "Plans": [
+        {
+          "Node Type": "Result",
+          "Parent Relationship": "Outer",
+          "Startup Cost": 0,
+          "Total Cost": 0.01,
+          "Plan Rows": 1,
+          "Actual Rows": 1,
+          "Actual Loops": 1,
+          "Shared Hit Blocks": 0,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0,
+          "WAL Records": 0
+        }
+      ]
+    }
+  },
+  "results": {
+    "index": [
+      {
+        "name": "지우"
+      }
+    ],
+    "select": [
+      {
+        "id": 1,
+        "qty": 1
+      },
+      {
+        "id": 2,
+        "qty": 3
+      },
+      {
+        "id": 3,
+        "qty": 2
+      },
+      {
+        "id": 4,
+        "qty": 1
+      },
+      {
+        "id": 5,
+        "qty": 4
+      },
+      {
+        "id": 6,
+        "qty": 2
+      }
+    ],
+    "where": [
+      {
+        "id": 2,
+        "qty": 3
+      },
+      {
+        "id": 5,
+        "qty": 4
+      }
+    ],
+    "join": [
+      {
+        "id": 1,
+        "name": "라테"
+      },
+      {
+        "id": 2,
+        "name": "커피"
+      },
+      {
+        "id": 3,
+        "name": "라테"
+      },
+      {
+        "id": 4,
+        "name": "모카"
+      },
+      {
+        "id": 5,
+        "name": "홍차"
+      }
+    ],
+    "multi1": [
+      {
+        "name": "라테"
+      }
+    ],
+    "multi2": [
+      {
+        "sum": 3
+      }
+    ],
+    "sub": [
+      {
+        "name": "모카"
+      }
+    ],
+    "union": [
+      {
+        "id": 2
+      },
+      {
+        "id": 5
+      },
+      {
+        "id": 1
+      },
+      {
+        "id": 3
+      }
+    ]
+  },
+  "wal": [
+    [
+      "Heap",
+      "INSERT"
+    ],
+    [
+      "Btree",
+      "INSERT_LEAF"
+    ],
+    [
+      "Transaction",
+      "COMMIT"
+    ]
+  ],
+  "inserted": {
+    "pos": "(0,7)",
+    "id": 7,
+    "drink_id": 2,
+    "qty": 3
+  },
+  "pk": {
+    "itemoffset": 7,
+    "pos": "(0,7)"
+  },
+  "comparison": {
+    "mode": "enable_indexscan=off, enable_bitmapscan=off",
+    "node": "Seq Scan",
+    "cost": 74.2,
+    "hits": 23,
+    "removed": 4095
+  }
+}

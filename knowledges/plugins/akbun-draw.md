@@ -1,23 +1,23 @@
 ---
 type: Claude Code Plugin
 title: akbun-draw
-description: "Image drawing skills by akbun — image-generation prompts and editable SVGs in fixed akbun styles"
+description: "Illustration, motion graphics and research-led interactive HTML lessons"
 resource: ../../plugins/akbun-draw/
 tags: [plugin]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-12T00:00:00Z }
+generated: { by: codex, at: 2026-12-16T14:08:00Z }
 stale_after: 2027-02-13T00:00:00Z
 sources:
   - id: manifest
     resource: ../../plugins/akbun-draw/.claude-plugin/plugin.json
     title: akbun-draw Claude manifest
-    last_modified: 2026-11-16T00:00:00Z
+    last_modified: 2026-12-16T14:08:00Z
   - id: readme
     resource: ../../README.md
     title: README plugin list
-    last_modified: 2026-11-13T14:10:15Z
+    last_modified: 2026-12-16T14:08:00Z
 ---
 
-Image drawing skills by akbun — image-generation prompts and editable SVGs in fixed akbun styles[^manifest]
+Illustration skills for prompts, editable SVGs and animations, plus interactive HTML lessons.[^manifest]
 
 ## Where
 
@@ -27,6 +27,7 @@ Image drawing skills by akbun — image-generation prompts and editable SVGs in 
 - Three manifests (`.claude-plugin`, `.codex-plugin`, `.antigravity-plugin`), same `version`. Rules: [plugin-versioning](../policies/plugin-versioning.md)
 - Skill list and when to use each: README `## plugin 목록` → `### akbun-draw` table (source of truth)[^readme]
 - Choosing a draw skill: [docs/manual_draw.md](../../docs/manual_draw.md)
+- [akbun-draw-iris](../../plugins/akbun-draw/skills/akbun-draw-iris/SKILL.md): the acting AI reads the user's material and researches the subject online before designing the interaction and layout. A standalone HTML is the default deliverable. Offline checks and MP4 export are independent of the page design. PostgreSQL is a separate worked example.
 - `akbun-draw-diagram-haru`: the model writes only a spec; by default `haru_svg.py` scores it with `haru_prompt.py check` and draws a 16:9 SVG directly (layout rules per layout id, viewBox fitted to the drawing, PNG and text width via akbun-draw-codeblock), and only when the user asks for an image model does `haru_prompt.py` assemble the prompt from `references/*.jsonl`; layout routing lives in `layouts.jsonl` fields, so a layout is one jsonl line plus script support only for new fields. The workflow starts from the relation the reader must see and maps it to a layout (`row`/`column`/`columns` steps, `hub`, `layers`, `split`/`stack` comparison, `loop`, `sequence` for time-ordered messages with lifelines, `wait` gaps and `spans` brackets, `zones` for titled start/work/result areas on pale gray panels). A store whose pending rows are the point is a `table` shape (`cols`, `rows` with `live` rows in one ink outline and `done` rows gray); `role` puts a small gray line under a shape name and `muted` greys out a path not taken; the palette's two neutral grays (`muted`, `panel`) are bound to these roles, not picked. Missing shapes/palettes go in the work folder's `shapes.jsonl`/`palettes.jsonl` as new ids, merged at build/check. Lines, arrows and all text are ink; text is upright even-weight presentation-style lettering (Korean and English in the same even strokes), not hand-lettering; shade color is off by default and only appears as pale chips behind labels when the figure compares two or more roles or cases (`chip`, palette `pastel`, at least two chip colors). Arrows are straight; failures use `blocked`; `split` has titles and no divider; `stack` uses panel outlines and `same`. Rejected: accent arrows and `focus` yellow fills (text color drifted, color leaked onto shapes), faking sequences with `column`, half names in every label, hardcoded per-layout keys. Decision: [0009](../decisions/0009-diagram-haru-spec-assembled-prompt-and-color-roles.md).
 - `akbun-draw-mermaid-database-garam`: outputs Mermaid code, not an image prompt, headed by the fixed `references/theme.md` frontmatter (beige rounded nodes, terracotta text, blue pill edge labels via `themeCSS`; GRANT SQL labels are wrapped in `<code>` and drawn as plain text above the arrow because Mermaid labels carry no edge id). Line style encodes state (solid = already granted/run, dotted = SQL still to verify) and results are never drawn so readers check them in the lab.
 - `akbun-draw-folk`: like storybook-vintage, the model writes only a spec and `folk_prompt.py` assembles the prompt from `style.jsonl`/`palettes.jsonl`. Fixed style: thick impasto relief, even near-black outline around every shape and every repeated dab, flat frontal shapes with floors/tabletops as flat bands, one local color per shape, no people or text. Palette picked in order (night → `dusk`, warm-dominant day → `terracotta`, else `cobalt`); canvas `16:9` or `3:4`.

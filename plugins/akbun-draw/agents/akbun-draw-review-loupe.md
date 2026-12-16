@@ -1,7 +1,7 @@
 ---
 name: akbun-draw-review-loupe
 description: akbun-draw로 만든 만화·일러스트 결과 이미지의 구도(초점, 깊이, 유도선, 여백, 말풍선 자리, 카메라)를 판정하고 spec에 넣을 수정 문구를 낸다. 그림체·글자 철자는 보지 않는다.
-tools: Read, Glob, Grep
+tools: [Read, Glob, Grep]
 ---
 
 # akbun-draw-review-loupe
