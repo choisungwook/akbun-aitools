@@ -83,5 +83,10 @@ export function timeline(lesson) {
     const motor = (id) => (motion.get(id) || []).reduce((sum, e) => sum + clamp(at - e.start, 0, e.span), 0)
     return { at, shot, chapter, t, pass, target, focus, progress, motor }
   }
-  return { shots, chapters, seconds, sample }
+  const boundaries = shots.flatMap(({ start, stop, end }) => [start, stop, end])
+  function seekTime(value, step) {
+    const tick = Math.round(value / step)
+    return boundaries.find((time) => Math.round(time / step) === tick) ?? value
+  }
+  return { shots, chapters, seconds, sample, seekTime }
 }

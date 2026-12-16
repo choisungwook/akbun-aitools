@@ -6,6 +6,16 @@ import { timeline } from '../player/timeline.js'
 
 const graph = timeline(lesson)
 
+test('slider ticks recover the exact scene and exercise boundaries', () => {
+  const slider = (value) => graph.seekTime(Number(value.toFixed(2)), 0.01)
+  for (const shot of graph.shots) {
+    for (const time of [shot.start, shot.stop, shot.end]) assert.equal(slider(time), time)
+    assert.equal(graph.sample(slider(shot.start)).shot, shot)
+    assert.equal(graph.sample(slider(shot.end)).shot, graph.shots[shot.number + 1] ?? shot)
+  }
+  assert.equal(slider(0.02), 0.02)
+})
+
 test('the same sample is obtained after forward and reverse seeking', () => {
   for (const shot of graph.shots) {
     assert.equal(graph.sample(shot.start).shot, shot)

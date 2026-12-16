@@ -207,7 +207,7 @@ function run() {
   }
   seek.oninput = () => {
     pause()
-    time = Number(seek.value)
+    time = player.graph.seekTime(seek.valueAsNumber, Number(seek.step))
     const { start, stop, end } = frame.shot
     if (time < start || time >= end) variant = undefined
     rest = !!variant && time >= stop

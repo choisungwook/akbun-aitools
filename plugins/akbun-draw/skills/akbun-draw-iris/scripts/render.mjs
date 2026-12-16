@@ -6,10 +6,12 @@ import { join } from 'node:path'
 import { pipeline } from 'node:stream/promises'
 import { openBrowser, capture, still } from './browser.mjs'
 import { fps, size } from './recording.mjs'
+import { requireNewPath, publish } from './output.mjs'
 
 const [source, output, ...values] = process.argv.slice(2)
 if (!source || !output) throw Error('사용법: node render.mjs 결과.html 영상.mp4 폭 높이')
 const [width, height] = size(values)
+requireNewPath(output)
 
 async function* images(page, frames) {
   for (let i = 0; i < frames; i++) {
@@ -18,7 +20,7 @@ async function* images(page, frames) {
   }
 }
 
-async function encode(page, meta, frames) {
+async function encode(page, meta, frames, video) {
   const cmd = spawn(
     'ffmpeg',
     [
@@ -59,7 +61,7 @@ async function encode(page, meta, frames) {
       'bt709',
       '-movflags',
       '+faststart',
-      output,
+      video,
     ],
     { stdio: ['pipe', 'ignore', 'inherit'] },
   )
@@ -71,9 +73,11 @@ await openBrowser(async (browser) => {
   const { page, frames, metadata, count } = await capture(browser, source, width, height)
   const temp = await mkdtemp(join(tmpdir(), 'iris-'))
   const meta = join(temp, 'chapters.txt')
+  const video = join(temp, 'video.mp4')
   try {
     await writeFile(meta, metadata)
-    await encode(page, meta, frames)
+    await encode(page, meta, frames, video)
+    await publish(video, output)
     console.log(output, frames, 'frames', count, 'chapters')
   } finally {
     await rm(temp, { recursive: true, force: true })

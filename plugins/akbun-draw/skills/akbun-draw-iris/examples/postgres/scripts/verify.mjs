@@ -67,14 +67,15 @@ async function tryChange(page, example) {
   await page.locator('#chapters button').nth(example.chapter).click()
   await page.locator('#practice').click()
   await page.getByRole('button', { name: example.name, exact: true }).click()
-  for (const offset of [0, -0.1, 0.1]) {
+  await seek(page, example.start)
+  for (const offset of [0.1, -0.1, 0]) {
     await seek(page, example.stop + offset)
     assert.ok((await page.locator('#summary').textContent()).includes(example.expected))
   }
   await page.locator('#play').click()
   const elapsed = Number(await page.locator('#seek').inputValue()) - example.start
   assert.ok(elapsed >= -0.01 && elapsed < 1, '실험 재생은 같은 장면에서 시작합니다.')
-  await seek(page, example.end + 0.1)
+  await seek(page, example.end)
   assert.ok(!(await page.locator('#summary').textContent()).includes(example.expected))
 }
 

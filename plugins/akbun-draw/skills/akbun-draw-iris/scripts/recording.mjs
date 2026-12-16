@@ -14,7 +14,8 @@ export function size(values) {
 
 export function recording({ seconds, chapters = [] }) {
   if (!Number.isFinite(seconds) || seconds <= 0) throw Error('총 시간을 양수로 지정하세요.')
-  const frames = Math.ceil((milliseconds(seconds) * fps) / 1000)
+  const nearest = Math.round(seconds * fps)
+  const frames = nearest / fps < seconds ? nearest + 1 : nearest
   if (!Number.isSafeInteger(frames)) throw Error('영상이 너무 깁니다.')
   if (!Array.isArray(chapters)) throw Error('단원 목록을 확인하세요.')
   let last = 0

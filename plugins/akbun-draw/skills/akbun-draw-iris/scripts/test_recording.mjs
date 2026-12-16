@@ -1,6 +1,26 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { requireNewPath, publish } from './output.mjs'
 import { size, recording } from './recording.mjs'
+
+test('refuse an existing destination both before and after encoding', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'iris-output-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const video = join(dir, 'temporary.mp4')
+  const dest = join(dir, 'lesson.mp4')
+  requireNewPath(dest)
+  await writeFile(video, '')
+  await assert.rejects(publish(video, dest), /비어/)
+  await writeFile(video, 'first')
+  await publish(video, dest)
+  assert.throws(() => requireNewPath(dest), /이미 있는/)
+  await writeFile(video, 'second')
+  await assert.rejects(publish(video, dest), { code: 'EEXIST' })
+  assert.equal(await readFile(dest, 'utf8'), 'first')
+})
 
 test('no chapter or canvas is required for a timed recording', () => {
   assert.deepEqual(recording({ seconds: 1.01 }), { frames: 31, count: 0, metadata: ';FFMETADATA1\n' })
@@ -10,6 +30,7 @@ test('no chapter or canvas is required for a timed recording', () => {
 test('decimal inputs keep whole frames and half-millisecond ties', () => {
   assert.equal(recording({ seconds: 8.3 }).frames, 249)
   assert.equal(recording({ seconds: 8.300001 }).frames, 250)
+  for (let n = 1; n <= 9000; n++) assert.equal(recording({ seconds: n / 30 }).frames, n)
   assert.equal(recording({ seconds: 1e-7 }).frames, 1)
   assert.throws(() => recording({ seconds: 1e308 }), /너무 깁니다/)
   const chapters = [{ name: '끝', start: 0.5, end: 0.5005 }]
