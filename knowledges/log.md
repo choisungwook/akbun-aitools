@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-20
+
+* **Updated** [akbun-agent-ops](/plugins/akbun-agent-ops.md) 1.1.2. Exclude directories containing Git worktrees from cleanup scans and recheck before deletion. 결정 없음: 기존 추적 파일 보호 규칙의 누락을 수정함.
+
 ## 2026-12-13
 
 * **Updated**: akbun-edit-hanji → akbun-edit-collage. Use spoken headings, outlined dialogue captions, plain backgrounds, bundled Kubernetes resource SVGs and narration-timed cutouts for engineering explainers. Reuse the SVG renderer and sound-design skill. Build a Resolve timeline per topic with editable text, cuts and separate audio, then check playback in the viewer. Keep both legacy renderers in the full test set and preserve existing output when a preview has no matching effects. 결정 없음: 이전 장면 파일을 유지해 되돌릴 수 있음.
