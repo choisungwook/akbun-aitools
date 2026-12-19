@@ -11,7 +11,7 @@ Candidates:
   tmp      a direct child of an AI tool temp root (default: Claude Code's /private/tmp/claude-<uid>/ and
            $TMPDIR/claude-<uid>/), at any depth listed per session folder, untouched for --older-than hours
   ignored  an untracked, git-ignored path inside a repo given with --repo (render outputs, caches)
-Tracked files, the repo root, $HOME and anything outside these places are refused.
+Tracked files, directories containing .git, the repo root, $HOME and anything outside these places are refused.
 """
 
 import argparse
@@ -59,18 +59,33 @@ def newest_mtime(p: Path) -> float:
     return newest
 
 
+def session_entries(folder: Path):
+    try:
+        entries = sorted(folder.iterdir())
+    except OSError:
+        return None
+    if any(entry.name.casefold() == ".git" for entry in entries):
+        return None
+    return entries
+
+
 def tmp_candidates(older_than_h: float, roots=None):
     """Session folders under each temp root. A session folder is idle when nothing inside changed recently."""
     cutoff = time.time() - older_than_h * 3600
     out = []
     for root in roots if roots is not None else tmp_roots():
         # Claude Code keeps sessions one or two levels down (<root>/s/<id>, <root>/<project>/<session>)
-        for top in sorted(root.iterdir()):
-            kids = sorted(top.iterdir()) if top.is_dir() and not top.is_symlink() else []
+        for top in session_entries(root) or []:
+            kids = session_entries(top) if not top.is_symlink() and top.is_dir() else []
+            if kids is None:
+                continue
             groups = kids if kids and all(k.is_dir() for k in kids) else [top]
             for p in groups:
-                if newest_mtime(p) < cutoff:
-                    out.append(("tmp", p))
+                try:
+                    if newest_mtime(p) < cutoff:
+                        out.append(("tmp", p))
+                except OSError:
+                    continue
     return out
 
 
@@ -88,8 +103,22 @@ def ignored_candidates(repo: Path):
     return out
 
 
+def safe_tree(path: Path) -> bool:
+    """A linked worktree has a .git file, a regular checkout a .git directory."""
+    if path.name.casefold() == ".git":
+        return False
+    if path.is_symlink() or path.is_file():
+        return True
+    errors = []
+    for _, dirs, files in os.walk(path, onerror=errors.append):
+        if any(name.casefold() == ".git" for name in dirs + files):
+            return False
+    return not errors
+
+
 def candidates(older_than_h: float, repos):
-    return tmp_candidates(older_than_h) + [c for r in repos for c in ignored_candidates(Path(r))]
+    rows = tmp_candidates(older_than_h) + [c for r in repos for c in ignored_candidates(Path(r))]
+    return [(kind, path) for kind, path in rows if safe_tree(path)]
 
 
 def match(raw: str, cands):
@@ -174,6 +203,8 @@ def cmd_delete(a):
 
 
 def selftest():
+    from unittest.mock import patch
+
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
         root = d / "claude-tmp"
@@ -190,12 +221,26 @@ def selftest():
         repo = d / "repo"
         repo.mkdir()
         subprocess.run(["git", "init", "-q", str(repo)], check=True)
-        (repo / ".gitignore").write_text("out/\n.venv/\n")
+        (repo / ".gitignore").write_text("out/\n.venv/\nworktrees/\nprojects/\n")
         (repo / "out").mkdir()
         (repo / "out" / "a.png").write_bytes(b"y" * 100)
         (repo / ".venv").mkdir()
         (repo / "kept.txt").write_text("tracked")
         subprocess.run(["git", "-C", str(repo), "add", "."], check=True)
+        assert not tmp_candidates(0, [repo])
+        assert not any(p.is_relative_to(repo) for _, p in tmp_candidates(0, [d]))
+        blocked = root / "blocked"
+        blocked.mkdir()
+        original = Path.iterdir
+
+        def deny_one(path):
+            if path == blocked:
+                raise PermissionError
+            return original(path)
+
+        with patch.object(Path, "iterdir", deny_one):
+            paths = [p for _, p in tmp_candidates(0, [root])]
+            assert blocked not in paths and old in paths
         ign = [p.name for _, p in ignored_candidates(repo)]
         assert ign == ["out"], ign  # .venv never offered, tracked file never offered
 
@@ -214,6 +259,24 @@ def selftest():
         assert match(str(root / "proj" / "link" / ".." / "old"), cands) is None  # `..` through a symlink
         assert match(str(repo / "kept.txt"), cands) is None
         assert kind_of(str(repo / "out")) == "ignored"
+        tree = repo / "worktrees" / "feature"
+        tree.mkdir(parents=True)
+        (tree / "pending.txt").write_text("pending")
+        (repo / "worktrees" / "cache.txt").write_text("cache")
+        (tree / ".git").write_text("gitdir: ../../.git/worktrees/feature\n")
+        (repo / "projects" / "nested" / ".git").mkdir(parents=True)
+        (repo / "projects" / "nested" / "pending.txt").write_text("pending")
+        (repo / "out" / "link").symlink_to(tree, target_is_directory=True)
+        fresh = candidates(24, [repo])
+        assert match(str(repo / "worktrees"), fresh) is None
+        assert match(str(repo / "projects"), fresh) is None
+        assert match(str(repo / "out"), fresh) == ("ignored", (repo / "out").resolve())
+        (repo / "out" / ".git").mkdir()
+        assert match(str(repo / "out"), candidates(24, [repo])) is None
+        (old / ".git").mkdir()
+        for p in (old / ".git", old):
+            os.utime(p, (past, past))
+        assert match(str(old), candidates(24, [])) is None
         assert match(str(Path.home()), cands) is None
         # the link is a candidate only once idle; it is removed as a link and its target survives
         os.utime(root / "proj" / "link", (past, past), follow_symlinks=False)
