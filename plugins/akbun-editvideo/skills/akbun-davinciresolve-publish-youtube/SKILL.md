@@ -1,82 +1,94 @@
 ---
 name: akbun-davinciresolve-publish-youtube
-description: DaVinci Resolve Deliver 페이지의 YouTube 업로드로 타임라인을 렌더하고 올린다. 제목, 설명(마커로 만든 챕터 목차 포함), 공개 범위, 카테고리를 채우고 렌더 큐에서 업로드 완료까지 확인한다. Resolve는 기존 영상을 덮어쓰지 않고 새 영상으로 올리므로, 다시 올릴 때는 렌더 전에 확인받는다. 사용자가 직접 호출할 때만 실행한다.
+description: DaVinci Resolve의 확정 편집본을 YouTube에 올린다. 설명에 챕터 목차를 넣고 썸네일·공개 범위·카테고리를 확인한다. 렌더 작업 ID로 전송 결과와 영상 링크를 기록해 같은 영상의 Studio 편집을 이어 간다. 사용자가 직접 호출할 때만 실행한다.
 disable-model-invocation: true
 ---
 
 # akbun-davinciresolve-publish-youtube
 
-편집이 끝난 타임라인을 Resolve에서 바로 YouTube에 올린다. 렌더 설정과 상태 확인은 Resolve scripting API로 하고, API가 없는 YouTube 필드(제목, 설명, 공개 범위, 카테고리, 챕터·썸네일 체크박스)는 computer use로 Deliver 페이지에서 채운다.
+Resolve scripting API로 타임라인과 렌더 작업을 관리한다. API가 지원하지 않는 YouTube 입력란은 Deliver 화면에서 채운다. 다른 플러그인의 상대 링크는 저장소 기준이다. 설치본에서는 `akbun-youtube`의 스킬 이름으로 찾는다.
 
 ## 시작 조건
 
-- 사용자가 업로드를 명시했을 때만 렌더 큐에 넣는다. 이번 세션에서 "업로드하지 마"를 들었으면 다시 명시할 때까지 멈춘다.
-- YouTube 계정 연결은 사용자가 Resolve 환경설정(Internet Accounts)에서 해 둔 상태를 전제한다. 연결이 없으면 멈추고 알린다. agent는 로그인하지 않는다.
-- 대상은 최신 판 타임라인 `<이름>-v<N>`이다. 이전 판은 고치지 않는다.
-- Resolve는 기존 영상을 교체하지 않고 매번 새 영상을 올린다(21.2.1). 렌더 큐나 `upload.md`에 이미 올린 기록이 있으면 렌더 큐에 넣기 전에 "YouTube에 새 영상이 하나 더 생기고 이전 영상은 남는다"고 알리고 확인받는다.
+- 사용자가 업로드를 명시한 경우에만 진행한다. 파일만 출력할 때는 이전 작업에서 유지된 **Upload directly to YouTube**도 꺼졌는지 확인한다.
+- Resolve 환경설정의 Internet Accounts에서 연결 상태를 확인한다. Studio의 현재 채널과 Resolve의 업로드 대상은 다를 수 있다. 로그인 표시만으로 특정 채널을 단정하지 않는다. 연결이 없거나 사용자가 지정한 채널과의 일치를 확인할 수 없으면 전송 전에 사용자에게 연결·확인을 맡긴다.
+- 사용자가 확정한 편집본의 프로젝트·타임라인 ID, 길이와 활성 트랙을 확인한다. 이름의 버전 번호만으로 고르지 않는다. 마커를 손봐야 하면 사본에서만 작업하고 원본과 컷·음량·길이를 대조한다.
+- 해당 영상의 `upload.md`와 렌더 큐를 대조한다. 로컬 출력과 YouTube 전송을 구분한다. 전송 중이거나 결과가 불분명하면 기존 작업부터 추적한다. 재업로드하면 이전 영상도 남으므로 새 영상을 추가할지 확인한다. 설명·썸네일 등만 고칠 때는 기존 영상 ID로 Studio에서 이어 간다.
 
 ## 입력
 
 | 항목 | 기본값 |
 |---|---|
-| 제목 | 사용자가 준 제목. 없으면 시청자가 검색창에 칠 말로 후보 3개를 제안하고 고르게 한다 |
-| 설명 | 사용자가 준 텍스트. 없으면 아래 설명 규칙으로 만든다 |
-| 공개 범위 | Private |
+| 제목 | 지정하거나 합의한 제목. 미정이면 원문의 핵심과 시청자의 검색어를 담은 후보 3개를 제안한다 |
+| 설명 | 사용자가 준 텍스트를 우선하고 없으면 아래 규칙으로 만든다 |
+| 공개 범위 | 영상 하나에 Private |
 | 카테고리 | Science & Technology |
 | 렌더 위치 | 작업 폴더의 `render/`, 파일 이름은 타임라인 이름 |
 
-설명은 작업 폴더의 `upload.md`에 코드블록으로 저장하고, 입력할 때 그 파일에서 읽는다. 다음 업로드에서 이전 설명을 되살릴 수 있게 하기 위해서다.
+`upload.md`에 이전 작업 기록을 보존하고 이번 설명을 코드 블록으로 저장한다. 업로드할 때 이 블록을 다시 읽는다.
 
 ## 설명 규칙
 
-- 설명의 섹션 순서와 제한은 [akbun-youtube-plan-channel-settings](../../../akbun-youtube/skills/akbun-youtube-plan-channel-settings/SKILL.md)의 `description_template`을 따른다. 사용자가 설명을 주면 그 텍스트를 우선한다.
-- 사용자가 준 설명은 문구를 바꾸지 않는다. 바꾸는 것은 두 가지뿐이고, 바꾼 줄은 보고한다. 하나는 새 마커 때문에 늘어난 목차 줄이고, 다른 하나는 두 줄 이상 이어진 빈 줄을 한 줄로 줄이는 것이다.
-- 목차는 타임라인 마커로 만든다. 마커 규칙은 [akbun-davinciresolve-make-subtitle](../akbun-davinciresolve-make-subtitle/SKILL.md)의 챕터 마커 절을 따르고, 목차 줄은 마커 이름에서 `CHAPTER ` 접두사를 뺀 `mm:ss 이름`이다. 렌더 직전에 마커를 다시 읽어 마지막 마커에서 영상 끝까지를 포함한 모든 구간이 10초 이상인지 확인한다. 업로드 사이에 사용자가 컷을 바꾸면 구간이 짧아지기 때문이다.
+- [채널 설정의 description_template](../../../akbun-youtube/skills/akbun-youtube-plan-channel-settings/SKILL.md)을 따른다. 음악은 실제 사용한 음원의 곡명과 아티스트를 확인한다.
+- 기존 설명의 문구는 유지한다. 최종 컷에 맞춰 기존 목차를 갱신하고 두 줄 이상 이어진 빈 줄을 한 줄로 줄인다. 바꾼 줄을 보고한다.
+- [챕터 제목과 마커](../akbun-davinciresolve-make-subtitle/SKILL.md#챕터-제목과-마커-요청-시)에 따라 목차를 만든다. 메모만 있으면 실제 발화와 장면 전환에 맞춰 사본에 챕터를 만든다. 렌더 직전에 마커와 종료 프레임을 다시 읽고 설명의 시각·제목 및 마지막 구간까지 검증한다.
 
 ## 절차
 
 ### 1. 렌더 설정
 
 ```python
-project.SetCurrentTimeline(timeline)
-resolve.OpenPage("deliver")
-project.SetRenderSettings({"SelectAllFrames": True, "TargetDir": "<작업 폴더>/render", "CustomName": "<타임라인 이름>"})
+if not project.SetCurrentTimeline(timeline) or not resolve.OpenPage("deliver"):
+  raise RuntimeError("대상 타임라인과 Deliver 화면 확인 필요")
+settings = {"SelectAllFrames": True, "TargetDir": render_dir, "CustomName": timeline.GetName()}
+if not project.SetRenderSettings(settings):
+  raise RuntimeError("렌더 설정 확인 필요")
 ```
 
-자막 트랙을 굽는 영상이면 렌더 설정은 make-subtitle의 자막 트랙 모드를 따른다.
+`render_dir`은 출력 폴더의 절대 경로다. Text+ 자막은 영상에 포함된다. Subtitle 트랙을 구울 때만 [자막 트랙 모드](../akbun-davinciresolve-make-subtitle/SKILL.md#자막-트랙-모드)를 적용한다.
 
 ### 2. YouTube 필드 (computer use)
 
-Resolve 메인 창을 `app_screenshot`으로 찍고 왼쪽 Render Settings 아래 **YouTube Settings**를 쓴다.
+Deliver의 Render Settings에서 **YouTube Settings**를 펼친다. Custom Export에서도 이 패널을 쓸 수 있다.
 
 - **Upload directly to YouTube**를 켠다.
-- **Title**은 클릭한 뒤 `app_type` mode replace로 바꾼다.
-- **Description**은 `app_ax_find` role `AXTextArea` 중 Description 라벨 옆 필드다. `element_index`로 `app_type` mode replace. 필드 전체가 바뀌므로 이전 설명이 `upload.md`에 있는지 먼저 확인한다.
-- **Chapters from Markers**는 끈다. 설명에 목차를 쓰면 이 옵션으로는 챕터가 붙지 않았다(21.2.1).
-- **Upload Thumbnail**은 썸네일 파일을 받지 않았으면 끈다.
-- **Privacy**, **Category** 드롭다운은 항목 클릭이 먹지 않는다. 드롭다운을 클릭한 뒤 `down`과 `return` 키로 고른다.
-- 끝나면 `app_zoom`으로 패널을 확대해 값을 읽는다.
+- **Title**과 **Description**은 라벨로 입력란을 확인하고 각각 전체 선택 후 붙여 넣는다. 다른 작업의 값이 남아 있으면 교체 전에 보존한다.
+- **Chapters from Markers**는 끈다. 목차를 생략할 때도 편집 메모가 자동 전송되지 않도록 해제 상태를 확인한다.
+- **Upload Thumbnail**은 준비한 이미지가 있을 때만 켠다. **Thumbnail Path**에 파일의 절대 경로를 지정한다. 생성 요청이 있으면 본편 스타일과 원문의 관점에 맞춰 먼저 만들고 축소본에서 글자와 잘림을 본다.
+- **Privacy**, **Category**는 현재 선택값을 읽고 지정한다. 클릭이 반영되지 않으면 드롭다운을 열어 방향키와 Return으로 고른다.
+- 전체 구간·영상·오디오 출력과 위 입력값을 다시 읽는다. 제목·설명은 줄바꿈까지 대조한다. 불일치하면 큐에 넣지 않는다.
 
 ### 3. 렌더 큐와 시작
 
-**Add to Render Queue**를 누른다. 렌더 큐 패널은 바로 갱신되지 않을 수 있으니 API로 job을 찾아 그 job만 시작한다. 이전 판 job이 큐에 남아 있어도 다시 돌리지 않는다.
+**Add to Render Queue**를 누르기 전에 `before = {j["JobId"] for j in project.GetRenderJobList()}`를 보관한다. 한 번 누른 뒤 목록이 갱신되면 다음 코드를 실행한다. 호출 사이에 변수는 유지되지 않을 수 있으므로 같은 프로젝트의 `before`, `timeline`, `render_dir`을 넘긴다. 새 작업이 없거나 모호하면 다시 추가하지 말고 큐를 확인한다.
 
 ```python
-job = [j for j in project.GetRenderJobList() if j.get("TimelineName") == "<타임라인 이름>"][-1]
-project.StartRendering([job["JobId"]])
+added = [j for j in project.GetRenderJobList() if j["JobId"] not in before]
+matches = [j for j in added if j["TimelineName"] == timeline.GetName() and j["TargetDir"] == render_dir]
+if len(matches) != 1:
+  raise RuntimeError("새 렌더 작업을 특정할 수 없음")
+job = matches[0]
+if (job["MarkIn"], job["MarkOut"]) != (timeline.GetStartFrame(), timeline.GetEndFrame() - 1):
+  raise RuntimeError("전체 구간 확인 필요")
+if not job["IsExportVideo"] or not job["IsExportAudio"] or project.IsRenderingInProgress():
+  raise RuntimeError("영상·오디오 출력과 실행 중인 작업 확인 필요")
+job_id = job["JobId"]
+if not project.StartRendering([job_id]):
+  raise RuntimeError("렌더 시작 실패")
 ```
 
 ### 4. 완료 확인
 
-`project.IsRenderingInProgress()`가 False가 될 때까지 10초 간격으로 기다린다. 업로드가 끝난 job은 `GetRenderJobStatus`가 `None`을 돌려주므로, 완료는 렌더 큐 패널을 `app_zoom`으로 확대해 job 행의 **Upload completed**로 판단한다. 렌더 파일 길이는 `ffprobe -show_entries format=duration`으로 확인한다.
+`IsRenderingInProgress()`를 10초 간격으로 확인한다. 렌더 종료나 `GetRenderJobStatus(job_id)`의 `None`만으로 전송 성공을 판단하지 않는다. `ffprobe`로 영상 길이와 오디오 유무를 검사하고, 해당 작업의 **Upload completed**와 영상 링크를 찾는다.
+
+화면을 볼 수 없거나 링크가 없으면 로컬 프로젝트의 `Batch Renders/<JobId>.xml`을 읽기 전용으로 확인한다. `SyRecordInfo`의 `DbId`와 `SessionName`을 대조한다. `Status`가 `UPLOAD_COMPLETE`면 전송 완료다. `COMPLETE`는 로컬 출력만 입증한다. `FieldsBlob`이 16진수인 경우 바이트로 변환해 UTF-16BE 키 `YouTubeWebLinkUrl`의 값만 읽는다. 설명 속 링크나 다른 작업의 URL을 쓰지 않는다. 형식이 다르거나 ID를 얻지 못하면 확인된 상태까지만 기록한다.
 
 ## 알아 둘 동작
 
-- 덮어쓰기 확인창은 나오지 않는다(21.2.1). 다시 올리면 YouTube Studio에 이전 판이 그대로 남는다. 영상 삭제는 되돌릴 수 없으므로 agent가 하지 않고 사용자에게 맡긴다. 올린 뒤 메타데이터만 고칠 때는 akbun-youtube의 `akbun-youtube-set-video-metadata`를 쓴다.
-- 화면이 잠기면 computer use 동작이 모두 거부된다. 멈추고 잠금 해제를 요청한다. 잠금 뒤에는 창 id가 바뀔 수 있으니 `app_list_windows`로 다시 찾는다.
+- `upload.md`에 타임라인, 렌더 작업 ID, 확인 근거, 영상 ID와 시청·Studio 링크를 기록한다. [Studio 메타데이터](../../../akbun-youtube/skills/akbun-youtube-set-video-metadata/SKILL.md) 작업이 요청됐으면 이 ID를 넘긴다. Studio 접근 오류가 나도 재업로드하지 않는다.
+- 화면이 잠겨도 이미 시작한 작업은 API와 해당 렌더 기록으로 추적한다. UI 조작이 남았을 때만 잠금 해제를 요청하고, 이어서 작업할 창과 대상을 다시 확인한다.
 
 ## 끝났을 때 보고
 
-- 타임라인 이름, 렌더 파일 경로와 길이, 렌더 큐 상태.
-- 제목, 공개 범위, 카테고리, 설명에서 사용자 텍스트와 달라진 줄.
-- YouTube Studio에 이전 판이 남아 있을 수 있다는 안내. agent는 YouTube Studio 화면을 보지 않았다는 점.
+- 타임라인, 렌더 파일 경로와 길이, 전송 상태와 확인 근거, 확보한 영상 링크.
+- 제목·설명·썸네일·공개 범위·카테고리 중 Resolve에 입력한 값과 YouTube에서 실제 확인한 값. 미확인 항목과 이유를 구분해 적는다.

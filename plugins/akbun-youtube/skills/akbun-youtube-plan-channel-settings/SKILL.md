@@ -1,6 +1,6 @@
 ---
 name: akbun-youtube-plan-channel-settings
-description: YouTube 채널을 처음 만들었거나 설정을 점검할 때 YouTube Studio의 채널 단위 설정을 YAML 채널 설정표로 만드는 skill. YouTube 공식 문서에 있는 설정과 제한만 다룬다. 채널 키워드, 아동용 여부(항상 아니요), 자동 더빙, 기능 사용 자격, 업로드 기본 설정(설명 템플릿·태그·카테고리·언어·댓글 검토), 채널 설명·연락처·워터마크, 채널 이름과 설명의 번역을 항목마다 Studio 위치·넣을 값·제한·공식 문서 주소와 함께 적는다. 설명 템플릿에는 촬영 장비와 배경음악 목록이 항상 들어간다. 화면은 조작하지 않는다. "유튜브 채널 세팅해줘", "채널 설정 점검해줘" 요청에 사용한다. 사용자가 직접 호출할 때만 실행한다.
+description: YouTube 채널을 처음 만들었거나 설정을 점검할 때 YouTube Studio의 채널 단위 설정을 YAML 채널 설정표로 만드는 skill. YouTube 공식 문서에 있는 설정과 제한만 다룬다. 채널 키워드, 아동용 여부(항상 아니요), 자동 더빙, 기능 사용 자격, 업로드 기본 설정(설명 템플릿·태그·카테고리·언어·댓글 검토), 채널 설명·연락처·워터마크, 채널 이름과 설명의 번역을 항목마다 Studio 위치·넣을 값·제한·공식 문서 주소와 함께 적는다. 화면은 조작하지 않는다. "유튜브 채널 세팅해줘", "채널 설정 점검해줘" 요청에 사용한다. 사용자가 직접 호출할 때만 실행한다.
 disable-model-invocation: true
 ---
 
@@ -44,8 +44,8 @@ inputs:
   - id: sub_target_languages
     when_missing: defaults.sub_target_languages를 쓴다
   - id: equipment
-    description: 촬영 장비 목록. 설명 템플릿에 항상 들어간다
-    when_missing: ask
+    description: 공개할 촬영 장비 목록
+    when_missing: 생략한다
   - id: has_speech
     description: 영상에 말소리가 있는지
     when_missing: ask
@@ -171,7 +171,7 @@ notes:
 
 ## 설명 템플릿
 
-아래는 영상 설명의 구조다. 촬영 장비와 배경음악은 항상 들어가고 목록으로 쓴다.
+아래는 영상 설명을 새로 쓸 때의 구조다. 이미 작성한 설명은 요청받은 부분만 바꾼다.
 
 ```yaml
 description_template:
@@ -189,13 +189,13 @@ description_template:
       rules: [첫 시각은 00:00, 3개 이상, 시간순, 챕터 하나는 10초 이상]
       source: https://support.google.com/youtube/answer/9884579
     - id: equipment
-      required: true
-      scope: 채널 공통. 영상마다 다르면 그 영상의 값으로 바꾼다
+      required: false
+      scope: 영상별 지정이 채널 기본값보다 우선한다. 생략 요청이 있거나 확인된 장비가 없으면 제목 줄까지 뺀다
       heading: 촬영 장비
       format: 목록. 한 줄에 "- 장비 이름"
     - id: bgm
       required: true
-      scope: 영상마다
+      scope: 영상마다 사용한 곡을 확인해 목록으로 남긴다
       heading: 배경음악
       format: 목록. 한 줄에 "- 곡 이름 - 아티스트"
     - id: links
@@ -258,7 +258,7 @@ values:
 done_when:
   - settings의 모든 항목이 표에 있고 source가 있다
   - made_for_kids가 false다
-  - description_template에 촬영 장비와 배경음악 섹션이 목록 형식으로 있다
+  - description_template의 촬영 장비와 배경음악 목록이 각 섹션의 포함 조건을 따른다
   - limit이 있는 값은 실제로 센 길이가 적혀 있다
   - 저장한 YAML 파일이 파싱된다
   - 지어낸 값이 없다

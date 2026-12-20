@@ -120,7 +120,7 @@ project.SetRenderSettings({"ExportSubtitle": True, "SubtitleFormat": "BurnIn"})
 
 ## Text+ 템플릿을 본편에 적용할 때
 
-Cinema·타이핑·키워드와 챕터 제목을 본편 위 `SUBTITLE` 비디오 트랙에 놓는다. Resolve Subtitle 트랙이나 기존 본편 클립의 Fusion에 넣지 않는다.
+Cinema·타이핑·키워드는 본편 위 `SUBTITLE` 비디오 트랙에 놓는다. 화면용 챕터 제목은 별도 비디오 트랙(`--track CHAPTER`)에 놓는다. Resolve Subtitle 트랙이나 기존 본편 클립의 Fusion에 넣지 않는다.
 
 `Timeline.InsertFusionTitleIntoTimeline`은 타임라인 중간에서 부르지 않는다. 항상 V1 재생헤드에 끼워 넣어 V1 클립을 자르고, 잠기지 않은 모든 트랙과 타임라인 마커를 뒤로 민다(21.1 실측). 대신 [textplus.py](scripts/textplus.py)로 Text+가 하나인 Fusion Title 항목(Cinema, 기본 Text+, 챕터 제목)을 이름 붙은 비디오 트랙에 놓는다. 스크립트는 놓기 전에 글꼴 설치와 구간 충돌을 확인하고, 놓은 뒤 다른 트랙의 클립·타임라인 마커·타임라인 길이를 전후 비교해 다르면 종료 코드 1로 끝난다.
 
@@ -152,9 +152,9 @@ python3 scripts/textplus.py remove --timeline "<작업 타임라인>" --at 01:00
 
 ### 챕터 제목과 마커 (요청 시)
 
-- 챕터 제목은 장면 시작 0.5초 뒤 3초 동안 좌하단(여백 8%)에 Text+로 표시하고, 크기는 자막의 약 1.3배로 둔다. 챕터 제목이 표시되는 동안 자막을 넣지 않는다.
-- 장소(장소가 없는 영상은 주제)가 바뀌는 지점에 Blue 타임라인 마커 `CHAPTER <이름>`을 넣는다. 첫 마커는 타임라인 첫 프레임, 간격 10초 이상, 3개 이상(YouTube 챕터 조건)이다. 3개 미만이면 만들지 않고 `확인 필요`로 남긴다. 자막 트랙 모드에서는 렌더할 최종 타임라인에 찍는다.
-- 마커 이름은 검색하기 쉬운 장소·주제명으로 쓰고 분위기 표현은 자막에만 쓴다. 렌더 뒤 설명란에 붙일 목록을 `mm:ss 이름`(60분 넘으면 `hh:mm:ss 이름`)으로 작업 로그에 남긴다.
+- 설명란 목차만 요청하면 화면 제목과 대사 자막을 건드리지 않는다. 화면용 챕터 제목을 요청하면 장면 시작 0.5초 뒤부터 3초 동안 좌하단(여백 8%)에 자막 크기의 약 1.3배로 Text+를 표시한다. 대사 자막과 겹치지 않는 자리를 잡는다.
+- 최종 타임라인에서 장소나 주제가 바뀌는 지점에 Blue 마커 `CHAPTER <이름>`을 둔다. 색과 접두사가 모두 맞는 마커만 세고, 같은 색의 편집 메모는 제외한다. 마지막 마커부터 끝까지 [akbun-youtube-plan-channel-settings의 설명 템플릿](../../../akbun-youtube/skills/akbun-youtube-plan-channel-settings/SKILL.md#설명-템플릿)에 있는 챕터 조건으로 검사한다. 설치본은 스킬 이름으로 찾고, 없으면 [YouTube 챕터 도움말](https://support.google.com/youtube/answer/9884579)을 따른다. 짧은 구간은 주제가 이어질 때만 합치고 조건을 충족하지 못하면 `확인 필요`로 남긴다.
+- 타임라인 시작을 0초로 삼아 마커 오프셋을 초로 바꾼다. 표시할 초 단위로 반올림한 뒤에도 간격을 검사한다. `CHAPTER `를 뺀 장소·주제명을 붙여 `mm:ss 이름`(1시간부터 `hh:mm:ss 이름`) 목록을 작업 로그에 남긴다.
 
 ### 컷 변경 반영
 

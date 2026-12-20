@@ -4,13 +4,13 @@ title: akbun-youtube
 description: "YouTube skills written as YAML for people and AI — a channel settings sheet that follows official YouTube documentation, Codex computer-use skills that set an uploaded video's metadata and register AI-translated titles and descriptions (English, Japanese, French, Simplified Chinese), analysis of your own videos' metrics and style, and a storyboard (editable pptx) and script from an idea or quote"
 resource: ../../plugins/akbun-youtube/
 tags: [plugin]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T18:00:00Z }
+generated: { by: codex, at: "2026-12-20T06:28:29Z" }
 stale_after: 2027-02-13T00:00:00Z
 sources:
   - id: manifest
     resource: ../../plugins/akbun-youtube/.claude-plugin/plugin.json
     title: akbun-youtube Claude manifest
-    last_modified: 2026-11-15T05:20:00Z
+    last_modified: 2026-12-20T06:28:29Z
   - id: readme
     resource: ../../README.md
     title: README plugin list
@@ -32,6 +32,8 @@ YouTube skills written as YAML for people and AI — a channel settings sheet th
 - Skills: [plugins/akbun-youtube/skills/](../../plugins/akbun-youtube/skills/)
 - Three manifests (`.claude-plugin`, `.codex-plugin`, `.antigravity-plugin`), same `version`. Rules: [plugin-versioning](../policies/plugin-versioning.md)
 - Skill list and when to use each: README `## plugin 목록` → `### akbun-youtube` table (source of truth)[^readme]
+- [Video metadata](../../plugins/akbun-youtube/skills/akbun-youtube-set-video-metadata/SKILL.md) uses Chrome CDP or Codex computer use. Check the channel and video ID from the upload record, preserve visibility and verify only requested edits. Monetization requires an explicit request for that video. The description template accepts omitted equipment, and translations preserve the sections present in the original.
+
 ## akbun-youtube-storyboard-dami design (2026-11-15)
 
 Turns an idea or a quote into a storyboard and a script for a faceless channel (IT hands-on, IT concept explainers, talking vlog, daily log, travel vlog), edited in DaVinci Resolve.[^dami-decisions]

@@ -25,7 +25,7 @@
 | 발표 덱(akbun-presentation)의 단계 슬라이드를 움직이는 설명 영상으로 만들고 싶음 | [akbun-edit-deck-motion](../plugins/akbun-editvideo/skills/akbun-edit-deck-motion/SKILL.md) | 디자인 원천이 export한 렌더 폴더에 시간표만 입힌다. 같은 id 요소는 위치를 보간하고 새 요소는 교차 페이드, 슬라이드가 바뀌면 배경을 거쳐 넘어간다. edit.json·SRT·video.html·콘택트 시트를 만들고, MP4와 Resolve 내보내기는 영상 내보내기 앱이 한다. |
 | 설명 영상 편집을 시작하기 전에 프로젝트를 준비하고 싶음 | [akbun-davinciresolve-prepare](../plugins/akbun-editvideo/skills/akbun-davinciresolve-prepare/SKILL.md) | 새 프로젝트를 1920x1080으로 만들고 폴더를 import한 뒤, 메인 영상·덧붙임 3개·SUBTITLE 비디오 트랙과 메인 소리·후시녹음·여분·효과음·배경음악 오디오 트랙에 이름을 붙인 빈 타임라인을 만든다. 프레임레이트는 가장 긴 영상에 맞추고 같은 이름의 프로젝트가 있으면 멈춘다. |
 | 녹음의 숨소리와 빈 시간을 덜어 내고 싶음 | [akbun-davinciresolve-narration-cleanup](../plugins/akbun-editvideo/skills/akbun-davinciresolve-narration-cleanup/SKILL.md) | 주파수 프로필로 숨소리를 찾아 지우고 긴 쉼을 줄인 장면별 음성 파일과 지운 구간 보고서를 만든다. 직접 편집한 타임라인이면 같은 판정으로 녹음·화면 녹화 클립을 잘라 새 판에 잇는다. 애매한 구간은 남긴다. |
-| 편집한 영상의 음악·효과음을 장면 감정에 맞춰 설계하고 직접 믹스하고 싶음 | [akbun-edit-sound-design](../plugins/akbun-editvideo/skills/akbun-edit-sound-design/SKILL.md) | 먼저 사운드 소스를 구할 도구(Epidemic Sound MCP, 로컬 폴더)와 편집 도구(Resolve, ffmpeg)를 묻는다. 장면마다 감정을 정하고 같은 조의 음악 조각·패드·라이저·히트와 붐·우쉬·앰비언스·폴리·침묵을 plan.json 층으로 쌓은 뒤, 레벨·조 검사, 역할별 stem과 -14 LUFS 마스터·합본을 만들고 Resolve에는 역할별 오디오 트랙으로 올린다. |
+| 음악·효과음을 설계하거나 기존 편집본에서 배경음악만 조절할 때 | [akbun-edit-sound-design](../plugins/akbun-editvideo/skills/akbun-edit-sound-design/SKILL.md) | 미정인 음원 출처와 편집 도구만 묻는다. 새 믹스는 발화·화면에 맞춘 plan.json을 검사하고 역할별 스템과 마스터를 만든다. 기존 음량만 바꾸면 사본에서 요청한 역할에만 증감량을 적용하고 나머지 소리가 유지됐는지 확인한다. |
 | 한 단계만 처리하고 싶음 | 아래의 해당 작업별 스킬 | 필요한 채도·자막·오디오·출력만 따로 요청한다. |
 
 ## 시나리오별 사용 순서
@@ -61,15 +61,15 @@
 | 웹 페이지·GitHub 저장소를 둘러보며 요소를 짚기 | [akbun-edit-page-tour-lilac](../plugins/akbun-editvideo/skills/akbun-edit-page-tour-lilac/SKILL.md): 2배 스크린샷을 창 카드에 넣고 카메라가 요소마다 짧게 다가가 머물며 연보라 형광펜·외곽 상자로 짚는 전체 화면 장면을 만든다. 본편을 밀지 않는 새 트랙에 놓고, 노드 라벨로 Fusion 페이지에서 위치·색을 고친다. |
 | 공식문서 여러 개를 책상 위 인쇄물처럼 한 장씩 넘기며 인용 문장에 빨간 표시와 이유 글 | [akbun-edit-docflip](../plugins/akbun-editvideo/skills/akbun-edit-docflip/SKILL.md): 문서 캡처, 좌표 격자로 문장 상자 고르기, 검사·4장 스케치 승인 뒤 초당 8장 끊김 mp4 렌더 |
 | 공식문서의 인용 문단을 신문 기사 조각처럼 바꿔 형광펜으로 가리키기 | [akbun-edit-newsprint](../plugins/akbun-editvideo/skills/akbun-edit-newsprint/SKILL.md): 문서 캡처, 흑백 잉크로 바꾼 기사를 깊이 있는 신문 지면에 배치, 형광펜·빨간 펜, 여러 문서의 같은 낱말 매치컷, 인터뷰에서 고른 화면 이동·확대만 쓰고 검사·4장 스케치 승인 뒤 초당 12장 끊김 mp4 렌더 |
-| 말과 그림의 속도가 다르거나 한 장면에서 무엇을 봐야 할지 불분명할 때 | [akbun-edit-collage](../plugins/akbun-editvideo/skills/akbun-edit-collage/SKILL.md)는 경력 1년 이상 엔지니어를 기본 독자로 삼는다. 단색 바탕에 실제 발화에 맞춰 종이 오림의 시차, 전문가 근거와 비교 그래프로 질문을 풀고 첫 장면에서 답을 확인한다. 제목과 부제는 발표하듯 이어 말하고 대사만 흰 글자와 부드러운 그림자로 구분한다. 새 장면은 akbun-draw의 공용 SVG 렌더러를 쓰며 Kubernetes 리소스는 내장한 공식 도형부터 찾는다. 소리 사용 여부·음원·편집 도구를 먼저 묻는다. 시청용 MP4와 별도로 Resolve에서는 주제마다 타임라인을 만든다. 영상 컷, 제목·부제·대사, 녹음·음악·효과·현장음을 따로 편집할 수 있고 검은 화면이 보이면 원본과 합성, 뷰어 배율을 점검한다. 이전 장면 파일도 열 수 있다. |
+| 글을 콜라주 영상으로 옮기거나 녹음 뒤 실습 장면을 맞출 때 | [akbun-edit-collage](../plugins/akbun-editvideo/skills/akbun-edit-collage/SKILL.md)는 글쓴이의 관점과 질문을 먼저 정리한다. 녹음 전에는 대본 자막과 선택한 소리로 시안을 만들고 요청한 여유를 둔다. 녹음 뒤에는 실제 발화에 맞춰 실습 화면과 강조 표시·효과음을 조정한다. 상단 제목과 부제는 필요할 때만 쓴다. Resolve에서 주제별 타임라인과 역할별 트랙을 편집할 수 있다. 썸네일은 본편과 같은 바탕·활자·오림으로 구성한다. |
 | 여러 글·게시물·이슈를 겹쳐 보여주며 구절 짚기 | [akbun-edit-quote-cards-lilac](../plugins/akbun-editvideo/skills/akbun-edit-quote-cards-lilac/SKILL.md): 실제 출처 스크린샷 카드 2~4장을 겹쳐 쌓고 읽는 구절에 형광펜을 쓸어 칠한다. |
 | 한 해를 돌아보는 recap 영상을 엔딩 크레딧처럼 | [akbun-edit-year-credits](../plugins/akbun-editvideo/skills/akbun-edit-year-credits/SKILL.md): 사진·영상 목록과 그해 한 일을 spec.json에 적으면 새 타임라인을 만든다. 검은 바탕 왼쪽 상자에 자산이 같은 길이로 끊겨 바뀌고(V2 `ASSETS`), 오른쪽에 가운데 정렬 명조 크레딧이 일정한 속도로 올라가 마지막 줄이 화면 가운데에서 멈춘다(V1 `CREDITS` Text+ 한 클립). `check`가 컷 길이·줄 폭·스크롤 속도를 먼저 검사한다. |
 | 화면 녹화 없이 설치·사용 명령을 터미널에 타이핑하는 장면 | [akbun-edit-terminal-typing](../plugins/akbun-editvideo/skills/akbun-edit-terminal-typing/SKILL.md): 명령·출력·주석을 spec.json에 적으면 숯색 배경 검은 창에 금색 프롬프트로 한 글자씩 타이핑하는 mp4를 만든다. 명령은 실행하지 않고 출처에 있는 출력만 쓰며, 내레이션은 만들지 않는다. |
 | 터미널·AI 도구 화면 녹화에 주석 달기 | [akbun-draw-code-nari](../plugins/akbun-draw/skills/akbun-draw-code-nari/SKILL.md): 실제 녹화를 어두운 창 카드에 넣고 오류 줄 옆에 노란 손그림 화살표·라벨, 토큰 하이라이트를 붙인다. 출력을 지어내지 않는다. |
 | 내레이션 영상의 사진·영상 컷을 모션그래픽으로 바꾸기 | [akbun-davinciresolve-motion-stamp](../plugins/akbun-editvideo/skills/akbun-davinciresolve-motion-stamp/SKILL.md): 레퍼런스 영상의 스타일을 분석하고 장면마다 내레이션 내용에 맞춰 카드·칩·숫자 타일·도장·막대그래프 배치를 정한다. ProRes 4444 알파 MOV로 렌더해 복제한 타임라인에 놓고 전환·효과음까지 넣는다. 화면에는 자막과 다른 키워드·숫자만 쓴다. |
 | 자막·챕터 제목 넣기, 재사용 자막 템플릿 만들기 | [akbun-davinciresolve-make-subtitle](../plugins/akbun-editvideo/skills/akbun-davinciresolve-make-subtitle/SKILL.md): 자막 Text+는 본편과 마커를 밀지 않고 `SUBTITLE` 트랙에 놓는다. 외형 지정이 없으면 하단 중앙의 정적 Cinema를 사용하고, 요청 시 타이핑·키워드·밑줄·원을 만든다. DRFX를 Downloads에 생성하고 macOS 설치법을 안내한다. |
-| 직접 편집한 타임라인을 업로드 전에 검수하기 | [akbun-video-postedit](../plugins/akbun-editvideo/skills/akbun-video-postedit/SKILL.md): 숨소리·쉼·필러, 끊긴 컷, 구간별 음량, 배경음악 볼륨과 끝 위치, 자막(한 줄·시제·빠진 단어·동기), 챕터 마커, 화면 속 민감정보를 보고 시각·근거·고칠 skill이 붙은 표로 보고한다. 타임라인은 고치지 않는다. |
-| 완성한 타임라인을 Resolve에서 바로 YouTube에 올리기 | [akbun-davinciresolve-publish-youtube](../plugins/akbun-editvideo/skills/akbun-davinciresolve-publish-youtube/SKILL.md): Deliver 페이지의 YouTube 업로드로 렌더하고 제목·설명(마커 목차)·공개 범위·카테고리를 채운 뒤 렌더 큐의 Upload completed까지 확인한다. 다시 올리면 기존 영상을 덮어쓰지 않고 새 영상이 생긴다. |
+| 업로드 전 편집본을 검수할 때 | [akbun-video-postedit](../plugins/akbun-editvideo/skills/akbun-video-postedit/SKILL.md)는 숨소리·쉼·필러, 컷 경계, 녹음·스템·완성본의 음량, 배경음악 조정, 자막과 발화의 차이, 챕터와 민감정보를 살핀다. 편집본을 유지하고 시각·근거·제안을 표로 보고한다. |
+| 확정한 편집본을 Resolve에서 YouTube에 올릴 때 | [akbun-davinciresolve-publish-youtube](../plugins/akbun-editvideo/skills/akbun-davinciresolve-publish-youtube/SKILL.md)는 자막과 편집 메모를 보존하고 설명에 챕터 목차를 넣는다. Deliver에서 썸네일·공개 범위·카테고리를 확인하고 새 렌더 작업 ID로 전송 결과와 영상 링크를 추적한다. 이후 썸네일·태그 등은 [같은 영상의 Studio 설정](../plugins/akbun-youtube/skills/akbun-youtube-set-video-metadata/SKILL.md)에서 바꾼다. |
 | YouTube Shorts 후보 만들기 | [davinciresolve-youtube-shorts](../plugins/akbun-editvideo/skills/davinciresolve-youtube-shorts/SKILL.md): 선택한 타임라인에서 세로 영상 후보를 만들고 원본과 오디오 구성을 보존한다. |
 
 ### 창 카드 장면 사용 (page-tour, quote-cards, terminal-callout)
@@ -138,8 +138,8 @@ Inspector에서 문구·위치·크기와 밑줄/원의 Visibility를 조절한�
 3. 사용자가 A1에 녹음한다. 대본과 다르게 말해도 된다.
 4. 녹음 원본 타임라인을 보존하고, 임시 타임라인에서 음성 인식을 돌려 테이크를 내용으로 장면에 배정한다. 실제 사례·특정 조직을 가리키는 문장은 기본으로 빼고 보고한다. 녹음에서 말하지 않은 장면은 빼는 쪽을 기본으로 제안한다.
 5. [akbun-davinciresolve-narration-cleanup](../plugins/akbun-editvideo/skills/akbun-davinciresolve-narration-cleanup/SKILL.md)으로 장면별 음성을 만들고, 장면 길이·등장 시점·자막을 실제 목소리에 맞춰 타임라인을 다시 만든다.
-6. 효과음과 챕터 마커를 넣는다. 챕터 마커는 장면 메모 마커와 다른 색으로 두고, 0:00 시작·3개 이상·각 10초 이상을 검사한 뒤 매번 마지막에 다시 단다.
-7. 첫 렌더 전에 자막을 화면에 구울지 자막 파일로 올릴지, 업로드 채널·카테고리·공개 범위를 한 번에 정한다. 업로드는 YouTube 렌더 프리셋 job으로 하고, 제목·설명·챕터를 채운 설정은 렌더 프리셋으로 저장해 다시 쓴다. 업로드 완료는 Resolve 로그로 확인한다.
+6. 장면을 모두 만든 뒤 효과음과 챕터 마커를 넣는다. 장면 메모를 제외하고 영상 끝까지 각 챕터의 길이를 확인한다.
+7. 첫 렌더 전에 자막을 화면에 구울지 파일로 올릴지 정한다. 업로드를 요청한 경우에만 [YouTube 게시 절차](../plugins/akbun-editvideo/skills/akbun-davinciresolve-publish-youtube/SKILL.md)를 따른다.
 
 ## 녹음 숨소리·쉼 정리
 
@@ -147,4 +147,4 @@ Inspector에서 문구·위치·크기와 밑줄/원의 Visibility를 조절한�
 
 예: `$akbun-davinciresolve-narration-cleanup 02:25:02~02:25:10이 숨소리야. 이 주파수로 녹음 전체 숨소리를 지우고 긴 쉼도 줄여줘.`
 
-0.3초 넘는 쉼은 0.27초로 줄이고 장면 사이에는 약 0.6초의 숨고르기를 남긴다. 결과는 장면별 -16 LUFS wav와 지운 구간 보고서다. 녹음이나 목소리가 든 화면 녹화를 타임라인에 직접 편집해 두었다면 타임라인 컷 모드를 쓴다. 같은 판정의 남길 구간(`--fps`의 `frames`)으로 클립을 잘라 새 판에 잇기 때문에 영상과 소리가 함께 잘리고, 자르기로는 소리를 줄일 수 없어 남긴 쉼 안의 숨소리도 잘라 낸다. 필러("그", "이제" 등)는 전사에서 후보를 보여 주고 확정한 것만 지우며, 음량은 클립 볼륨으로 -16 LUFS에 맞춘다. 원본 녹음은 수정하지 않으며, 스펙트로그램 확인은 직접 듣기를 대신하지 않는다.
+장면별 녹음은 정리한 wav와 구간 보고서를 만든다. 목소리가 든 화면 녹화는 타임라인 사본에서 컷 양쪽을 듣고 잘린 첫 음절과 어미를 복원한다. 자동 후보와 실제 처리 건수를 구분하고, 확정한 구간으로 영상·음성·자막을 맞춘다. 필러는 사용자가 선택한 것만 지운다. 정리한 음성을 쓸 때는 같은 원음이 겹쳐 재생되지 않게 한다.
