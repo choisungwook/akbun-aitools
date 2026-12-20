@@ -1,6 +1,6 @@
 {
   "name": "akbun-draw",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "Image drawing skills by akbun — image-generation prompts and editable SVGs in fixed akbun styles",
   "author": {
     "name": "akbun",
@@ -21,8 +21,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "akbun Draw",
-    "shortDescription": "Image drawing skills in fixed akbun styles",
-    "longDescription": "Image drawing skills that turn any subject, story, or code into image-generation prompts and Figma/Canva-editable SVGs, each in a fixed akbun illustration style — webtoons, posters, card news, hand-drawn doodle motion graphics, 4-panel and Instagram comic templates in those styles, 16:9 explainer SVGs routed through 9 design-token styles, and the akbun whale mascot spec.",
+    "shortDescription": "Illustrations, motion graphics, and interactive HTML lessons",
+    "longDescription": "Create image prompts, editable SVGs, webtoons, posters, illustrated stories, code diagrams and motion graphics. Iris researches a topic or a source folder before designing an interactive offline HTML lesson for it.",
     "developerName": "akbun",
     "category": "Writing",
     "capabilities": [
@@ -33,6 +33,7 @@
     "privacyPolicyURL": "https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement",
     "termsOfServiceURL": "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service",
     "defaultPrompt": [
+      "$akbun-draw-iris 자전거 변속 원리를 조사하고 기어를 바꿔 보며 배울 수 있는 HTML로 만들어줘",
       "Draw this Kubernetes YAML as a dark code block with an architecture panel and an arrow from the key lines (akbun-draw-codeblock)",
       "Turn this blog post into a calm, readable summary card prompt (akbun-draw-recap-nuri)",
       "Pick the akbun-draw-camera shot for each panel of this comic scene",
