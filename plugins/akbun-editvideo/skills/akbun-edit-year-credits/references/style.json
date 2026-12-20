@@ -1,0 +1,29 @@
+{
+  "id": "year-credits",
+  "concept": "한 해를 돌아보는 엔딩 크레딧. 검은 바탕 한쪽에서 사진·영상이 짧게 끊겨 바뀌고, 다른 쪽에서 가운데 정렬 명조 글이 영화 끝 크레딧처럼 일정한 속도로 올라가다 마지막 줄이 화면 가운데에서 멈춘다. 머리말은 굵은 고딕 한 줄로 고정한다.",
+  "canvas": {"width": 1920, "height": 1080, "units": "px, 왼쪽 위 원점"},
+  "colors": {
+    "background": "#000000",
+    "credits": "#F2F2F2",
+    "header": "#FFFFFF"
+  },
+  "box": {"asset": [96, 204, 1104, 621], "credits_column": [1200, 96, 624, 888], "header_top_left": [96, 128]},
+  "credits": {
+    "font": "NanumMyeongjoOTF", "style": "Regular",
+    "size": 0.024, "line_spacing": 1.0,
+    "em_px_per_size": 1333, "pitch_px_per_size": 1533,
+    "stanza_lines": [1, 4], "max_stanzas": 12,
+    "fade_px": 120
+  },
+  "header": {
+    "latin": {"font": "Oswald", "style": "Bold"},
+    "korean": {"font": "Pretendard", "style": "Bold"},
+    "size": 0.034, "max_chars": 16
+  },
+  "motion": {
+    "cut_seconds": 1.5, "cut_range": [0.8, 4.0],
+    "hold_seconds": 2.0, "max_scroll_px_per_s": 75,
+    "header_fade_seconds": 0.5
+  },
+  "fonts_license": "NanumMyeongjo·Pretendard·Oswald는 모두 SIL Open Font License 1.1이다. 없으면 공식 배포처(네이버 나눔글꼴, Pretendard GitHub, Google Fonts)에서 받아 설치하고 Resolve를 다시 연다."
+}

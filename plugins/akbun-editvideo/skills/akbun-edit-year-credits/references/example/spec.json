@@ -1,0 +1,21 @@
+{
+  "timeline": "2026 크레딧 예시",
+  "header": "2026",
+  "seconds": 16,
+  "assets": [
+    "../../../../../../imgs/akbun-draw-wash.jpg",
+    "../../../../../../imgs/akbun-draw-gaon.jpg",
+    "../../../../../../imgs/akbun-draw-storybook-vintage.jpg",
+    "../../../../../../imgs/akbun-draw-sena.jpg",
+    "../../../../../../imgs/akbun-draw-raon.jpg",
+    "../../../../../../imgs/akbun-draw-juno.jpg",
+    "../../../../../../imgs/akbun-draw-animation-dami.jpg",
+    "../../../../../../imgs/akbun-draw-folk.jpg"
+  ],
+  "credits": [
+    ["처음 혼자 배포한 서비스", "새벽 세 시의 장애 알림", "그리고 끝내 찾은 원인"],
+    ["열두 번의 발표", "서른 편의 글", "백 개가 넘는 커밋"],
+    ["함께 걸어 준 사람들", "같이 버틴 팀"],
+    ["고맙습니다"]
+  ]
+}
