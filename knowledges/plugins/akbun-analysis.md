@@ -4,7 +4,7 @@ title: akbun-analysis
 description: "Code review and change analysis skills — why/how investigation of PRs from git history, diff blast-radius proof by execution, credential authn/authz checks, and adversarial review"
 resource: ../../plugins/akbun-analysis/
 tags: [plugin]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-13T14:20:00Z }
+generated: { by: claude-code, at: 2026-12-20T11:45:16Z }
 stale_after: 2027-02-13T00:00:00Z
 sources:
   - id: manifest
@@ -23,6 +23,7 @@ Code review and change analysis skills — why/how investigation of PRs from git
 
 - Skills: [plugins/akbun-analysis/skills/](../../plugins/akbun-analysis/skills/)
 - Three manifests (`.claude-plugin`, `.codex-plugin`, `.antigravity-plugin`), same `version`. Rules: [plugin-versioning](../policies/plugin-versioning.md)
+- Cognitive-load audit (`akbun-analysis-review-cognitive-load`) keeps its rules as natural-language JSONL in `references/`; measuring code is written per run, not stored
 - Skill list and when to use each: README `## plugin 목록` → `### akbun-analysis` table (source of truth)[^readme]
 
 [^manifest]: akbun-analysis Claude manifest
