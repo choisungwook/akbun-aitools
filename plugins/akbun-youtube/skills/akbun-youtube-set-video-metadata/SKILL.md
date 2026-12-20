@@ -1,12 +1,12 @@
 ---
 name: akbun-youtube-set-video-metadata
-description: Codex computer use 전용. 이미 업로드한 YouTube 영상의 메타데이터를 YouTube Studio 화면에서 설정하는 skill. YouTube 공식 문서의 제한만 따른다. 영상 ID로 세부정보 화면을 열어 현재 값을 읽고, 제목·설명·썸네일·재생목록·시청자층(항상 아동용 아님)·변경된 콘텐츠·태그·언어·카테고리·댓글 검토·최종 화면·카드를 YAML 입력표로 만든 뒤, 승인된 값만 입력하고 저장한 다음 다시 읽어 검증한다. 설명에는 촬영 장비와 배경음악 목록이 항상 들어간다. 로그인과 본인 확인은 사용자가 직접 한다. computer use가 없으면 입력표만 만든다. "업로드한 영상 메타데이터 설정해줘", "유튜브 제목 설명 태그 넣어줘" 요청에 사용한다. 사용자가 직접 호출할 때만 실행한다.
+description: 이미 올린 YouTube 영상 하나의 제목·설명·챕터·썸네일·태그 등 요청한 항목을 YouTube Studio에서 설정한다. Chrome CDP나 Codex computer use로 채널과 영상 ID를 확인하고 YAML 입력표의 승인된 변경만 저장한 뒤 다시 읽는다. 수익 창출은 해당 영상에 명시적으로 요청한 경우만 다룬다. "업로드한 영상 메타데이터 설정해줘", "유튜브 제목 설명 태그 넣어줘" 요청에 사용한다. 사용자가 직접 호출할 때만 실행한다.
 disable-model-invocation: true
 ---
 
 # akbun-youtube-set-video-metadata
 
-업로드가 끝난 영상 하나의 메타데이터를 YouTube Studio 화면에서 채운다. YAML 입력표를 먼저 보여 주고 승인된 값만 넣는다. 고정 값과 설명 구조는 [`akbun-youtube-plan-channel-settings`](../akbun-youtube-plan-channel-settings/SKILL.md)의 `fixed`와 `description_template`을 따른다. 번역 등록은 이 skill 뒤에 [`akbun-youtube-translate-title-description`](../akbun-youtube-translate-title-description/SKILL.md)으로 한다.
+기존 영상의 세부정보를 수정한다. 다시 업로드하지 않는다. 고정 값과 설명 구조는 [`akbun-youtube-plan-channel-settings`](../akbun-youtube-plan-channel-settings/SKILL.md)의 `fixed`와 `description_template`을 따른다. 번역이 필요하면 [`akbun-youtube-translate-title-description`](../akbun-youtube-translate-title-description/SKILL.md)을 쓴다.
 
 ## 실행 수단
 
@@ -14,12 +14,12 @@ disable-model-invocation: true
 
 ```yaml
 execution:
-  requires: Codex computer use            # 화면을 캡처해 보고 마우스·키보드로 조작하는 도구
-  check: 도구 목록에 화면 캡처와 클릭·입력 도구가 있다
-  without_computer_use: 입력표만 만든다. 다른 브라우저 도구로 대신 조작하지 않는다
+  requires: Chrome CDP(Claude in Chrome 등) 또는 Codex computer use. 사용자가 지정한 도구를 우선한다
+  check: 로그인된 Studio에서 읽기·입력·저장이 가능한지 본다. 썸네일 변경에는 파일 선택도 필요하다
+  without_tool: 입력표만 만들고 실행할 수 없는 항목은 unverified로 남긴다
   urls:
     details: https://studio.youtube.com/video/{video_id}/edit
-  url_fallback: 주소가 열리지 않으면 콘텐츠 메뉴에서 영상 ID가 같은 영상을 찾는다
+  url_fallback: 편집 화면이 열리지 않으면 업로드 결과와 Studio 접근 오류를 구분해 기록한다. 확인 못 한 값은 unverified로 남긴다
 ```
 
 ## Studio 화면 조작 규칙
@@ -29,11 +29,11 @@ execution:
 ```yaml
 screen_rules:
   - id: read_first
-    rule: 화면을 캡처해 현재 값을 읽고 입력표를 만든다. 승인 전에는 아무 필드도 고치지 않는다
+    rule: Studio에서 현재 값을 읽는다. Resolve에서 보낸 값은 resolve_input으로 구분한다
   - id: check_channel
-    rule: 오른쪽 위 계정 메뉴의 채널 이름이 입력의 채널과 같은지 본다. 다르면 멈춘다
+    rule: 현재 Studio에 표시된 채널을 대상 채널과 대조한다. 다르거나 편집 권한이 없으면 계정 목록을 열지 말고 멈춘다. 사용자가 채널을 전환하면 같은 영상 ID를 다시 확인한다
   - id: open_by_video_id
-    rule: 영상 ID로 연다. 화면의 영상 링크에 같은 ID가 있는지 확인한다. 제목으로 짐작하지 않는다
+    rule: 세부정보에서 영상 링크의 ID가 입력과 일치할 때만 수정한다. 제목이나 최신순으로 대상을 추측하지 않는다
   - id: stop_on_auth
     rule: 로그인, 2단계 인증, 본인 확인 화면이 나오면 멈추고 사용자에게 넘긴다. 비밀번호와 인증 코드를 입력하지 않는다
   - id: paste_text
@@ -41,7 +41,7 @@ screen_rules:
   - id: read_back
     rule: 붙여 넣은 값을 화면에서 읽어 입력표와 글자 단위로 비교한다. 다르면 저장하지 않는다
   - id: approved_only
-    rule: 입력표에서 승인된 필드만 바꾼다. 화면이 권하는 값을 따르지 않는다
+    rule: 현재 값을 확인한 뒤 승인된 값과 다른 항목만 바꾼다. 화면이 권하는 값을 따르지 않는다
   - id: verify_after_save
     rule: 저장 뒤 페이지를 새로 고쳐 값을 다시 읽는다
   - id: stop_when_unexpected
@@ -53,8 +53,8 @@ screen_rules:
 
 never:
   - 영상 삭제
-  - 공개 상태 변경
-  - 수익 창출 설정
+  - 영상 공개 상태 변경. 비공개는 해당 영상의 공개 범위다
+  - 채널 단위 수익 설정 변경
   - 댓글 작성·삭제
   - 약관 동의
   - 입력의 영상이 아닌 영상 수정
@@ -62,29 +62,29 @@ never:
 
 ## 입력
 
-아래는 시작 전에 확인할 입력이다. `when_missing`이 `ask`면 멈추고 묻는다.
+영상과 채널을 먼저 확인한다. 나머지는 요청받은 항목에 필요한 입력만 확인하고, 이미 받은 답은 다시 묻지 않는다.
 
 ```yaml
 inputs:
   - id: video_id
-    description: 영상 주소 watch?v= 뒤의 11자
-    when_missing: ask                     # 콘텐츠 목록의 맨 위 영상으로 짐작하지 않는다
+    description: 영상 URL이나 해당 업로드 기록(upload.md)에 있는 11자 ID
+    when_missing: 영상 링크를 묻는다
   - id: channel_name
-    when_missing: ask
+    when_missing: 해당 ID의 편집 화면에서 채널을 확인한다. 확정할 수 없으면 대상 채널만 묻는다
   - id: title
     description: 한국어 제목
-    when_missing: 받은 영상 정보로 후보 3개를 내고 고르게 한다
+    when_missing: 기존 제목을 유지한다. 새 제목을 요청한 경우에만 후보 3개를 제안한다
   - id: summary
     description: 이 영상이 무엇인지 1~2문장
-    when_missing: 받은 영상 정보로 쓰고 승인받는다
+    when_missing: 기존 요약을 유지한다. 새 요약을 요청하면 영상 내용으로 작성해 제안한다
   - id: equipment
-    description: 촬영 장비 목록
-    when_missing: 채널 설정표의 값을 쓴다. 채널 설정표도 없으면 ask
+    description: 공개할 촬영 장비 목록
+    when_missing: description_template의 equipment 조건을 따른다
   - id: bgm
     description: 배경음악 목록. 항목은 "곡 이름 - 아티스트"
-    when_missing: ask
+    when_missing: 기존 설명과 음원 기록을 확인한다. 사용한 곡을 식별할 수 없을 때만 묻는다
   - id: chapters
-    when_missing: 넣지 않는다
+    when_missing: 기존 시각과 제목을 유지한다. 추가 요청 시 최종 편집본에서 확인한 목차를 쓴다
   - id: thumbnail_path
     when_missing: 썸네일을 건너뛴다
   - id: playlist
@@ -93,15 +93,16 @@ inputs:
     description: 실제처럼 보이는 장면을 AI로 만들거나 바꿨는지
     when_missing: ask
   - id: paid_promotion
+    description: 유료 광고·협찬 여부. 수익 창출이나 변경된 콘텐츠 여부와 별도로 확인한다
     when_missing: ask
   - id: channel_settings_file
     description: youtube-channel-settings.yaml
-    when_missing: 태그·카테고리·댓글 검토는 현재 값을 유지한다
+    when_missing: 태그는 fields.tags를 따른다. 카테고리와 댓글 검토는 별도 지시가 없으면 유지한다
 ```
 
 ## 필드
 
-아래는 세부정보 화면의 필드와 공식 문서의 제한이다. 이 목록에 없는 필드는 건드리지 않는다.
+아래는 메타데이터 필드와 공식 문서의 제한이다. 별도 수익 창출 화면은 사용자가 이 영상에 대해 켜기 또는 끄기를 명시한 경우에만 다룬다.
 
 ```yaml
 fields:
@@ -112,16 +113,13 @@ fields:
 
   - id: description
     structure: akbun-youtube-plan-channel-settings의 description_template
-    required_sections:
-      - {id: equipment, heading: 촬영 장비, format: 목록}
-      - {id: bgm, heading: 배경음악, format: 목록}
     limit: 5,000바이트(UTF-8). 한글은 한 글자가 3바이트다
     forbidden_characters: ["<", ">"]
     source: https://developers.google.com/youtube/v3/docs/videos
 
   - id: chapters
     where: 설명 안
-    rules: [첫 시각은 00:00, 3개 이상, 시간순, 챕터 하나는 10초 이상]
+    rules: description_template의 chapters 조건을 따른다
     note: 직접 쓴 챕터가 자동 챕터보다 우선한다
     source: https://support.google.com/youtube/answer/9884579
 
@@ -154,7 +152,7 @@ fields:
     source: https://support.google.com/youtube/answer/14328491
 
   - id: tags
-    value: 채널 설정표의 태그에 이 영상의 장소·주제를 더한다
+    value: 태그 추가 요청 시 기존 태그를 유지하고 채널 설정표와 영상 내용에서 관련 태그를 골라 중복을 뺀다. 설정표가 없으면 영상만 근거로 쓴다
     limit: 합쳐서 500자. 쉼표도 센다. 공백이 있는 태그는 따옴표 2자를 더 센다
     source: https://developers.google.com/youtube/v3/docs/videos
 
@@ -164,7 +162,7 @@ fields:
     source: https://support.google.com/youtube/answer/6289575
 
   - id: category
-    value: 채널 설정표의 값
+    value: 영상별 지시가 있으면 그 값, 없으면 채널 설정표의 값
 
   - id: comment_moderation
     value: 채널 설정표의 값
@@ -197,32 +195,31 @@ procedure:
     do:
       - execution.check로 실행 수단을 확인한다
       - 세부정보 화면을 열고 채널과 영상 ID를 확인한다
-      - 자세히 보기를 펼쳐 fields의 현재 값을 모두 읽는다
+      - 필요하면 자세히 보기를 펼쳐 요청받은 항목과 현재 공개 상태를 읽는다
   - step: 2
     name: 입력표 만들기
     do:
-      - fields마다 현재 값과 넣을 값을 적는다
+      - 요청받은 항목별로 현재 값과 넣을 값을 적는다. 수익 창출은 monetization에 따로 적는다
       - 제한이 있는 값은 길이를 실제로 센다. 설명은 UTF-8 바이트로 센다
       - 출력 폴더에 youtube-metadata-{video_id}.yaml로 저장하고 대화에 보여 준다
   - step: 3
-    name: 승인 받기
+    name: 승인 범위 확인
     do:
-      - 입력표를 보여 주고 승인, 수정, 제외를 받는다
-      - 승인된 필드의 approved를 true로 바꾼다
+      - 사용자가 직접 지정하거나 이미 승인한 값은 approved를 true로 기록한다
+      - 새로 제안한 값만 승인, 수정, 제외를 받는다. 승인된 값만 true로 갱신한다
   - step: 4
     name: 입력하고 저장하기
     do:
-      - approved가 true인 필드를 화면의 위에서 아래 순서로 넣는다
-      - 필드마다 paste_text, read_back 규칙을 따른다
-      - 세부정보 화면의 저장을 누른다. 오류 글이 보이면 읽고 알린다
-      - 최종 화면과 카드는 각 편집 화면에서 넣고 그 화면의 저장을 누른다
-      - 썸네일 파일 선택 창에서는 inputs.thumbnail_path만 고른다
+      - approved_only에 따라 변경할 필드에만 입력한다. 글은 paste_text와 read_back을 따른다
+      - 썸네일은 inputs.thumbnail_path만 선택하고 미리보기를 확인한다
+      - 세부정보, 최종 화면, 카드는 변경한 화면에서만 저장한다. 오류가 보이면 읽고 알린다
+      - 수익 창출은 같은 영상의 수익 창출 화면에서 요청한 상태로 저장한다. 약관 동의·본인 확인·미확정 광고 적합성 자가 신고가 필요하면 멈추고 사용자에게 넘긴다
   - step: 5
     name: 검증하기
     do:
-      - 세부정보 화면을 새로 고친다
-      - 승인된 필드를 다시 읽어 입력표와 비교한다
-      - 필드마다 result를 match, mismatch, unverified 중 하나로 적는다
+      - 변경한 화면을 새로 고치고 영상 ID와 공개 상태가 그대로인지 확인한다
+      - 승인된 값과 저장된 값을 비교한다. 수익 창출은 별도 화면에서 다시 읽는다
+      - 항목마다 result를 match, mismatch, unverified 중 하나로 적는다. 확인하지 못한 이유는 log에 남긴다
 ```
 
 ## 산출물
@@ -232,6 +229,8 @@ procedure:
 ```yaml
 channel: 채널 이름
 video_id: AbCdEfGhIjK
+visibility: private              # 읽기 전용
+monetization: {requested: true, current: 미확인, result: unverified}  # 켜기 true, 끄기 false, 요청 없으면 항목 생략
 created: 2026-09-27
 fields:
   - id: title
@@ -272,8 +271,8 @@ log:
 ```yaml
 done_when:
   - 입력표에 없는 필드를 바꾸지 않았다
-  - 설명에 촬영 장비와 배경음악 목록이 있다
-  - audience가 아동용 아님이다
+  - 설명을 수정한 경우 요청 범위 밖의 챕터와 배경음악 등 기존 내용을 보존했다
+  - 시청자층 설정을 요청한 경우 audience가 아동용 아님이다
   - 승인된 모든 필드에 result가 있다
   - 넣지 못한 필드와 이유를 알렸다
   - 저장한 YAML 파일이 파싱된다
