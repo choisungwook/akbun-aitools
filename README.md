@@ -428,6 +428,7 @@ $akbun-davinciresolve-explainer 이 대본을 akbun 발표 디자인(akbun-prese
 | [akbun-analysis-gitdiff-blast-radius](./plugins/akbun-analysis/skills/akbun-analysis-gitdiff-blast-radius/) | 머지 전에 이 변경이 어디를 깨뜨릴지 확인할 때 |
 | [akbun-analysis-adversarial-review](./plugins/akbun-analysis/skills/akbun-analysis-adversarial-review/) | 코드나 주장이 정말 맞는지 반례로 흔들어 볼 때 |
 | [akbun-analysis-token-credential](./plugins/akbun-analysis/skills/akbun-analysis-token-credential/) | 토큰·API 키를 누가 발급하고 누가 읽는지 따져 볼 때 |
+| [akbun-analysis-review-cognitive-load](./plugins/akbun-analysis/skills/akbun-analysis-review-cognitive-load/) | 화면·문서·게임이 정보를 너무 많이 보여 무엇을 덜어낼지 정할 때 |
 
 </details>
 

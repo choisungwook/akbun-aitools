@@ -1,6 +1,6 @@
 {
   "name": "akbun-analysis",
-  "version": "1.2.13",
+  "version": "1.2.14",
   "description": "Code review and change analysis skills — why/how investigation of PRs from git history, diff blast-radius proof by execution, credential authn/authz checks, and adversarial review",
   "author": {
     "name": "akbun",
@@ -37,7 +37,8 @@
       "이 토큰은 누가 발급했고 누가 읽으며 어디까지 허용하는지 보안 관점에서 확인해줘",
       "내가 구현한 코드와 주장을 적대적으로 리뷰해서 숨은 가정과 깨지는 반례를 들어줘",
       "이 PR이 왜 나왔고 바뀐 부분이 어떻게 동작하는지 gh와 git만으로 조사해줘 (akbun-analysis-git-whyandhow)",
-      "이 PR을 머지하면 diff 밖 어디가 깨지는지 실행으로 증명하고 PR에 코멘트 달아줘 (akbun-analysis-gitdiff-blast-radius)"
+      "이 PR을 머지하면 diff 밖 어디가 깨지는지 실행으로 증명하고 PR에 코멘트 달아줘 (akbun-analysis-gitdiff-blast-radius)",
+      "이 화면과 구현에서 인지부하가 큰 곳을 목록으로 뽑고 지울지 검토받아줘. 게임이면 행동 전 안내가 먼저인지도 봐줘 (akbun-analysis-review-cognitive-load)"
     ],
     "brandColor": "#0F766E",
     "screenshots": []
