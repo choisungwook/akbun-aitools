@@ -1,0 +1,26 @@
+{
+ "size": [
+  1920,
+  1080
+ ],
+ "fps": 24,
+ "scenes": [
+  {
+   "id": "toast",
+   "svg": "toast.svg",
+   "duration": 5.0,
+   "boil": 6,
+   "camera": [
+    {
+     "at": 0,
+     "zoom": 1
+    },
+    {
+     "at": 5,
+     "zoom": 1.03,
+     "ease": "linear"
+    }
+   ]
+  }
+ ]
+}

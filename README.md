@@ -260,9 +260,9 @@ CLAUDE_CONFIG_DIR="$CLAUDE_DIR" claude plugin uninstall akbun-session-meter@akbu
 
 <sub><a href="./plugins/akbun-draw/skills/akbun-draw-folk/SKILL.md"><code>akbun-draw-folk</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-camera/SKILL.md"><code>akbun-draw-camera</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-recap-nuri/SKILL.md"><code>akbun-draw-recap-nuri</code></a></sub>
 
-<a href="./plugins/akbun-draw/skills/akbun-draw-crumb/SKILL.md"><img src="./imgs/akbun-draw-crumb.jpg" width="33.33%" align="top" alt="akbun-draw-crumb"></a><a href="./plugins/akbun-draw/skills/akbun-draw-codeblock/SKILL.md"><img src="./imgs/akbun-draw-codeblock.png" width="33.33%" align="top" alt="akbun-draw-codeblock"></a>
+<a href="./plugins/akbun-draw/skills/akbun-draw-crumb/SKILL.md"><img src="./imgs/akbun-draw-crumb.jpg" width="33.33%" align="top" alt="akbun-draw-crumb"></a><a href="./plugins/akbun-draw/skills/akbun-draw-codeblock/SKILL.md"><img src="./imgs/akbun-draw-codeblock.png" width="33.33%" align="top" alt="akbun-draw-codeblock"></a><a href="./plugins/akbun-draw/skills/akbun-draw-motion-wax/SKILL.md"><img src="./imgs/akbun-draw-motion-wax.jpg" width="33.33%" align="top" alt="akbun-draw-motion-wax"></a>
 
-<sub><a href="./plugins/akbun-draw/skills/akbun-draw-crumb/SKILL.md"><code>akbun-draw-crumb</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-codeblock/SKILL.md"><code>akbun-draw-codeblock</code></a></sub>
+<sub><a href="./plugins/akbun-draw/skills/akbun-draw-crumb/SKILL.md"><code>akbun-draw-crumb</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-codeblock/SKILL.md"><code>akbun-draw-codeblock</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-motion-wax/SKILL.md"><code>akbun-draw-motion-wax</code></a></sub>
 
 ### akbun-draw-architecture 예시
 
@@ -342,6 +342,7 @@ $akbun-davinciresolve-explainer 이 대본을 akbun 발표 디자인(akbun-prese
 |---|---|
 | [akbun-draw-motion-doodle](./plugins/akbun-draw/skills/akbun-draw-motion-doodle/) | 흰 종이 낙서 캐릭터가 연기하는 짧은 모션그래픽이 필요할 때 |
 | [akbun-draw-code-window-lilac](./plugins/akbun-draw/skills/akbun-draw-code-window-lilac/) | 코드를 한 줄씩 타이핑하며 짚어 주는 영상 장면이 필요할 때 |
+| [akbun-draw-motion-wax](./plugins/akbun-draw/skills/akbun-draw-motion-wax/) | 크레용으로 그린 장난감 같은 물체가 움직이는 손그림 애니메이션 장면이 필요할 때 |
 | [akbun-draw-code-nari](./plugins/akbun-draw/skills/akbun-draw-code-nari/) | 터미널·AI 도구 화면 녹화에 화살표·라벨을 붙여 짚는 영상 장면이 필요할 때 |
 | [akbun-draw-codeblock](./plugins/akbun-draw/skills/akbun-draw-codeblock/) | 코드블럭 사진이 필요하거나, 그 옆 아키텍처 그림에 핵심 코드를 화살표로 이어 보여 줄 때 |
 | [akbun-draw-explain-sora](./plugins/akbun-draw/skills/akbun-draw-explain-sora/) | 어두운 배경 손채색 그림으로 비유·대화를 보여 주는 설명 장면이 필요할 때 |

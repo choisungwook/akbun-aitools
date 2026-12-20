@@ -4,7 +4,7 @@ title: akbun-draw
 description: "Image drawing skills by akbun — image-generation prompts and editable SVGs in fixed akbun styles"
 resource: ../../plugins/akbun-draw/
 tags: [plugin]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-12T00:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T00:00:00Z }
 stale_after: 2027-02-13T00:00:00Z
 sources:
   - id: manifest
@@ -33,6 +33,7 @@ Image drawing skills by akbun — image-generation prompts and editable SVGs in 
 - `akbun-draw-recap-nuri`: readable summary cards. Fixed: type scale and gaps as a share of the short side, shared edges, numbered sections, pale-fill emphasis. Varies per card: 4 color families (by topic) × 3 shape sets (by title length). Tables and icons only when the content needs them; style lines for unused parts are deleted from the prompt because leftover lines make image models draw those parts; shape-set phrases are fixed English pasted verbatim because Korean phrases in the English prompt got mixed or mistranslated
 - `akbun-draw-crumb`: the model writes only a spec and `crumb_prompt.py` assembles the prompt from `style.jsonl`/`palettes.jsonl`/`canvases.jsonl`. Fixed style: crumbly crayon outline, dry pencil fill with paper flecks, eyes without whites; eyes, brows and mouth per character from `expressions.jsonl` chosen from the input, no cheek color or comic marks, zigzag ground scribble, plain white background. A user photo is only read for clothes, hair, species, markings, pose and held objects, never passed to the image tool.
 - `akbun-draw-codeblock`: static SVG of a dark code block beside a white architecture panel with an olive highlight block and a green curved arrow from the key line to its node. The model writes only `spec.json`; `codeblock_svg.py` draws and checks it and gets code lines from akbun-draw-code-window-lilac `code_svg.py` (`night` theme) instead of a second code renderer.
+- `akbun-draw-motion-wax`: wax-crayon motion graphics. The model writes a filter-free scene SVG; `wax_svg.py` checks palette, banned elements, viewBox and label length, wraps everything except top-level `<text>` in one crayon filter group (displaced edges, streaked fill, paper specks, scaled to the short side; one pass per drawing keeps renders near 2 s a frame and never clips thin lines), gives labels a light hand-wobble filter and writes seed variants plus a spec, and akbun-draw-motion-doodle `render_doodle.py` renders it, so crayon texture and line boil come from one filter source instead of per-scene hand-written filters.
 - Decisions: [0002](../decisions/0002-reference-image-is-not-pixel-target.md), [0008](../decisions/0008-explainer-svg-reduced-to-chalkboard.md)
 
 [^manifest]: akbun-draw Claude manifest
