@@ -1,6 +1,6 @@
 {
   "name": "akbun-writing",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Writing, review, and blog support skills by akbun",
   "author": {
     "name": "akbun",
@@ -36,7 +36,8 @@
       "Convert this Obsidian markdown post for publishing",
       "이 글에서 AI 티 나는 표현과 맞춤법을 고쳐줘 (akbun-writing-humanize)",
       "Listen to my day by voice, write a diary, save it, and schedule study topics on the weekend (akbun-voice-diary)",
-      "Review this YouTube thumbnail with the six click checks and explain why each fix matters (akbun-thumbnail-review)"
+      "Review this YouTube thumbnail with the six click checks and explain why each fix matters (akbun-thumbnail-review)",
+      "이 도구의 사용자 매뉴얼을 같이 써줘. 목차부터 합의하고 스크린샷은 물어보고 캡처해줘 (akbun-writing-manual-reference)"
     ],
     "brandColor": "#0F766E",
     "screenshots": []
