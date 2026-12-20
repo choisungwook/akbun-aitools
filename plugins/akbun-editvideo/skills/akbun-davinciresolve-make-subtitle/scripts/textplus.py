@@ -118,6 +118,14 @@ def same_value(got, want):
   return abs(got - want) < 1e-6 if isinstance(want, float) and isinstance(got, (int, float)) else got == want
 
 
+def missing_font(resolve, font, style):
+  """Resolve 글꼴 목록에 font의 style이 없으면 안내 문장, 있으면 None. Text+는 없는 글꼴 이름도 받아들이고 다른 글꼴로 그린다(21.1 실측)."""
+  styles = list(((resolve.Fusion().FontManager.GetFontList() or {}).get(font) or {}).keys())
+  if style in styles:
+    return None
+  return "Resolve에 글꼴 없음: %s %s (있는 굵기: %s). 설치한 뒤 Resolve를 다시 열고 실행한다" % (font, style, ", ".join(styles) or "없음")
+
+
 def put_text(resolve, project, tl, fps, track_name, template, at, frames, inputs):
   """미디어 풀의 Fusion Title 항목 template을 이름이 track_name인 비디오 트랙의 at 프레임에 frames 길이의 일반 Text+ 클립 하나로 놓고
   inputs [(Text+ 입력 이름, 값)]를 넣는다. Font와 Style은 꼭 있어야 한다. -> {track, kept, added}. 놓을 수 없으면 타임라인을 바꾸지 않고 종료한다."""
@@ -125,9 +133,9 @@ def put_text(resolve, project, tl, fps, track_name, template, at, frames, inputs
   if not origin <= at < at + frames <= end or frames <= 0:
     sys.exit("텍스트 구간이 타임라인 밖: %s + %.1f초" % (tc, frames / fps))
   # Text+는 없는 글꼴 이름도 그대로 받아들이고 다른 글꼴로 그리므로(21.1 실측) Resolve의 글꼴 목록으로 확인한다
-  styles = list(((resolve.Fusion().FontManager.GetFontList() or {}).get(want["Font"]) or {}).keys())
-  if want["Style"] not in styles:
-    sys.exit("Resolve에 글꼴 없음: %s %s (있는 굵기: %s). 설치한 뒤 Resolve를 다시 열고 실행한다" % (want["Font"], want["Style"], ", ".join(styles) or "없음"))
+  missing = missing_font(resolve, want["Font"], want["Style"])
+  if missing:
+    sys.exit(missing)
   # API에는 트랙과 위치를 정해 Text+를 새로 만드는 함수가 없다(InsertFusionTitleIntoTimeline은 재생헤드에 끼워 넣어 뒤와 마커를 민다, 21.1 실측).
   # 미디어 풀의 Fusion Title 항목은 AppendToTimeline으로 트랙·위치·길이를 정해 놓을 수 있고, 놓인 것은 항목과 이어지지 않은 일반 Text+다.
   mp = project.GetMediaPool()

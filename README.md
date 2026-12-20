@@ -290,9 +290,9 @@ CLAUDE_CONFIG_DIR="$CLAUDE_DIR" claude plugin uninstall akbun-session-meter@akbu
 
 <sub><a href="./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/SKILL.md"><code>akbun-davinciresolve-explainer</code></a> · <a href="./plugins/akbun-editvideo/skills/akbun-davinciresolve-motion-stamp/SKILL.md"><code>akbun-davinciresolve-motion-stamp</code></a> · <a href="./plugins/akbun-editvideo/skills/akbun-edit-terminal-typing/SKILL.md"><code>akbun-edit-terminal-typing</code></a></sub>
 
-<a href="./plugins/akbun-editvideo/skills/akbun-edit-collage/SKILL.md"><img src="./imgs/akbun-edit-collage.jpg" width="33.33%" align="top" alt="akbun-edit-collage"></a>
+<a href="./plugins/akbun-editvideo/skills/akbun-edit-collage/SKILL.md"><img src="./imgs/akbun-edit-collage.jpg" width="33.33%" align="top" alt="akbun-edit-collage"></a><a href="./plugins/akbun-editvideo/skills/akbun-edit-year-credits/SKILL.md"><img src="./imgs/akbun-edit-year-credits.jpg" width="33.33%" align="top" alt="akbun-edit-year-credits"></a>
 
-<sub><a href="./plugins/akbun-editvideo/skills/akbun-edit-collage/SKILL.md"><code>akbun-edit-collage</code></a></sub>
+<sub><a href="./plugins/akbun-editvideo/skills/akbun-edit-collage/SKILL.md"><code>akbun-edit-collage</code></a> · <a href="./plugins/akbun-editvideo/skills/akbun-edit-year-credits/SKILL.md"><code>akbun-edit-year-credits</code></a></sub>
 
 ### explainer 색 조합과 외부 디자인
 
@@ -479,6 +479,7 @@ $akbun-davinciresolve-explainer 이 대본을 akbun 발표 디자인(akbun-prese
 | [akbun-edit-collage](./plugins/akbun-editvideo/skills/akbun-edit-collage/) | 내레이션에 맞춰 종이 오림과 근거 자료로 짧은 설명 영상과 선택한 사운드 트랙을 만들 때 |
 | [akbun-edit-docflip](./plugins/akbun-editvideo/skills/akbun-edit-docflip/) | 공식문서 여러 개를 근거로 드는 구간을 문서 인쇄물을 한 장씩 넘기며 해당 문장에 빨간 표시를 긋는 장면으로 만들 때 |
 | [akbun-edit-newsprint](./plugins/akbun-editvideo/skills/akbun-edit-newsprint/) | 공식문서의 인용 문장을 신문 기사처럼 바꿔 형광펜으로 가리키고, 여러 문서의 같은 낱말을 매치컷으로 보여 줄 때 |
+| [akbun-edit-year-credits](./plugins/akbun-editvideo/skills/akbun-edit-year-credits/) | 한 해의 사진·영상을 넘기며 그해 한 일을 영화 엔딩 크레딧처럼 올려 보내는 recap 영상을 만들 때 |
 | [akbun-edit-terminal-typing](./plugins/akbun-editvideo/skills/akbun-edit-terminal-typing/) | 도구의 설치·사용 명령을 화면 녹화 없이 터미널에 타이핑하는 장면으로 보여 줄 때 |
 | [akbun-edit-sound-design](./plugins/akbun-editvideo/skills/akbun-edit-sound-design/) | 편집한 영상에 음악 한 곡을 통째로 까는 대신 장면 감정에 맞춰 음악 조각·효과음 층을 설계하고 직접 믹스하고 싶을 때 |
 

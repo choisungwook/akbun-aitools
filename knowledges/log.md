@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-20
+
+* **Created**: akbun-edit-year-credits builds a year-recap timeline in DaVinci Resolve: user photos and videos cut at equal length in a left box on black (V2 `ASSETS`, fit inside the box), and on the right a centered NanumMyeongjo (SIL OFL) credits roll that rises at constant speed and stops with the last line at screen center (V1 `CREDITS`, one Text+ clip driven by a `comp.RenderStart` expression, soft top and bottom mask, Oswald or Pretendard Bold header by glyph coverage). `scripts/year_credits.py check` scores cut length, line width, stanza size, scroll speed and header length offline before `build`; Text+ line metrics were measured in Resolve 21.2. The Resolve font check moves into `missing_font` in akbun-davinciresolve-make-subtitle `textplus.py`, used by both skills; video in-points are counted in the source clip fps and a too-short clip stops the build before any timeline is made. akbun-editvideo version bumped. 결정 없음: skill 추가이며 되돌리기 쉽다.
+
 ## 2026-12-13
 
 * **Updated**: akbun-edit-hanji → akbun-edit-collage. Use spoken headings, outlined dialogue captions, plain backgrounds, bundled Kubernetes resource SVGs and narration-timed cutouts for engineering explainers. Reuse the SVG renderer and sound-design skill. Build a Resolve timeline per topic with editable text, cuts and separate audio, then check playback in the viewer. Keep both legacy renderers in the full test set and preserve existing output when a preview has no matching effects. 결정 없음: 이전 장면 파일을 유지해 되돌릴 수 있음.
