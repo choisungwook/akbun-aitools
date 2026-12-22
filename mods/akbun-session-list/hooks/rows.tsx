@@ -22,6 +22,8 @@ const Rows: ClientModule<Props> = (props, surface) => {
     if (step !== 0 && next) surface.post({ kind: 'select', id: next.id })
     const current = rows[selectedIndex]
     if ((event.key === 'return' || event.key === 'm') && current) surface.post({ kind: 'menu', id: current.id })
+    // 그 밖의 글자는 메뉴 단축키일 수 있어 hooks module로 넘긴다
+    else if (step === 0 && event.key.length === 1 && !event.ctrl && !event.meta) surface.post({ kind: 'key', key: event.key })
   })
 
   return (

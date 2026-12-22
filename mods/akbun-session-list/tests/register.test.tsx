@@ -32,7 +32,7 @@ type On = Parameters<Extract<Parameters<typeof test>[1], (...args: never[]) => u
 const openList = ($: Engine) => $.command.run({ command: 'session-list' } as Parameters<Engine['command']['run']>[0])
 
 // 엔진 자리에서 답한다. 세션 3개(수정 시각 순서: CURRENT, OTHER, OLDEST)와 uuid가 아닌 파일 하나
-function fakeEngine(on: On, env: Record<string, string> = {}) {
+function fakeEngine(on: On, env: Record<string, string> = {}, recentId?: string) {
   const calls = { run: [] as string[][], removed: [] as string[], loaded: [] as string[], toasts: [] as string[], copied: [] as string[] }
   const store: Record<string, unknown> = {}
   const files = new Set([CURRENT, OTHER, OLDEST])
@@ -46,7 +46,7 @@ function fakeEngine(on: On, env: Record<string, string> = {}) {
   on('session.info', () => ({ value: { transcriptPath: `${DIR}/${CURRENT}.jsonl` } as never }))
   on('fs.list', () => ({
     value: [
-      ...[OLDEST, CURRENT, OTHER].filter(id => files.has(id)).map(id => ({ name: `${id}.jsonl`, kind: 'file' as const, size: 100, mtimeMs: id === CURRENT ? 3000 : id === OTHER ? 2000 : 1000, isLink: false })),
+      ...[OLDEST, CURRENT, OTHER].filter(id => files.has(id)).map(id => ({ name: `${id}.jsonl`, kind: 'file' as const, size: 100, mtimeMs: id === recentId ? Date.now() + 60_000 : id === CURRENT ? 3000 : id === OTHER ? 2000 : 1000, isLink: false })),
       { name: 'notes.jsonl', kind: 'file' as const, size: 1, mtimeMs: 9000, isLink: false },
       { name: CURRENT, kind: 'dir' as const, size: 0, mtimeMs: 0, isLink: false },
     ],
@@ -231,5 +231,56 @@ test('삭제는 확정을 눌러야 transcript를 지운다', async ($, on) => {
   expect(calls.removed).toEqual([`${DIR}/${OTHER}.jsonl`])
   expect(await ui.find({ key: `row:${OTHER}` })).toBe(undefined)
   expect((await ui.find({ type: 'Text', text: /^세션/ }))?.text).toBe('세션 2개')
+  await ui.unmount()
+})
+
+test('목록이 키를 쥐고 있을 때 ↓·m으로 메뉴를 열고 메뉴 단축키를 넘겨받아 실행한다', async ($, on) => {
+  const { calls } = fakeEngine(on, { TMUX: '1', TMUX_PANE: '%3' })
+  await openList($)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+
+  await ui.key({ key: 'down' })
+  await ui.key({ key: 'down' })
+  await ui.key({ key: 's' })
+  expect(calls.run).toEqual([])
+
+  await ui.key({ key: 'm' })
+  expect((await ui.find({ type: 'Text', text: /배포/ }))?.text).toBe('배포 스크립트 수정')
+  await ui.key({ key: 's' })
+  expect(calls.run).toEqual([['tmux', 'split-window', '-h', '-t', '%3', '-c', '/work', 'claude', '--resume', OTHER]])
+
+  await ui.key({ key: 'q' })
+  expect(await ui.find({ key: 'act:open' })).toBe(undefined)
+  await ui.unmount()
+})
+
+test('방금까지 기록된 세션은 다른 패널에서 실행 중일 수 있어 열지도 지우지도 않는다', async ($, on) => {
+  const { calls } = fakeEngine(on, {}, OTHER)
+  await openList($)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+
+  await ui.press({ key: `row:${OTHER}` })
+  await ui.press({ key: 'act:open' })
+  await ui.press({ key: 'act:delete' })
+  await ui.press({ key: 'act:delete-confirm' })
+
+  expect(calls.loaded).toEqual([])
+  expect(calls.removed).toEqual([])
+  expect(calls.toasts.length).toBe(2)
+  await ui.unmount()
+})
+
+test('이름 입력란은 비어 있어, 바꾸지 않고 저장해도 자동 제목이 이름으로 굳지 않는다', async ($, on) => {
+  const { store } = fakeEngine(on)
+  await openList($)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+
+  await ui.press({ key: `row:${OTHER}` })
+  await ui.press({ key: 'act:rename' })
+  const input = await ui.find({ type: 'Input', key: 'rename' })
+  expect(input?.props.value).toBe(undefined)
+  expect(input?.props.placeholder).toBe('배포 스크립트 수정')
+  await ui.input({ key: 'rename', text: '' })
+  expect(store.labels).toEqual({})
   await ui.unmount()
 })

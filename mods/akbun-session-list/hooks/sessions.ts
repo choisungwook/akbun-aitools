@@ -60,7 +60,9 @@ async function readTail($: EngineInterface, path: string, size: number, mtimeMs:
   const cached = tailCache.get(path)
   if (cached?.stamp === stamp) return cached.tail
   const offset = Math.max(0, size - TAIL_BYTES)
-  const text = await $.fs.read(path, { offset, length: size - offset }).catch(() => '')
+  const text = await $.fs.read(path, { offset, length: size - offset }).catch(() => null)
+  // 읽지 못한 파일은 다음 갱신 때 다시 읽는다
+  if (text === null) return {}
   const tail = parseTail(text)
   tailCache.set(path, { stamp, tail })
   return tail
