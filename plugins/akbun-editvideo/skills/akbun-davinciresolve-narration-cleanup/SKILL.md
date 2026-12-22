@@ -19,7 +19,7 @@ disable-model-invocation: true
 
 | 입력 | 설명 |
 |---|---|
-| 녹음 테이크 | 오디오 클립(장면 음성 모드는 A1, 타임라인 컷 모드는 목소리가 든 화면 녹화 클립도 포함)의 원본 파일 경로, 클립이 쓰는 원본 구간(LeftOffset, Duration), 타임라인 위치 |
+| 녹음 테이크 | 오디오 클립(장면 음성 모드는 녹음이 놓인 트랙. [akbun-davinciresolve-prepare](../akbun-davinciresolve-prepare/SKILL.md)로 만든 타임라인은 A2 후시녹음, explainer-dark-diagram은 A1. 타임라인 컷 모드는 목소리가 든 화면 녹화 클립도 포함)의 원본 파일 경로, 클립이 쓰는 원본 구간(시작·끝 초), 타임라인 위치 |
 | 장면 배정 | 장면 음성 모드만. 장면마다 어떤 테이크의 어느 구간을 쓸지. 테이크 하나를 여러 장면으로 나누거나 여러 테이크를 한 장면에 이을 수 있다 |
 | 사용자가 짚은 숨소리 | 선택. 타임라인 시각(`MM:SS:FF`, 시 생략)이나 구간 |
 
@@ -66,28 +66,28 @@ disable-model-invocation: true
 
 ## 실행
 
-Python은 `uv run --python 3.12`로 실행한다. ffmpeg가 필요하다.
+Python은 `uv run --no-project --python 3.12`로 실행한다. ffmpeg가 필요하다.
 
 사용자가 짚은 구간의 주파수 프로필을 확인한다(초는 파일 기준).
 
 ```bash
-uv run --python 3.12 scripts/narration_cleanup.py profile take.wav --range 18.68-18.89 --range 21.72-21.96
+uv run --no-project --python 3.12 scripts/narration_cleanup.py profile take.wav --range 18.68-18.89 --range 21.72-21.96
 ```
 
 장면 하나를 정리한다. 세그먼트는 `경로@시작:끝`(초)이고 적은 순서대로 이어 붙인다. `--mark`는 이어 붙인 음성 기준 초다.
 
 ```bash
-uv run --python 3.12 scripts/narration_cleanup.py clean \
+uv run --no-project --python 3.12 scripts/narration_cleanup.py clean \
   --segment take_a.wav@1.00:12.30 --segment take_b.wav@1.00:5.70 \
   --mark 4.57-4.66 --report s06.json -o s06.wav
 ```
 
-여러 장면의 음량을 똑같이 맞춰야 하면 `--no-master`로 정리만 한 뒤, 모든 장면의 중앙 LUFS로 공통 게인을 정해 같은 마스터 체인(highpass 70Hz → 컴프레서 3:1 → 공통 게인 → 리미터 -2dBFS)을 건다.
+여러 장면의 음량을 똑같이 맞춰야 하면 `--no-master`로 정리만 한 뒤, 모든 장면의 중앙 LUFS로 공통 게인을 정해 같은 마스터 체인(highpass 70Hz → 컴프레서 3:1 → 공통 게인 → 리미터 -2dBFS, 세부 값은 스크립트의 `PRE`와 `write`)을 건다.
 
 ## Resolve 작업 흐름 (장면 음성 모드)
 
 1. 녹음이 놓인 타임라인을 복제하고 사본에서만 작업한다. 두 모드 모두 원본 구간을 기록한 뒤 사본에서 교체 대상 클립만 리플 없이 비운다. 원음을 사본에도 보존할 때는 해당 클립을 비활성화하고 새 결과를 빈 트랙에 놓는다. 남겨 둔 원본 길이 때문에 편집본 끝에 빈 화면이 생기지 않는지 확인한다.
-2. A1 클립에서 원본 경로·`GetLeftOffset()`·`GetDuration()`·타임라인 시작을 읽어 JSON으로 저장한다. 녹음 세션이 나뉘어 타임라인 좌표가 겹치면 뒤 세션 프레임에 큰 상수(예: +100000)를 더해 구분한다.
+2. 녹음 트랙의 클립에서 원본 경로·원본 구간(초)·`GetDuration()`·타임라인 시작을 읽어 JSON으로 저장한다. 원본 구간은 `GetSourceStartTime()`·`GetSourceEndTime()`(초)으로 읽고, 원본의 Start TC가 0이 아니면 그만큼 뺀다. `GetLeftOffset()`은 타임라인 fps 프레임이라 원본 fps와 다르면 어긋난다. 녹음 세션이 나뉘어 타임라인 좌표가 겹치면 뒤 세션 프레임에 큰 상수(예: +100000)를 더해 구분한다.
 3. 장면 배정을 정한다. 나누는 지점은 두 문장 사이의 쉼 안에서 10ms 에너지가 가장 낮은 곳으로 잡는다.
 4. 장면마다 `clean`을 실행한다.
 5. 결과 wav를 미디어 풀의 별도 폴더에 가져와 비워 둔 음성 트랙의 `장면 시작 + 앞 여백` 프레임에 놓는다(`AppendToTimeline`에 `recordFrame`, `trackIndex`, `mediaType: 2`). 가져온 wav의 `GetClipProperty("Frames")`는 빈 문자열일 수 있으니 `Duration` 타임코드를 프레임으로 바꿔 `endFrame`에 쓴다. 빈 값을 쓰면 길이 0으로 들어간다. 음성이 장면 끝을 넘지 않는지 확인한다.
@@ -98,24 +98,24 @@ uv run --python 3.12 scripts/narration_cleanup.py clean \
 장면 음성 모드와 같은 `clean`을 쓴다. `--fps`의 `frames`는 임시 wav에서 감쇄한 숨소리까지 잘라 내므로 두 결과의 길이가 다를 수 있다. `--min-piece`(기본 0.4초)보다 짧은 조각은 `short_frames`에 후보로 적되, 사용자가 듣고 지우라고 한 조각만 뺀다.
 
 1. 대상 타임라인을 복제해 원본과 사본의 이름·ID를 기록한다. 위 장면 음성 모드 1단계의 교체 원칙을 따르되, 화면 녹화는 연결된 영상과 소리를 함께 처리한다.
-2. 녹음 트랙(목소리가 든 화면 녹화면 그 클립)마다 원본 경로, `GetLeftOffset()`, 길이, 타임라인 시작을 읽는다.
-3. 필러("그", "이", "이제", "뭐"처럼 문장 머리에서 뜻 없이 나온 말)는 단어 단위 전사(`MediaPoolItem.TranscribeAudio` 뒤 `GetTranscription`, 또는 사용자가 준 전사)에서 후보를 뽑아 사용자에게 보여 주고, 확정한 것만 `--mark`에 넣는다. 전사 시각은 원본 파일 기준이고 `--mark`는 세그먼트 시작 기준이므로 `mark = 전사 시각 - 세그먼트 시작`으로 바꾼다. 같은 말이 뜻을 가질 때가 많아 자동으로 지우지 않는다.
+2. 녹음 트랙(목소리가 든 화면 녹화면 그 클립)마다 원본 경로, 원본 구간(초, 위 장면 음성 모드 2단계와 같은 방법), 길이, 타임라인 시작을 읽는다.
+3. 필러("그", "이", "이제", "뭐"처럼 문장 머리에서 뜻 없이 나온 말)는 단어 단위 전사(`MediaPoolItem.TranscribeAudio` 뒤 `GetTranscription`, 또는 사용자가 준 전사)에서 후보를 뽑아 사용자에게 보여 주고, 확정한 것만 `--mark`에 넣는다. `TranscribeAudio`는 시작만 하고 돌아올 수 있으므로 결과가 나올 때까지 `GetTranscription`을 다시 읽는다. 전사 시각이 타임코드 문자열이면 원본 FPS로 초로 바꾸고 클립의 Start TC를 뺀다. 전사 시각은 원본 파일 기준이고 `--mark`는 세그먼트 시작 기준이므로 `mark = 전사 시각 - 세그먼트 시작`으로 바꾼다. 같은 말이 뜻을 가질 때가 많아 자동으로 지우지 않는다.
 4. 클립마다 하나의 세그먼트로 실행한다. `@시작:끝`은 클립이 쓰는 원본 구간(초)이고, `--fps`는 타임라인이 아니라 원본 클립의 `GetClipProperty("FPS")`다. `AppendToTimeline`의 `startFrame`·`endFrame`이 원본 클립 프레임이기 때문이다. 가변 프레임레이트(VFR) 화면 녹화는 Resolve가 보고하는 FPS로 계산하고, 경계가 어긋나면 보고한다.
 
 ```bash
-uv run --python 3.12 scripts/narration_cleanup.py clean --segment "take.mp4@0.73:7.50" \
+uv run --no-project --python 3.12 scripts/narration_cleanup.py clean --segment "take.mp4@0.73:7.50" \
   --mark 3.10-3.32 --no-master --fps 30 --report clip01.json -o /tmp/clip01.wav
 ```
 
-5. 자동 컷 양쪽을 듣고 첫 음절·어미가 잘리면 원본에서 복원한다. 자동 보고서를 보존하고 최종 `frames`와 각 조각의 타임라인 시작 프레임을 별도로 기록한다. 사본에서 이 순서로 `AppendToTimeline`에 `mediaPoolItem`, `startFrame`, `endFrame`, `recordFrame`, `trackIndex`를 넘긴다. 화면 녹화는 `mediaType`을 빼 영상과 소리를 연결하고, 소리만 놓을 때는 `mediaType: 2`를 쓴다.
-6. 테이크별 최종 구간을 이어 `ffmpeg -af ebur128`로 측정한다. -16 LUFS와의 차이를 같은 테이크의 모든 조각에 `SetProperty("AudioVolume", <dB>)`로 적용한다. 정리한 음성 파일로 대체하면 같은 구간으로 만들고 사본의 원음은 꺼 둔다. 이미 맞춘 음량을 다시 보정하지 않는다.
+5. 결과 wav를 다시 전사해 원본 전사와 단어를 대조하고, 빠지거나 잘린 단어의 경계를 원본에서 복원한다. 귀로 확인할 시각 목록은 사용자에게 준다. 자동 보고서를 보존하고 최종 `frames`와 각 조각의 타임라인 시작 프레임을 별도로 기록한다. 사본에서 이 순서로 `AppendToTimeline`에 `mediaPoolItem`, `startFrame`, `endFrame`, `recordFrame`, `trackIndex`를 넘긴다. `endFrame`은 끝을 포함하지 않으므로 `frames`의 끝을 그대로 넣고(-1 하지 않는다), 다음 `recordFrame`은 방금 놓은 클립의 `GetEnd()`를 읽어 쓴다. 반환이 비었거나 None이면 실패다. 화면 녹화는 `mediaType`을 빼 영상과 소리를 연결하고, 소리만 놓을 때는 `mediaType: 2`를 쓴다.
+6. 테이크별 최종 구간을 이어 `ffmpeg -af ebur128`로 측정한다. -16 LUFS와의 차이를 같은 테이크의 모든 조각에 `SetProperty("AudioVolume", <dB>)`로 적용하고 반환값을 확인한다. 올린 뒤 true peak가 -1 dBTP를 넘으면 게인을 줄이고 보고한다. 정리한 음성 파일로 대체하면 같은 구간으로 만들고 사본의 원음은 꺼 둔다. 이미 맞춘 음량을 다시 보정하지 않는다.
 7. 목소리에 맞춰 재구성할 때는 최종 컷에 맞춰 화면·강조 표시·효과음·음악을 다시 배치한다. 자막은 [akbun-davinciresolve-make-subtitle](../akbun-davinciresolve-make-subtitle/SKILL.md)의 컷 변경 반영 절차를 따른다.
 
 ## 검증
 
 - 지운 숨소리마다 앞뒤 0.6초를 붙여 스펙트로그램을 만들고(`ffmpeg -lavfi showspectrumpic`) 한 장으로 이어 본다. 지운 구간에 배음(아래쪽 가로 줄무늬)이 보이면 말소리를 지운 것이므로 되돌린다.
 - 사용자가 짚은 구간은 결과 파일에서 같은 자리의 스펙트로그램으로 소음이 사라졌는지 확인한다.
-- 타임라인 컷은 최종 `frames`와 새 판의 화면·음성 시작점과 길이를 대조한다. 경계 앞뒤를 재생해 말 끊김과 중복 재생을 확인하고 `short_frames` 중 남긴 후보를 보고한다.
+- 타임라인 컷은 최종 `frames`와 새 판의 화면·음성 시작점과 길이를 대조한다. 경계마다 앞뒤 조각의 원본 구간이 겹치거나 단어 중간에서 끊기지 않는지 전사 시각으로 확인하고, `short_frames` 중 남긴 후보를 보고한다.
 - 숫자 판정과 스펙트로그램은 귀로 듣는 것을 대신하지 못한다. 직접 들어 보지 않았으면 그렇게 보고한다.
 
 ## 하지 말 것

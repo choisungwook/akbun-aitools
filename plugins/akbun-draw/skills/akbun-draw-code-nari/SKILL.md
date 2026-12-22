@@ -17,7 +17,7 @@ disable-model-invocation: true
 | 출력 속 값 하나를 강조한다 | 터미널 카드 + 값 토큰에 하이라이트, 카메라가 그 줄로 다가감 |
 | 명령과 결과를 차례로 설명한다 | 녹화가 흐르는 동안 명령 줄 → 결과 줄 순서로 라벨 1~3개가 차례로 나타남 |
 
-- 터미널·AI 출력은 **사용자가 녹화한 실제 화면만** 쓴다. 출력 글자를 지어내지 않는다. 녹화가 없으면 녹화를 요청한다. 예외는 사용자가 "코드를 네가 찾아서 보여 달라"고 할 때다. 저장소를 `git clone --depth 1`로 받고 실제 명령(`sed -n`, `cat`)을 실행한 출력을 Fusion 카드로 렌더한다. 프롬프트 줄은 사용자가 원하는 명령(예: `cat 파일명`)을 쓰되 출력은 실제 줄만 쓰고, 줄을 생략하면 `...`로 표시한다. 완료 보고에 "화면 녹화가 아니라 실제 명령 출력을 Fusion 카드로 렌더함"과 커밋 해시를 적는다. 코드를 그림으로 설명할 때는 [akbun-draw-code-window-lilac](../akbun-draw-code-window-lilac/SKILL.md)를 쓴다.
+- 터미널·AI 출력은 **사용자가 녹화한 실제 화면만** 쓴다. 출력 글자를 지어내지 않는다. 녹화가 없으면 녹화를 요청한다. 예외는 사용자가 "코드를 네가 찾아서 보여 달라"고 할 때다. 저장소를 `git clone --depth 1`로 받고 실제 명령(`sed -n`, `cat`)을 실행한 출력을 그림(PNG)으로 만들어 녹화 프레임 대신 카드의 `shot`으로 쓴다. 프롬프트 줄은 사용자가 원하는 명령(예: `cat 파일명`)을 쓰되 출력은 실제 줄만 쓰고, 줄을 생략하면 `...`로 표시한다. 완료 보고에 "화면 녹화가 아니라 실제 명령 출력을 그림으로 만들어 넣음"과 커밋 해시를 적는다. 코드를 그림으로 설명할 때는 [akbun-draw-code-window-lilac](../akbun-draw-code-window-lilac/SKILL.md)를 쓴다.
 - 얼굴 화면(PIP)·웹캠·인물 촬영은 넣지 않는다. 녹화에 웹캠 창이 있으면 Crop으로 뺀다.
 - 녹화에 비밀값(토큰·키·비밀번호·개인 경로의 사용자 이름)이 보이면 쓰기 전에 사용자에게 알리고 가림 또는 다시 녹화를 받는다.
 
@@ -77,7 +77,7 @@ disable-model-invocation: true
 
 `<page-tour>`는 [akbun-edit-page-tour-lilac](../../../akbun-editvideo/skills/akbun-edit-page-tour-lilac/SKILL.md) 디렉터리다. 스크립트·plan 형식·노드 구성·21.1.1 실측·검증은 [fusion-cards.md](../../../akbun-editvideo/skills/akbun-edit-page-tour-lilac/references/fusion-cards.md)를 먼저 읽고 따른다.
 
-1. **녹화 확인**: 녹화 파일의 해상도·fps·길이를 `ffprobe`로 재고, 가리킬 줄이 나타나는 시각과 프레임 픽셀 위치를 잰다. 프레임을 볼 때는 필요한 시각 몇 장을 한 장으로 붙여 한 번만 본다.
+1. **녹화 확인**: 녹화 파일의 해상도·fps·길이를 `ffprobe`로 재고, 가리킬 줄이 나타나는 시각과 프레임 픽셀 위치를 잰다. 프레임을 볼 때는 필요한 시각 몇 장을 한 장으로 붙여 본다.
 2. **장면 표**: 장면마다 "언제 쓰나"의 행, 녹화 `trim_in`, 라벨·하이라이트와 신호 단어·시각을 적는다.
 3. **자산**: dark 틀, 화살표 PNG, 캔버스 영상을 만든다. 녹화 파일은 옮기지 않고 원래 경로를 쓴다(임시 폴더에 있으면 `edit-assets/`로 복사).
 4. **plan.json**: 카드 `shot`은 녹화 파일, `shot_size`는 녹화 해상도, `trim_in`은 쓸 시작 초다. 표시 좌표는 `where`로 계산한다.
@@ -88,8 +88,8 @@ disable-model-invocation: true
 오류 줄 끝(1180, 520)을 가리키는 화살표를 라벨 쪽(1420, 430)에서 그리는 명령이다.
 
 ```bash
-uv run --python 3.12 <page-tour>/scripts/resolve_cards.py frame --rect 180,110,1560,860 --theme dark --title zsh --out edit-assets/term01_frame.png
-uv run --python 3.12 <page-tour>/scripts/resolve_cards.py arrow --start 1420,430 --end 1205,512 --color '#FFD84D' --out edit-assets/callout01_arrow.png
+uv run --no-project --python 3.12 <page-tour>/scripts/resolve_cards.py frame --rect 180,110,1560,860 --theme dark --title zsh --out edit-assets/term01_frame.png
+uv run --no-project --python 3.12 <page-tour>/scripts/resolve_cards.py arrow --start 1420,430 --end 1205,512 --color '#FFD84D' --out edit-assets/callout01_arrow.png
 ```
 
 ## 사용자가 고치는 법

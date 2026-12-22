@@ -17,12 +17,12 @@ HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE.parent / "akbun-draw-template-cartoon" / "scripts"))
 sys.path.insert(0, str(HERE.parent / "akbun-draw-camera" / "scripts"))
 from camera_prompt import bad_camera, framing  # noqa: E402
-from cartoon_prompt import BANNED, NO_FACE_TICKS, SKILLS, bad_palette, composition, style_parts  # noqa: E402
+from cartoon_prompt import BANNED, NO_FACE_TICKS, SKILLS, bad_palette, composition, quote, style_parts  # noqa: E402
 
 REF = HERE / "references"
 HEX = re.compile(r"#[0-9A-Fa-f]{6}")
 MAX_CHARS, MAX_CAPTION, MAX_TOTAL = 12, 16, 60  # 대사 한 줄, 내레이션 한 줄, 한 장 전체 한글 글자 수(공백·문장부호 포함)
-LETTERING = ("LETTERING: every letter is written by hand directly into the artwork with the same brush pen and the same line color as the drawing, "
+LETTERING = ("LETTERING: every letter is written by hand directly into the artwork with the same pen and the same line color as the drawing, "
              "as if a person wrote it stroke by stroke in a diary comic. Each Hangul stroke has a visible start and a softly tapered end; strokes are "
              "slightly uneven in length and angle; syllables vary a little in size and sit on a gently wavering baseline. The letters are never perfectly "
              "regular, geometric or machine-uniform, and have no outline and no shadow. Narration uses the same handwriting, a little larger. "
@@ -97,8 +97,11 @@ def check(spec):
     for i, b in enumerate(beats, 1):
         people = sum(bool(re.search(rf"(?i)\b{re.escape(str(n))}\b", b.get("scene", ""))) or any(
             ln.get("who") == n and ln.get("kind", "say") not in ("offscreen", "box") for ln in b.get("lines", [])) for n in names)
-        if "camera" in b and (e := bad_camera(b["camera"], people)):
-            out.append(f"{i}번 {e}")
+        row = shots.get(b.get("shot"), {})
+        if "camera" in b and (e := bad_camera(b["camera"], people, row.get("cameras", []))):
+            out.append(f"{i}번 {b.get('shot')}: {e}")
+        if people < row.get("min_people", 0):
+            out.append(f"{i}번 {b.get('shot')}은 scene이나 lines에 캐릭터가 {row['min_people']}명 나와야 한다: {people}명")
     english = " ".join([spec.get("style_text", "")] + [c.get("look", "") for c in cast] + [b.get("scene", "") + " " + b.get("place", "") for b in beats])
     if not english.isascii():
         out.append("style_text·cast.look·scene·place는 영어(ASCII)만")
@@ -107,8 +110,13 @@ def check(spec):
     return out
 
 
-def quote(text):
-    return f'"{text.replace(chr(10), " / ")}"' + (" (two lines, break at /)" if "\n" in text else "")
+def page_colors(spec):
+    """caption-only 장에는 그림체 문장이 없으므로 종이색과 글자색을 직접 적는다."""
+    f = SKILLS / spec["style"] / "references" / "palettes.jsonl"
+    pals = [json.loads(ln) for ln in f.read_text().splitlines() if ln.strip()] if f.is_file() else []
+    c = next((p for p in pals if p["id"] == spec.get("palette")), pals[0] if pals else {}).get("colors", {})
+    paper, ink = c.get("paper"), c.get("ink")
+    return (f" in paper color {paper}" if paper else " in a plain light paper color") + (f", lettered in {ink}" if ink else "")
 
 
 def beat_text(i, n, b, spec, style):
@@ -116,20 +124,20 @@ def beat_text(i, n, b, spec, style):
     color = {c["name"]: c.get("bubble", "white") for c in spec["cast"]}
     head = [f"FORMAT: image {i} of {n} of one episode, portrait 4:5."]
     if b["shot"] == "caption-only":
-        return head + ["PAGE: a plain page in the same paper color as the other images of the episode, with no scene area, no background block, no characters and no drawings.",
+        return head + [f"PAGE: a plain page{page_colors(spec)}, with no scene area, no background block, no characters and no drawings.",
                        shots[b["shot"]]["prompt"], f"CAPTION: {quote(b['caption'])}", LETTERING, DONT]
     parts = head + framing(b.get("camera")) + ["PAGE: " + " ".join(r["prompt"] for r in page.values()), shots[b["shot"]]["prompt"], f"STYLE: {style}"]
     lines = b.get("lines", [])
     seen = [c for c in spec["cast"] if re.search(rf"(?i)\b{re.escape(c['name'])}\b", b["scene"])
             or any(ln["who"] == c["name"] and ln.get("kind", "say") not in ("offscreen", "box") for ln in lines)]
     parts.append("CHARACTERS (draw only these, nobody else, not even on screens or pictures): "
-                 + " ".join(f"The {c['name']} is {c['look']}." for c in seen))
+                 + (" ".join(f"{c['name']} is {c['look']}." for c in seen) or "none."))
     if b.get("place"):
         parts.append(f"PLACE: {b['place']}.")
     parts.append(f"SCENE: {b['scene']}")
     parts.append(f"CAPTION: {quote(b['caption'])}" if b.get("caption") else "CAPTION: none.")
     bubbles = [f"{j}. {kinds[ln.get('kind', 'say')]['prompt']}"
-               + ("" if ln.get("kind") == "box" else f" from the {ln['who']}, filled {color[ln['who']]}")
+               + ("" if ln.get("kind") == "box" else f" from {ln['who']}, filled {color[ln['who']]}")
                + f", containing exactly: {quote(ln['text'])}." for j, ln in enumerate(b.get("lines", []), 1)]
     parts.append("BUBBLES in reading order: " + (" ".join(bubbles) if bubbles else "none."))
     if b.get("sfx"):
@@ -168,8 +176,14 @@ def selftest():
     same = dict(good, beats=[dict(good["beats"][0], shot="two-shot") for _ in range(4)])
     assert "3장 연달아" in " ".join(check(same)) and "3종류" in " ".join(check(same))
     cam = json.loads(json.dumps(good))
-    cam["beats"][0]["camera"] = "close"
+    cam["beats"][0]["camera"] = "low"
     assert check(cam) == [] and "FRAMING" in prompts(cam)[0][1]
+    cam["beats"][0]["camera"] = "close"
+    assert "object: camera" in " ".join(check(cam)), "샷과 다른 크기를 부르는 카메라는 막는다"
+    lone = dict(good, beats=[dict(b, shot="two-shot") if i == 1 else b for i, b in enumerate(good["beats"])])
+    assert "2명 나와야" in " ".join(check(lone))
+    end = prompts(good)[-1][1]
+    assert "#FAF6EE" in end and "other images" not in end and " / " not in end
     cam["beats"][0]["camera"] = ["x"]
     assert "camera" in " ".join(check(cam))
     assert all("no short straight tick" in t for _, t in prompts(good)) and "burst" not in load("shots.jsonl")["reaction"]["prompt"]

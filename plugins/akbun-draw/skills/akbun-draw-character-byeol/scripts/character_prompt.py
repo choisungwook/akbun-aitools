@@ -14,13 +14,15 @@ import sys
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(SKILL.parent / "akbun-draw-template-cartoon" / "scripts"))
+from cartoon_prompt import COLOR_WORDS  # noqa: E402
 TRAITS = json.loads((SKILL / "references" / "traits.json").read_text())
 STYLE = SKILL / "references" / "style.jsonl"
 STYLE_KEYS = ("line", "fill", "figures")
 
 ASPECTS = {"portrait": "portrait 3:4", "square": "square 1:1"}
 VIEWS = {"front": "seen from the front", "three-quarter": "seen in three-quarter view",
-         "side": "seen in side profile", "back": "seen from behind, looking back over the shoulder"}
+         "side": "seen in side profile", "back": "seen from behind"}
 LOOK_TEXT = ("job", "hair", "eyes", "face", "outfit", "item")
 BANNED_STYLE = r"\b(black outlines?|thick outlines?|3d|photorealistic|realistic|photo|chibi|watercolou?r|sketch(y)?|neon)\b"
 # 배경을 끌어들이는 말.
@@ -30,6 +32,7 @@ BANNED_LOOK = r"\b(hair|bangs|freckles?|ponytail|braids?|wig|dyed)\b"
 BACKGROUND = ("BACKGROUND: plain pure white (#FFFFFF) filling the whole frame. No scenery, no floor line, "
               "no cast shadow, no glow motes or sparkles, no patterns, no frame. The full body is visible "
               "from head to feet with empty white space on every side.")
+OWN_COLOR = re.compile(COLOR_WORDS.pattern + r"|\b(white|black|gr[ae]y|cream|ivory|khaki|olive|tan|charcoal|silver|gold|wine|rose|coral|peach|denim)\b")  # 주된 옷에 이미 정해진 색
 BORDER = 0.03      # 테두리 두께 = 짧은 변 × 3%(내림, 최소 1px)
 WHITE_TOL = 12     # R·G·B가 모두 255-12 이상이면 흰색
 BG_MIN = 0.95      # 테두리 픽셀 중 흰색 비율 0.95 이상(경계 포함)이면 통과
@@ -55,8 +58,8 @@ def look_rows(c):
         ("outfit", 5 <= words(c.get("outfit", "")) <= 30, f"outfit {words(c.get('outfit', ''))}단어, 5~30단어"),
         ("item", 1 <= words(c.get("item", "")) <= 8, f"item {words(c.get('item', ''))}단어, 1~8단어"),
         ("look english", text.isascii(), "외형 글은 영어(ASCII)만(persona는 예외)"),
-        ("look style", not re.search(BANNED_STYLE, text, re.I),
-         "black/thick outline·3d·photorealistic·realistic·photo·chibi·watercolor·sketch·neon 금지"),
+        ("look style", not (bad := re.search(BANNED_STYLE, text, re.I)),
+         f"걸린 말 {bad[0] if bad else '없음'}. black/thick outline·3d·photorealistic·realistic·photo·chibi·watercolor·sketch·neon 금지"),
     ]
 
 
@@ -65,9 +68,12 @@ def look(c):
     a = TRAITS["age"][c["age"]]
     noun = a["noun"][TRAITS["gender"].index(c["gender"])]
     face = f", {c['face'].rstrip('.')}" if c.get("face") else ""
+    main = re.split(r",| over | with | and ", c["outfit"])[0]
+    late = (re.search(r" in ((\w+ ){0,2}\w+)$", c["outfit"].rstrip(".")) or [""])[0]  # "... and trousers in bright green"
+    where = "one small detail such as a badge, strap or trim" if (OWN_COLOR.search(main) or OWN_COLOR.search(late)) and c["accent"] not in main + late else "the main garment"
     return (f"{c['name'].replace('-', ' ').title()}, an original {noun} {a['prompt']}, "
-            f"{TRAITS['build'][c['build']]}, works as a {c['job']}: hair {c['hair']}, {c['eyes']} eyes{face}; "
-            f"wearing {c['outfit'].rstrip('.')}, with the main garment in {c['accent']} ({TRAITS['accent'][c['accent']]}); "
+            f"{TRAITS['build'][c['build']]}, job: {c['job']}; hair {c['hair']}, {c['eyes']} eyes{face}; "
+            f"wearing {c['outfit'].rstrip('.')}, with {where} in {c['accent']} ({TRAITS['accent'][c['accent']]}); "
             f"carries {c['item'].rstrip('.')}")
 
 
@@ -79,8 +85,8 @@ def check(spec):
         ("aspect", spec.get("aspect") in ASPECTS, f"aspect: {sorted(ASPECTS)}"),
         ("view", spec.get("view") in VIEWS, f"view: {sorted(VIEWS)}"),
         ("pose length", 3 <= words(pose) <= 25, f"pose {words(pose)}단어, 3~25단어"),
-        ("pose look", not re.search(BANNED_LOOK, pose, re.I), "pose에 hair·bangs·freckle·ponytail·braid·wig·dyed 금지(외형)"),
-        ("pose place", not re.search(BANNED_PLACE, pose, re.I), "pose에 장소·배경·빛 말 금지(배경 없음)"),
+        ("pose look", not (bad := re.search(BANNED_LOOK, pose, re.I)), f"걸린 말 {bad[0] if bad else '없음'}. pose에 hair·bangs·freckle·ponytail·braid·wig·dyed 금지(외형)"),
+        ("pose place", not (bad := re.search(BANNED_PLACE, pose, re.I)), f"걸린 말 {bad[0] if bad else '없음'}. pose에 장소·배경·빛 말 금지(배경 없음)"),
         ("pose english", pose.isascii() and not re.search(BANNED_STYLE, pose, re.I), "pose는 영어(ASCII), 금지 스타일 낱말 없음"),
     ]
 
@@ -156,7 +162,7 @@ GOOD = {
 def selftest():
     assert score(check(GOOD)) == 100, [r for r in check(GOOD) if not r[1]]
     out = build(GOOD)
-    assert "Dohee, an original woman in their late thirties to forties" in out and "#E8604A" in out and "#3B2F4F" in out
+    assert "Dohee, an original woman in their thirties or forties" in out and "#E8604A" in out and "#3B2F4F" in out
     assert "#FFFFFF" in out and "drift through the air" not in out and "{" not in out and "동네" not in out
     assert "an original boy about 8" in look(dict(GOOD, age="child", gender="male"))
     fail = lambda **kw: {n for n, ok, _ in check(dict(GOOD, **kw)) if not ok}

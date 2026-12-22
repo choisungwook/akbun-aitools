@@ -23,14 +23,14 @@ shape별 필드는 다음과 같다.
 | shape | 필드 |
 |---|---|
 | `person` | 없음 |
-| `box` | `label`(영문 1~2단어. 폭 계산에서 공백도 1자), `role`(shapes.jsonl box.roles의 키. 각 role의 `examples`에서 가장 가까운 것을 고른다. 브라우저·클라이언트는 `external`) |
-| `db` | `label`(영문 1~2단어, 기본 `DB`) |
-| `code-card` | `file`(spec 기준 상대 경로), `lines`([첫 줄, 끝 줄], 1부터, 끝 포함). `$ cat` 줄과 `...` 줄을 합쳐 카드가 14줄 이하 |
+| `box` | `label`(영문 1~2단어, 18자 안팎까지. 상자 안쪽 폭을 넘으면 build가 멈춘다. 폭 계산에서 공백도 1자), `role`(shapes.jsonl box.roles의 키. 각 role의 `examples`에서 가장 가까운 것을 고른다. 브라우저·클라이언트는 `external`) |
+| `db` | `label`(영문 1~2단어, 기본 `DB`. 폭 214px, 영문 10자 안팎까지) |
+| `code-card` | `file`(spec 기준 상대 경로), `lines`([첫 줄, 끝 줄], 1부터, 끝 포함). `$ cat` 줄과 `...` 줄을 합쳐 카드가 14줄 이하. 한 줄은 카드 안쪽 폭(반각 약 90자)까지 |
 | `arrow` | `from`, `to`(레이어 이름), 선택 `flow`(`forward` 기본, 응답·되돌아오는 흐름은 `reply`), 선택 `lane: "below"`(반대 방향 화살표가 이미 있는 두 대상 사이를 되돌아올 때) |
 | `dashed-box` | `around`(감쌀 레이어 이름 목록). 지금 말하는 대상·상태를 짚는다 |
 | `code-mark` | `card`(코드 카드 이름), `line`(파일의 줄 번호) |
 | `cross` | `on`(화살표 이름). 그 길이 끊김·고장·대기임을 뜻한다 |
-| `tag` | `text`(자막에 처음 나오는 용어 그대로, 20자 이하), `on`(태그를 올릴 레이어. 화살표도 된다). 자막에 처음 나온 설정·식별자 이름(예: `upload_max_filesize`)이 있을 때만, 장면당 하나 |
+| `tag` | `text`(자막에 처음 나오는 용어 그대로, 20자 이하), `on`(태그를 올릴 레이어. 화살표도 된다). 자막에 처음 나온 설정·식별자 이름(예: `upload_max_filesize`)이 있을 때만, 장면당 하나. 코드 카드·code-mark에는 붙이지 않는다(코드를 가린다). 코드 장면의 설정 이름은 `code-mark`로 짚는다 |
 
 모든 object(사람·상자·원통)는 `row`에 넣는다. 위아래로 갈라지는 구도는 세로 묶음으로 그린다. `x`, `y`(bbox 왼쪽 위 px)는 쓰지 않는다. 상자 폭 = 글자 수 × 20 + 90(220~420), 높이 120. 사람 230×310, 원통 230×258(윗면 타원 전체 + 곧은 옆면 + 둥근 밑면).
 
@@ -41,7 +41,7 @@ shape별 필드는 다음과 같다.
 장면 자막 두 문장으로 subs·dur를 얻는 명령이다.
 
 ```bash
-uv run --python 3.12 scripts/scene.py timing "사용자가 파일을 올립니다" "PHP가 크기 한도를 먼저 봅니다"
+uv run --no-project --python 3.12 scripts/scene.py timing "사용자가 파일을 올립니다" "PHP가 크기 한도를 먼저 봅니다"
 ```
 
 | 대상 | at |

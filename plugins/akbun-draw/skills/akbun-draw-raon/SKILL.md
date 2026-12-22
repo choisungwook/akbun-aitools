@@ -90,7 +90,7 @@ disable-model-invocation: true
 
 ### 손글씨
 
-- `font-family`는 `'Gaegu', 'Nanum Pen', 'Nanum Pen Script', sans-serif`. 렌더 전에 `uv run --python 3.12 <doodle>/scripts/render_doodle.py --fonts "Gaegu"`가 `ok`인지 본다(D2Coding 꼬리표를 쓰면 `"Gaegu,D2Coding"`). `missing`이면 렌더하지 말고 설치할지 사용자에게 묻는다(Google Fonts 공식 배포처).
+- `font-family`는 `'Gaegu', 'Nanum Pen', 'Nanum Pen Script', sans-serif`. 렌더 전에 `uv run --no-project --python 3.12 <doodle>/scripts/render_doodle.py --fonts "Gaegu"`가 `ok`인지 본다(D2Coding 꼬리표를 쓰면 `"Gaegu,D2Coding"`). `missing`이면 렌더하지 말고 설치할지 사용자에게 묻는다(Google Fonts 공식 배포처).
 - 메모 38~46px, 라벨 34~40px, 물음표 50~70px. 화면에서 손글씨는 카메라 zoom 1 기준 34px보다 작게 쓰지 않는다. 글자는 GRAPHITE. 강조할 단어 하나만 BRICK으로, 같은 `<text>` 안 `<tspan fill>`로 칠한다(써지기는 tspan 글자까지 이어진다).
 - 글자마다 `rotate`(-3~3도)를 다르게 준다. 값 개수는 공백을 포함한 글자 수와 같다. `dy`는 쓰지 않는다.
 
@@ -148,7 +148,7 @@ disable-model-invocation: true
 spec을 MP4로 렌더하고 포즈별 스틸을 남기는 명령이다.
 
 ```bash
-uv run --python 3.12 <doodle>/scripts/render_doodle.py pencil-output/<작업명>/spec.json pencil-output/<작업명>/out.mp4 --stills pencil-output/<작업명>/stills
+uv run --no-project --python 3.12 <doodle>/scripts/render_doodle.py pencil-output/<작업명>/spec.json pencil-output/<작업명>/out.mp4 --stills pencil-output/<작업명>/stills
 ```
 
 스틸을 한 장으로 붙이는 명령이다. `tile=열x행`은 스틸 수로 정한다: 1장 `1x1`, 2장 `2x1`, 3장 `3x1`, 4장 `2x2`, 5~6장 `3x2`, 7~8장 `4x2`, 9장 `3x3`, 10~12장 `4x3`, 13~16장 `4x4`.
@@ -170,7 +170,7 @@ ffmpeg -v error -y -pattern_type glob -i 'pencil-output/<작업명>/stills/*.png
 - 꼬리표가 떨어지는 ②→③ 포즈가 렌더된 그림 번호로 2장 차이인가(`at × drawings_per_second`를 내림한 값의 차이).
 - 글꼴 검사 출력 JSON의 값이 모두 `"ok"`인가.
 
-시트를 한 번 보고 확인한다.
+시트로 전체를 보고, 글자·접점이 의심되는 스틸은 원본 크기로 열어 확인한다.
 
 - 인물에 색이 칠해져 있지 않고, 가장 큰 색 면이 비유 소품인가.
 - 선이 자로 그은 듯 반듯하지 않은가. 빗금이 그늘 면 밖으로 나가지 않는가.

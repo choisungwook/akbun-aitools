@@ -72,10 +72,11 @@ def build(spec):
     return "\n\n".join([
         "FORMAT: a single-panel illustration, landscape 16:9.",
         *framing(spec.get("camera")),
-        "STAGING: " + " ".join(staging[k]["prompt"] for k in staging if k not in g.get("skip", [])),
+        "STAGING: " + " ".join(staging[k]["prompt"] for k in staging if k not in g.get("skip", []))
+        .replace("the enduring character's eyes and brows stay", "both characters' eyes and brows stay" if "skip" in g else "the enduring character's eyes and brows stay"),
         "GAG: " + g["prompt"].format(prop=spec.get("prop", "")),
-        f"ENDURING CHARACTER: {e['look']}, {e['action']}.",
-        f"UNAWARE CHARACTER: {u['look']}, {u['action']}.",
+        *[f"{label}: {c['look']}. This character {c['action'].rstrip('. ')}." for label, c in zip(
+            ("ENDURING CHARACTER", "UNAWARE CHARACTER") if "skip" not in g else ("CHARACTER A", "CHARACTER B"), (e, u))],
         f"SETTING: {spec.get('setting') or 'no particular place, the background follows the style'}.",
         f"STYLE: {style}",
         composition("bubble"),
@@ -84,6 +85,9 @@ def build(spec):
 
 
 def selftest():
+    for f in sorted((REF / "example").glob("*.json")):
+        spec = json.loads(f.read_text())
+        assert check(spec) == [] and f.with_suffix(".txt").read_text().strip() == build(spec), f"{f.name}: 예시 txt를 다시 build 하세요"
     good = {"title": "조용히 기다려 주는 마음", "gag": "overhead-hold", "style": "akbun-draw-wash", "palette": "warm-room",
             "prop": "a cast-iron frying pan", "setting": "a small kitchen table",
             "endurer": {"look": "a pear-shaped hedgehog in a striped apron", "action": "has waited twenty minutes for the table"},
@@ -92,7 +96,7 @@ def selftest():
     out = build(good)
     assert "cast-iron frying pan" in out and "deadpan" in out and "{" not in out and "striped apron" in out
     assert out.count("16:9") == 1, "스타일 문장의 비율은 지우고 FORMAT 한 번만"
-    assert "cannot see it" in out and "cannot see it" not in build(dict(good, gag="mutual-hold"))
+    assert "cannot see it" in out and "cannot see it" not in (both := build(dict(good, gag="mutual-hold"))) and "UNAWARE" not in both and "both characters' eyes" in both
     assert check(dict(good, gag="sealed-mouth", prop="")) == []
     assert check(dict(good, style="akbun-draw-moss", palette="moss", fill={"canvas": "landscape 16:9"})) == []
     assert build(dict(good, style="akbun-draw-moss", palette="moss", fill={"canvas": "landscape 16:9"})).count("16:9") == 1

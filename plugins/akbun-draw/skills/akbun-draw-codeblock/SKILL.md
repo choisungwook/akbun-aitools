@@ -90,15 +90,15 @@ disable-model-invocation: true
 3. **렌더와 검사.** spec을 SVG와 PNG로 만드는 명령이다. spec 오류(팔레트 밖 색, 패널 밖 노드, 상자·큐브보다 긴 글자, 겹치는 노드, 없는 id, 줄 범위, 같은 노드를 가리키는 focus 두 개)는 목록으로 출력되고 SVG를 쓰지 않는다. SVG는 쓰되 고쳐야 할 것은 `확인 필요:` 줄로 나온다(포인터가 다른 노드를 지남, 패널 위·아래 빈 띠가 높이의 25% 초과, 패널 높이가 코드 창의 ±20% 밖). 둘 다 없을 때까지 spec을 고쳐 다시 돌린다.
 
 ```bash
-uv run --python 3.12 <skill>/scripts/codeblock_svg.py codeblock-output/<작업명>/spec.json codeblock-output/<작업명>/out.svg --png codeblock-output/<작업명>/out.png
+uv run --no-project --python 3.12 <skill>/scripts/codeblock_svg.py codeblock-output/<작업명>/spec.json codeblock-output/<작업명>/out.svg --png codeblock-output/<작업명>/out.png
 ```
 
 - 패널이 있는 spec을 코드 창만으로 다시 뽑을 때는 spec을 고치지 않고 `--code-only`를 붙인다(`diagram`과 `focus`의 `to`·`from_line`을 빼고 강조 블록은 남김).
 
-- 글꼴: 렌더 PC에 D2Coding·Pretendard(둘 다 SIL OFL)가 없으면 다른 고정폭 글꼴로 바뀌어 강조 블록과 글자가 어긋난다. `fc-list | grep -i -E "d2coding|pretendard"`로 확인하고, 없으면 사용자에게 설치를 묻는다(공식 배포처: github.com/naver/d2codingfont, github.com/orioncactus/pretendard).
-- PNG는 chromium이 있을 때만 만든다. 없으면 SVG를 브라우저로 연다.
+- 글꼴: 렌더 PC에 D2Coding·Pretendard(둘 다 SIL OFL)가 없으면 다른 고정폭 글꼴로 바뀌어 강조 블록과 글자가 어긋난다. `uv run --no-project --python 3.12 <doodle>/scripts/render_doodle.py --fonts "Pretendard,D2Coding"`(`<doodle>`은 akbun-draw-motion-doodle 디렉터리)로 확인하고, `missing`이면 사용자에게 설치를 묻는다(공식 배포처: github.com/naver/d2codingfont, github.com/orioncactus/pretendard).
+- PNG는 Chrome·Chromium이 있을 때만 만든다. 못 찾으면 `CHROME` 환경변수로 실행 파일을 지정한다.
 
-4. **검수.** PNG를 한 번 보고 스크립트가 못 보는 것만 확인한다.
+4. **검수.** PNG를 원본 크기로 열어 스크립트가 못 보는 것만 확인한다.
    - 연결선 라벨이 다른 선·화살표와 겹치지 않는가. 겹치면 노드 위치를 옮긴다.
    - 강조 블록이 정확히 `lines` 줄만 덮는가.
 5. **완료 보고.** 출력 경로, 강조 줄과 포인터 대상, 글꼴 확인 결과, 예시 코드인지 여부를 적는다.

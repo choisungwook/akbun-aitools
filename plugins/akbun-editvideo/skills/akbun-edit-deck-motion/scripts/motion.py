@@ -9,7 +9,7 @@
   --selftest [RENDER]             시간표·자막·검사를 시험하고, RENDER를 주면 보간 값·실제 프레임·sheet까지 확인한다.
 
 타이밍 계산은 이 파일에만 있고, 보간(움직임)은 motion.js에만 있다.
-실행: uv run --python 3.12 --with pillow python -I <skill>/scripts/motion.py ...
+실행: uv run --no-project --python 3.12 --with pillow python -I <skill>/scripts/motion.py ...
 """
 import json
 import math

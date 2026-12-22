@@ -52,14 +52,14 @@ disable-model-invocation: true
 | `palette` | 스타일 skill `palettes.jsonl`의 `id`. 빼면 첫 줄(기본 팔레트) |
 | `fill` | 팔레트가 채우지 못한 `{자리표시자}` 값. 검사가 "fill에 값 필요"로 알려 줄 때만 쓴다(예: bori의 `season`, `line`) |
 | `style_text` | 스타일 skill에 `references/style.jsonl`이 없을 때만. 그 skill의 그림체·선·색·질감 규칙을 영어 문장으로 옮긴다 |
-| `cast` | `[{"name", "look"}]` 1~3명, `name` 중복 없이 영어 한 단어. `look`은 종·색·옷을 담은 영어 4단어 이상. 모든 컷에 글자 그대로 들어간다 |
+| `cast` | `[{"name", "look"}]` 1~3명, `name` 중복 없이 영어 한 단어. `look`은 종·색·옷을 담은 영어 4단어 이상. 그 캐릭터가 나오는 컷마다 글자 그대로 들어간다 |
 | `panels` | 읽는 순서대로 |
 | `panels[].scene` | 이 컷에서 일어나는 일, 영어 6~40단어(공백으로 나눈 수, 경계 포함). 캐릭터는 `name`으로 부른다 |
 | `panels[].camera` | [akbun-draw-camera](../akbun-draw-camera/SKILL.md)의 값 중 하나 |
 | `panels[].lines` | `[{"who", "text"}]` 0~2개, 말하는 순서대로. `who`는 `cast`의 `name`. `text`는 한국어, `\n`으로 나눈 2줄 이하, 줄마다 1~12자(공백·문장부호 포함) |
 | `panels[].sfx` | 효과음, 한 줄 6자 이하. 없으면 뺀다 |
 
-이미지 모델이 한글을 정확히 쓰도록 대사는 짧게 한다. 영어 문장에 폰트 이름·`font`·`typeface`를 쓰지 않는다. 글씨 모양은 스크립트의 LETTERING 문장이 획으로 묘사한다.
+이미지 모델이 한글을 정확히 쓰도록 대사는 짧게 한다. 영어 문장에 폰트 이름·`font`·`typeface`를 쓰지 않는다(검사는 폰트 이름을 잡지 못하므로 직접 피한다). 글씨 모양은 스크립트의 LETTERING 문장이 획으로 묘사한다.
 
 4koma로 wash 그림체를 쓰는 spec 예시다. 형식만 보고 이야기를 그대로 쓰지 않는다.
 
@@ -84,13 +84,13 @@ disable-model-invocation: true
 spec을 검사하고 `cartoon.json` 옆에 `cartoon.txt`(한 장 템플릿) 또는 `cartoon_01.txt` …(1장씩 템플릿)를 쓰는 명령이다.
 
 ```bash
-uv run --python 3.12 python -I <skill>/scripts/cartoon_prompt.py build cartoon-output/<작업명>/cartoon.json
+uv run --no-project --python 3.12 python -I <skill>/scripts/cartoon_prompt.py build cartoon-output/<작업명>/cartoon.json
 ```
 
 검사만 하려면 `build` 대신 `check`를 쓴다. 스크립트를 고쳤으면 자체 검사가 `selftest ok`를 내는지 먼저 본다.
 
 ```bash
-uv run --python 3.12 python -I <skill>/scripts/cartoon_prompt.py --selftest
+uv run --no-project --python 3.12 python -I <skill>/scripts/cartoon_prompt.py --selftest
 ```
 
 ### 4. 이미지 생성
@@ -101,7 +101,7 @@ uv run --python 3.12 python -I <skill>/scripts/cartoon_prompt.py --selftest
 
 ### 5. 검수
 
-결과를 한 장만 열어 본다. 1장씩 템플릿은 결과를 가로로 붙여서 본다.
+한 장 템플릿은 결과를 원본 크기로 열어 본다. 1장씩 템플릿은 가로로 붙인 한 장으로 연속성·구도를 보고, 대사 철자와 얼굴은 낱장을 원본 크기로 열어 본다.
 
 1장씩 템플릿의 결과를 한 장으로 붙이는 명령이다. `tile=Nx1`의 N은 컷 수다.
 
@@ -109,7 +109,7 @@ uv run --python 3.12 python -I <skill>/scripts/cartoon_prompt.py --selftest
 ffmpeg -v error -y -pattern_type glob -i 'cartoon-output/<작업명>/cartoon_*.png' -vf "scale=360:-1,tile=4x1:color=white" -frames:v 1 cartoon-output/<작업명>/sheet.jpg
 ```
 
-어긋난 장은 같은 프롬프트로 다시 생성하고, 몇 번 만에 맞았는지 결과 보고에 적는다. 대사 글자가 계속 틀리면 그 대사를 더 짧게 고쳐 3단계부터 다시 한다.
+어긋난 장은 같은 프롬프트로 다시 생성하되 장마다 처음을 포함해 최대 3번까지 하고, 몇 번 만에 맞았는지 결과 보고에 적는다. 같은 항목이 두 번 연속 어긋나면 spec을 고쳐(글자가 틀리면 그 대사를 더 짧게) 3단계부터 다시 하고, 그래도 남은 문제는 결과 보고에 적는다.
 
 - 컷 수·배치·읽는 순서 번호가 템플릿과 같은가.
 - 구도는 `akbun-draw-review-loupe` agent(없으면 그 파일의 판정표를 직접 적용)로 판정한다. 종합이 `다시 생성`이면 같은 프롬프트로, `spec 수정`이면 수정 문구대로 spec을 고쳐 3단계부터 다시 한다.

@@ -12,15 +12,19 @@ from pathlib import Path
 REF = Path(__file__).resolve().parent.parent / "references"
 
 # 모델이 쓴 글에 나오면 안 되는 말. 사람(이 스타일에 인물 없음), 옷 입은 동물, 스타일을 깨는 표현.
-BANNED_PEOPLE = (r"\b(humans?|person|people|man|men|woman|women|boys?|girls?|child(ren)?|kids?|faces?|"
+BANNED_PEOPLE = (r"\b(humans?|person|people|man|men|woman|women|boys?|girls?|child(ren)?|kids?|faces?(?! (the|a|an|toward|towards|onto|out)\b)|"
                  r"portraits?|princess|prince|king|queen|hands?|silhouettes?)\b")
-BANNED_DRESSED = r"\b(coats?|jackets?|waistcoats?|vests?|dress(es|ed)?|hats?|gloves?|shoes?|clothes|clothing|wearing)\b"
+# 옷은 사람이 남긴 사물로는 써도 된다. 입은 모습(wearing, in a coat)만 막는다.
+BANNED_DRESSED = (r"\b(wearing|dressed|wears|clothes|clothing)\b|"
+                  r"(?<!asleep )(?<!sleeping )(?<!nesting )(?<!piled )(?<!curled )(?<!curled up )(?<!hiding )(?<!hidden )(?<!resting )"
+                  r"\bin (\w+ ){0,3}(coats?|jackets?|waistcoats?|vests?|dress(es)?|hats?|caps?|gloves?|shoes?|boots?|scar(f|ves)|aprons?|sweaters?)\b"
+                  r"|\b(hats?|caps?|scarf) on (its|his|her|their)\b")
 BANNED_STYLE = (r"\b(photo(graph)?s?|photorealistic|realistic|3d|cgi|render(ed)?|anime|vector|neon|hdr|4k|8k|"
                 r"ultra|glossy|cyberpunk)\b")
 BANNED_TEXT = r"\b(text|letters?|lettering|words?|titles?|captions?|signs?|signboards?|labels?|logos?|book covers?)\b"
 DONT = ("DO NOT: no people, faces, hands or human silhouettes anywhere; no animals wearing clothes; no photograph, "
         "3D, CGI, anime or vector look; no heavy black outlines; no neon or saturated digital colors; no readable "
-        "text, letters, titles, logos, captions, frames, borders or watermark anywhere in the image.")
+        "text, letters, titles, logos, captions or watermark anywhere in the image, and no frame or border around it.")
 
 
 def load(name):
@@ -45,14 +49,14 @@ def check(spec):
         ("subjects", 1 <= len(subjects) == len({x.strip().lower() for x in subjects}) <= 5,
          f"소재 {len(subjects)}개, 1~5개(경계 포함), 대소문자·앞뒤 공백 무시하고 중복 없이"),
         ("english", text.isascii(), "모델이 쓴 영어 글은 ASCII만"),
-        ("no people", not re.search(BANNED_PEOPLE, text, re.I),
-         "human·person·people·man·woman·boy·girl·child·kid·face·portrait·princess·prince·king·queen·hand·silhouette 금지"),
-        ("no dressed animals", not re.search(BANNED_DRESSED, text, re.I),
-         "coat·jacket·waistcoat·vest·dress·hat·glove·shoe·clothes·clothing·wearing 금지(옷 입은 동물 없음)"),
-        ("no banned style", not re.search(BANNED_STYLE, text, re.I),
-         "photo·photorealistic·realistic·3d·cgi·render·anime·vector·neon·hdr·4k·8k·ultra·glossy·cyberpunk 금지"),
-        ("no text", not re.search(BANNED_TEXT, text, re.I),
-         "text·letter·lettering·word·title·caption·sign·signboard·label·logo·book cover 금지(그림 안 글자 없음)"),
+        ("no people", not (bad := re.search(BANNED_PEOPLE, text, re.I)),
+         f"걸린 말 {bad[0] if bad else '없음'}. human·person·people·man·woman·boy·girl·child·kid·face·portrait·princess·prince·king·queen·hand·silhouette 금지"),
+        ("no dressed animals", not (bad := re.search(BANNED_DRESSED, text, re.I)),
+         f"걸린 말 {bad[0] if bad else '없음'}. 옷 입은 모습 금지: wearing·wears·dressed·clothes·clothing, in a coat처럼 in 뒤의 옷 이름(놓인 신발·외투는 됨)"),
+        ("no banned style", not (bad := re.search(BANNED_STYLE, text, re.I)),
+         f"걸린 말 {bad[0] if bad else '없음'}. photo·photorealistic·realistic·3d·cgi·render·anime·vector·neon·hdr·4k·8k·ultra·glossy·cyberpunk 금지"),
+        ("no text", not (bad := re.search(BANNED_TEXT, text, re.I)),
+         f"걸린 말 {bad[0] if bad else '없음'}. text·letter·lettering·word·title·caption·sign·signboard·label·logo·book cover 금지(그림 안 글자 없음)"),
     ]
 
 
@@ -112,7 +116,11 @@ def selftest():
     assert score(check(dict(good, setting="a quiet room."))) < 100
     assert score(check(dict(good, subjects=["a shop sign"]))) < 100
     assert score(check(dict(good, subjects="a fox"))) == 0
-    assert score(check(dict(good, scene="A heron stands among the hats of tall mushrooms by the manor."))) < 100
+    assert score(check(dict(good, scene="A heron stands among the hats of tall mushrooms by the manor."))) == 100 and score(check(dict(good, subjects=["a pair of worn leather shoes"]))) == 100
+    for dressed in ("a fox in tall boots", "a rabbit in a blue coat", "a badger in a little red waistcoat", "a mouse with a tiny hat on its head"):
+        assert score(check(dict(good, subjects=[dressed]))) < 100, dressed
+    for left in ("a wren nesting in a boot", "acorns piled in a hat", "a mouse asleep in the left boot", "a coat on a hook"):
+        assert score(check(dict(good, subjects=[left]))) == 100, left
     assert score(check(dict(good, scene="A heron stands among tall mushrooms by a quiet mossy manor wall."))) == 100
     print("selftest ok")
 

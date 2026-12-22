@@ -37,7 +37,7 @@ description: >
 
 1. **요지 한 문장.** 글이 독자에게 남기려는 결론.
 2. **제목 글자.** 사용자가 준 제목을 그대로 쓴다. 글자 수는 공백을 포함해 센다. 14자를 넘으면 두 줄로 나누고, 첫 줄은 14자 이하가 되는 마지막 단어 경계까지 채운다. 두 줄로도 줄마다 14자를 넘으면 제목에서 검색어가 되는 부분만 제목 글자로 쓰고, 고른 부분을 표에 적는다. 단어를 새로 만들거나 약어로 줄이지 않는다.
-3. **캐릭터·소재.** 요지의 **상태**를 보여 주는 장면. 주제 대상(서버, 파일, 요청 등)을 도형 캐릭터로 만들고 무슨 일이 일어나는지를 표정과 소품으로 보인다. 캐릭터마다 [akbun-draw-motion-doodle](../akbun-draw-motion-doodle/SKILL.md)의 캐릭터 설계 규칙 표에서 머리·몸통, ACCENT 위치, 성격 소품 칸을 하나씩 골라 표에 적는다. 캐릭터가 둘이면 세 열 중 두 열 이상을 다르게 고른다. 사용자가 기존 캐릭터(예: [akbun-mascot-whale](../akbun-mascot-whale/SKILL.md))를 지정하면 그 스펙을 따른다. 검사: 제목과 그림만 본 사람이 "무슨 일인지" 한마디로 짐작할 수 있는가.
+3. **캐릭터·소재.** 요지의 **상태**를 보여 주는 장면. 주제 대상(서버, 파일, 요청 등)을 도형 캐릭터로 만들고 무슨 일이 일어나는지를 표정과 소품으로 보인다. 캐릭터마다 [akbun-draw-motion-doodle](../akbun-draw-motion-doodle/SKILL.md)의 캐릭터 설계 규칙 표에서 머리·몸통, ACCENT 위치, 성격 소품 칸을 하나씩 골라 표에 적는다. 캐릭터가 둘이면 세 열 중 두 열 이상을 다르게 고른다. 글자 기호인 `머리 위 물음표·느낌표`와 점 눈을 바꾸는 `눈 모양만 바꿈`은 이 템플릿의 "No other text"·"dot eyes"와 부딪히므로 고르지 않는다. 사용자가 기존 캐릭터(예: [akbun-mascot-whale](../akbun-mascot-whale/SKILL.md))를 지정하면 그 스펙을 따른다. 검사: 제목과 그림만 본 사람이 "무슨 일인지" 한마디로 짐작할 수 있는가.
 4. **구도.** 아래 구도 표에서 비율마다 하나. 좌우 구도는 제목이 줄마다 7자 이하일 때만 고른다. 4:3은 16:9와 같아도 되지만 16:9가 좌우 구도면 4:3은 위아래 구도를 우선 검토한다.
 5. **강조 단어.** 제목에서 주황으로 칠할 단어 하나, 또는 없음.
 
@@ -65,7 +65,7 @@ description: >
 
 | 요소 | 16:9 | 4:3 |
 |---|---|---|
-| 제목 글자 높이 | 11~16% | 9~13% |
+| 제목 글자 높이 | 11~16%(위아래 구도 두 줄이면 11~12%) | 9~13%(위아래 구도 두 줄이면 9~11%) |
 | 제목 묶음 너비(캔버스 너비 대비) | 좌우 구도 35~48%, 그 밖 60~80% | 65~85% |
 | 안전 여백(모든 글자·캐릭터) | 각 변에서 6% 이상. 모델이 가장자리로 붙이는 경향이 있어 프롬프트에는 8%로 쓴다 | 같음 |
 
@@ -84,7 +84,7 @@ no border or frame. At least 85% of the image is empty white paper.
 DRAWING STYLE: thick black marker lines (#000000), drawn in one confident stroke, slightly wobbly,
 round line caps; no perfectly straight lines or exact right angles. Shapes are a few simple forms
 (circles, rounded boxes, drops, sticks) with no fine details like fingers, hair or clothing folds.
-Flat fills only: white bodies, one crescent of flat light gray (#E0E0E0) shade on one side of
+Flat fills only: bodies are white except where the orange accent goes, one crescent of flat light gray (#E0E0E0) shade on one side of
 round shapes. A single accent color, orange (#E89850) with darker orange shade (#E05018), used only
 on <where the accent goes>. <optional: one second object in flat sky blue #7CD0FC.> No gradients,
 no 3D, no glow, no photographic texture.
@@ -99,15 +99,15 @@ and the drawing. <16:9 only: Keep the bottom-right corner, 22% of the width and 
 text and of character faces.>
 
 TITLE: "<title line 1>"<, second line "<title line 2>">, hand-lettered with a round black marker,
-each letter slightly varied in tilt and height, original handwriting, not any existing typeface.
+each letter slightly varied in tilt and height, original handwriting with uneven marker strokes.
 Letter height <n>% of the image height. <The word "<accent word>" is in orange #E89850; the rest
 is black. | All letters are black.> No outline, no shadow, no box behind the letters.
 <dialogue only: One white speech bubble with a hand-drawn rounded outline near <character>'s head,
 containing "<line>".> Spell every word exactly as given. No other text.
 
-DO NOT: no logos, brand names or product icons, no extra text, no watermark, no UI elements,
-no realistic rendering, <no colors other than orange and gray | no colors other than orange, sky blue
-and gray>.
+DO NOT: no logos or product icons, no brand names except the words in TITLE, no extra text, no watermark, no UI elements,
+no realistic rendering, <no colors other than black, white, gray and orange | no colors other than black, white, gray,
+orange and sky blue>.
 ```
 
 강조 단어, 하늘색 대상(`<optional: ...>`), 말풍선이 없으면 해당 `<...>` 문장을 통째로 지운다. `DO NOT`의 마지막 갈래는 하늘색을 썼는지에 따라 하나만 남긴다.
@@ -120,7 +120,7 @@ and gray>.
 2. 작업 폴더 `WORK`를 임시 폴더(세션 scratchpad 아래 새 폴더 등)로 만들고 완성 프롬프트를 `$WORK/prompt-<ratio>.txt`로 저장한다. 사용자가 쓰는 이미지 생성 도구에 그 파일 전문을 바꾸지 않고 넣어 한 장을 만들고 `$WORK/out-<ratio>.png`로 받는다. 두 비율은 동시에 만들어도 된다.
 3. 결과 크기를 목표 크기로 맞춘다. 모델은 정확한 픽셀을 지키지 않는다(실측: 16:9 요청에 1672x941). 비율이 0.5% 이상 다르면 가운데를 기준으로 목표 비율만큼 먼저 자르고(`sips -c <h> <w>`), 그다음 목표 크기로 늘이거나 줄인다(`sips -z <높이> <너비>`). `sips -z`는 높이가 먼저다.
 4. 맞춘 파일을 1번의 이름으로 `$HOME/Downloads`에 복사하고 `sips -g pixelWidth -g pixelHeight`로 크기를 확인한다.
-5. 결과를 한 번 보고 아래 실패 항목이 있으면 그 항목을 프롬프트 맨 앞에 한 문장으로 강조해 한 번 다시 만든다. 다시 만들어도 실패면 그 상태로 저장하고 무엇이 틀렸는지 보고한다.
+5. 결과를 원본 크기로 열어 보고 아래 실패 항목이 있으면 그 항목을 프롬프트 맨 앞에 한 문장으로 강조해 한 번 다시 만든다. 다시 만들어도 실패면 그 상태로 저장하고 무엇이 틀렸는지 보고한다.
    - 제목 철자가 틀리거나 한글이 깨짐
    - 글자·캐릭터가 각 변 6% 여백을 침범함
    - 16:9 오른쪽 아래 영역에 글자나 얼굴이 있음
@@ -148,7 +148,7 @@ no border or frame. At least 85% of the image is empty white paper.
 DRAWING STYLE: thick black marker lines (#000000), drawn in one confident stroke, slightly wobbly,
 round line caps; no perfectly straight lines or exact right angles. Shapes are a few simple forms
 (circles, rounded boxes, drops, sticks) with no fine details like fingers, hair or clothing folds.
-Flat fills only: white bodies, one crescent of flat light gray (#E0E0E0) shade on one side of
+Flat fills only: bodies are white except where the orange accent goes, one crescent of flat light gray (#E0E0E0) shade on one side of
 round shapes. A single accent color, orange (#E89850) with darker orange shade (#E05018), used only
 on the character's lid and the word OOMKilled. No gradients, no 3D, no glow, no
 photographic texture.
@@ -166,16 +166,16 @@ drawing. Keep the bottom-right corner, 22% of the width and 15% of the height, f
 character faces.
 
 TITLE: "파드가 OOMKilled", second line "되는 이유", hand-lettered with a round black marker,
-each letter slightly varied in tilt and height, original handwriting, not any existing typeface.
-Letter height 13% of the image height. The word "OOMKilled" is in orange #E89850; the rest
+each letter slightly varied in tilt and height, original handwriting with uneven marker strokes.
+Letter height 12% of the image height. The word "OOMKilled" is in orange #E89850; the rest
 is black. No outline, no shadow, no box behind the letters. Spell every word exactly as given.
 No other text.
 
-DO NOT: no logos, brand names or product icons, no extra text, no watermark, no UI elements,
-no realistic rendering, no colors other than orange and gray.
+DO NOT: no logos or product icons, no brand names except the words in TITLE, no extra text, no watermark, no UI elements,
+no realistic rendering, no colors other than black, white, gray and orange.
 ```
 
-4:3은 같은 결정에서 첫 줄을 `4:3 landscape, 1440x1080`으로, 글자 높이를 11%로 바꾸고 오른쪽 아래 문장을 지운다.
+4:3은 같은 결정에서 첫 줄을 `4:3 landscape, 1440x1080`으로, 글자 높이를 10%로 바꾸고 오른쪽 아래 문장을 지운다.
 
 ## 결과물
 

@@ -11,12 +11,13 @@ import json
 import re
 import sys
 import tempfile
+import unicodedata
 from pathlib import Path
 
 REF = Path(__file__).resolve().parent.parent / "references"
 # 폰트·브랜드를 가리키는 말. 글씨체는 획 모양으로만 묘사한다.
 BANNED = (r"\b(fonts?|typefaces?|garamond|helvetica|times new roman|baskerville|caslon|bodoni|futura|didot|nanum|"
-          r"pretendard|gaegu|logos?|trademarks?)\b|폰트|글꼴|서체|나눔|로고|™|®|©")
+          r"pretendard|gaegu|logos?|trademarks?)\b|폰트|글꼴|(?<!문)서체|(?<!새)로고|™|®|©")
 
 
 def load(name):
@@ -51,6 +52,7 @@ def check(spec, base=Path(".")):
     title, sub = spec.get("title"), spec.get("subtitle", "")
     if not (isinstance(title, str) and isinstance(sub, str) and isinstance(spec.get("image"), str)):
         return [("shape", False, "image·title·subtitle은 문자열")]
+    title, sub = (unicodedata.normalize("NFC", x) for x in (title, sub))
     inks = load("inks.jsonl")
     img = base / spec["image"]
     rows = [
@@ -60,7 +62,7 @@ def check(spec, base=Path(".")):
         ("subtitle length", len(sub.strip()) <= 40, f"부제 {len(sub.strip())}자, 0~40자(공백 포함, 경계 포함)"),
         ("one line each", "\n" not in title + sub, "제목·부제는 각각 한 줄"),
         ("no quotes", '"' not in title + sub, "큰따옴표 금지(프롬프트의 인용 표시와 겹침)"),
-        ("no font or brand", not re.search(BANNED, title + " " + sub, re.I), "폰트·브랜드·로고를 가리키는 말 금지"),
+        ("no font or brand", not (bad := re.search(BANNED, title + " " + sub, re.I)), f"걸린 말 {bad[0] if bad else '없음'}. 폰트·브랜드·로고를 가리키는 말 금지"),
     ]
     if rows[0][1] and rows[1][1]:
         try:
@@ -79,13 +81,14 @@ def score(rows):
 def build(spec):
     style, ink = load("style.jsonl"), load("inks.jsonl")[spec["ink"]]
     color = f"Ink color for all letters: {ink['prompt']} {ink['hex']}."
-    text = f'TITLE: "{spec["title"].strip()}"'
-    if spec.get("subtitle", "").strip():
-        text += f'\nSUBTITLE: "{spec["subtitle"].strip()}"'
+    title, sub = (unicodedata.normalize("NFC", spec.get(k, "").strip()) for k in ("title", "subtitle"))
+    text = f'TITLE: "{title}"'
+    if sub:
+        text += f'\nSUBTITLE: "{sub}"'
     else:
         text += "\nNo subtitle."
     rules = " ".join(style[k]["prompt"] for k in ("title", "subtitle", "finish", "placement", "keep")
-                     if k != "subtitle" or spec.get("subtitle", "").strip())
+                     if k != "subtitle" or sub)
     return "\n\n".join([style["medium"]["prompt"], f"LETTERING: {rules} {color}", text])
 
 

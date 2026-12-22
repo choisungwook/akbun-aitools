@@ -1,13 +1,13 @@
 """hanji: 장면 spec(JSON) 하나로 4프레임 스케치, 검사, 렌더를 한다.
 
-uv run --python 3.12 --with pillow --with numpy python scripts/hanji.py check  scene.json
-uv run --python 3.12 --with pillow --with numpy python scripts/hanji.py times  scene.json   # cue 낱말이 나오는 예상 시각
-uv run --python 3.12 --with pillow --with numpy python scripts/hanji.py sketch scene.json out/sketch.png
-uv run --python 3.12 --with pillow --with numpy python scripts/hanji.py render scene.json out/scene.mp4
-uv run --python 3.12 --with pillow --with numpy python scripts/hanji.py sound  scene.json out/scene.wav   # 효과음 큐 + 장면 오디오
-uv run --python 3.12 --with pillow --with numpy python scripts/hanji.py export hanji/ a/scene.json b/scene.json   # storyboard.json + sketches/
-uv run --python 3.12 --with pillow --with numpy python scripts/hanji.py pull   hanji/storyboard.json a/scene.json b/scene.json
-uv run --python 3.12 --with pillow --with numpy python scripts/hanji.py selftest
+uv run --no-project --python 3.12 --with pillow --with numpy python scripts/hanji.py check  scene.json
+uv run --no-project --python 3.12 --with pillow --with numpy python scripts/hanji.py times  scene.json   # cue 낱말이 나오는 예상 시각
+uv run --no-project --python 3.12 --with pillow --with numpy python scripts/hanji.py sketch scene.json out/sketch.png
+uv run --no-project --python 3.12 --with pillow --with numpy python scripts/hanji.py render scene.json out/scene.mp4
+uv run --no-project --python 3.12 --with pillow --with numpy python scripts/hanji.py sound  scene.json out/scene.wav   # 효과음 큐 + 장면 오디오
+uv run --no-project --python 3.12 --with pillow --with numpy python scripts/hanji.py export hanji/ a/scene.json b/scene.json   # storyboard.json + sketches/
+uv run --no-project --python 3.12 --with pillow --with numpy python scripts/hanji.py pull   hanji/storyboard.json a/scene.json b/scene.json
+uv run --no-project --python 3.12 --with pillow --with numpy python scripts/hanji.py selftest
 
 모양·색·글꼴·모션 값은 references/style.json 하나에서 읽는다. 이 파일에 값을 쓰지 않는다.
 """

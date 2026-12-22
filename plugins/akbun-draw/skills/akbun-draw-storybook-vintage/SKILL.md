@@ -46,22 +46,22 @@ disable-model-invocation: true
 spec을 채점하고 프롬프트 파일을 쓰는 명령이다.
 
 ```bash
-uv run --python 3.12 python -I <skill>/scripts/storybook_prompt.py build storybook-output/<작업명>/01_<id>.json -o storybook-output/<작업명>/01_<id>.txt
+uv run --no-project --python 3.12 python -I <skill>/scripts/storybook_prompt.py build storybook-output/<작업명>/01_<id>.json -o storybook-output/<작업명>/01_<id>.txt
 ```
 
-채점표만 보려면 `build` 대신 `check`를 쓴다. 채점은 위 표의 수치 외에 모델이 쓴 글이 영어(ASCII)인지, 금지 낱말 네 묶음이 없는지 본다. 사람(human·person·people·man·woman·boy·girl·child·kid·face·portrait·princess·prince·king·queen·hand·silhouette), 옷(coat·jacket·waistcoat·vest·dress·hat·glove·shoe·clothes·clothing·wearing), 스타일을 깨는 말(photo·photorealistic·realistic·3d·cgi·render·anime·vector·neon·hdr·4k·8k·ultra·glossy·cyberpunk), 그림 안 글자(text·letter·lettering·word·title·caption·sign·signboard·label·logo·book cover). 낱말은 대소문자를 가리지 않고 단어 경계로 세며, 복수형도 센다.
+채점표만 보려면 `build` 대신 `check`를 쓴다. 채점은 위 표의 수치 외에 모델이 쓴 글이 영어(ASCII)인지, 금지 낱말 네 묶음이 없는지 본다. 사람(human·person·people·man·woman·boy·girl·child·kid·face·portrait·princess·prince·king·queen·hand·silhouette), 옷 입은 모습(wearing·wears·dressed·clothes·clothing과 `in a coat`처럼 in 뒤의 옷 이름. 벗어 둔 신발·외투는 `subjects`에 써도 된다), 스타일을 깨는 말(photo·photorealistic·realistic·3d·cgi·render·anime·vector·neon·hdr·4k·8k·ultra·glossy·cyberpunk), 그림 안 글자(text·letter·lettering·word·title·caption·sign·signboard·label·logo·book cover). 낱말은 대소문자를 가리지 않고 단어 경계로 세며, 복수형도 센다.
 
 스크립트나 jsonl을 고쳤으면 예시 txt를 `build`로 다시 쓰고 자체 검사가 `selftest ok`를 내는지 본다.
 
 ```bash
-uv run --python 3.12 python -I <skill>/scripts/storybook_prompt.py --selftest
+uv run --no-project --python 3.12 python -I <skill>/scripts/storybook_prompt.py --selftest
 ```
 
 ### 4. 이미지 생성과 확인
 
 사용자가 이미지까지 요청했을 때만, 사용자가 쓰는 이미지 생성 도구와 기본 모델에 `storybook-output/<작업명>/01_<id>.txt` 전문을 그대로 넣어 16:9 가로로 만들고 같은 폴더에 `01_<id>.png`로 저장한다. 여러 장은 장마다 따로, 동시에 만들어도 된다.
 
-여러 장이면 결과를 한 장으로 붙여 한 번만 보고 아래를 확인한다. 어긋난 장은 같은 프롬프트로 다시 생성한다.
+결과를 열어 아래를 확인한다. 여러 장이면 한 장으로 붙여 먼저 보고, 선 결·글자·눈처럼 그 크기에서 판정할 수 없는 항목은 그 장을 원본 크기로 열어 본다. 어긋난 장은 같은 프롬프트로 다시 생성하되 장마다 처음을 포함해 최대 3번까지 한다. 같은 항목이 두 번 연속 어긋나면 spec에서 원인이 되는 말을 고쳐 build부터 하고, 그래도 남은 문제는 결과 보고에 적는다.
 
 - 사진·3D·매끈한 디지털 칠이 아니라 갈색 연필 윤곽과 겹친 수채 칠이 보인다. 검은 굵은 외곽선이 없다.
 - 바탕이 팔레트 바탕색 한 가지로 고르게 얼룩져 있고, 화면 전체에 바랜 종이결이 보인다.
@@ -71,7 +71,7 @@ uv run --python 3.12 python -I <skill>/scripts/storybook_prompt.py --selftest
 
 ## 결과 보고
 
-장면마다 spec 파일, 프롬프트 파일, 채점 점수, 고른 팔레트를 적는다. 이미지를 만들었으면 경로와 위 확인 결과를, 만들지 않았으면 "이미지 생성하지 않음"을 적는다. 프롬프트는 한 개의 `text` 코드블록으로도 보여 준다.
+장면마다 spec 파일, 프롬프트 파일, 채점 점수, 고른 팔레트를 적는다. 이미지를 만들었으면 경로와 위 확인 결과를, 만들지 않았으면 "이미지 생성하지 않음"을 적는다. 이미지를 만들지 않은 한 장짜리 요청이면 프롬프트를 `text` 코드블록으로도 보여 준다.
 
 ## 하지 말 것
 

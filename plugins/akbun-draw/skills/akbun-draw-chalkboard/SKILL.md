@@ -48,7 +48,7 @@ disable-model-invocation: true
 - 가장자리 `edgeMarginPx` 안에는 요소를 두지 않는다.
 - 여백(배경·장식만 보이는 면적)은 `minNegativeSpacePct` 이상이다. 세는 법: `class="bg"`가 아닌 모든 요소의 bounding box 합집합을 8px 격자로 세어 덮이지 않은 칸의 비율.
 - 위치 이동은 `translate`만 쓴다(`matrix`·`scale`·`rotate`·`skew`는 검사가 bounding box를 못 센다). `path`는 절대 좌표 `M L Q C T S Z`만 쓴다(`H V A`·소문자 명령은 못 센다). `<defs>` 안 pattern·filter 문자열은 bounding box를 세지 않으므로 토큰 그대로 복사한다.
-- `<image>`와 외부 `href`는 쓰지 않는다. 글자는 `<text>`로 남기고 `<path>`나 이미지로 바꾸지 않는다. 글꼴은 토큰의 `typography.fonts`뿐이며(모두 SIL OFL: Inter, JetBrains Mono, Noto Sans KR) 한국어가 있으면 첫 글꼴은 그대로 두고 한국어 글꼴이 대체로 남게 한다.
+- `<image>`와 외부 `href`는 쓰지 않는다. 글자는 `<text>`로 남기고 `<path>`나 이미지로 바꾸지 않는다. 여러 줄은 줄마다 `<text>`를 따로 쓴다(`tspan` 줄바꿈은 검사가 한 줄로 센다). 글꼴은 토큰의 `typography.fonts`뿐이며(모두 SIL OFL: Inter, JetBrains Mono, Noto Sans KR) 한국어가 있으면 첫 글꼴은 그대로 두고 한국어 글꼴이 대체로 남게 한다.
 - 글자 길이: 이름은 영어 3단어 또는 한국어 10글자 이하, 설명 한 줄은 영어 6단어 또는 한국어 16글자 이하. 세는 법: 영어로만 된 줄은 공백으로 나눈 단어 수, 한국어가 한 글자라도 있으면 공백을 뺀 모든 글자 수(숫자·기호·번호 포함). 글자 폭 추정은 영어·숫자·기호 한 글자 0.6 × 크기, 한글 한 글자 1.0 × 크기(검사 스크립트도 같은 값을 쓴다).
 - 실제 제품 로고·마스코트·상표 모양을 그리지 않는다. 제품은 이름 글자와 일반 도형(상자·원통·톱니·판·큐브)으로 나타낸다. 화면의 주소·키 값이 예시면 문서용 값(`example.com`, `203.0.113.0/24`)을 쓴다.
 - 구성 요소(상자·블록·노드·카드 같은 개체. 화살표·글자·제목은 세지 않는다)는 3~9개로 줄인다. 전·후 비교처럼 패널을 나누면 패널마다 센다. 더 많으면 묶음으로 감싸거나 그림을 나눈다. 묶는 방법·방향은 입력이 정한다.
@@ -61,17 +61,17 @@ disable-model-invocation: true
 2. **토큰 읽기.** `styles/chalkboard.json`을 읽는다. `colorRoles`로 엔티티마다 색을 배정하고 `rules`를 전부 체크리스트로 옮긴다.
 3. **레이아웃 설계.** 토큰의 크기 범위 안에서 요소 크기와 좌표(px 정수)를 정한다. 흐름 방향·되돌아오는 화살표·분기는 내용대로 그린다. 전체 bounding box를 계산해 그릴 영역 가운데에 오도록 좌표를 옮긴다.
 4. **SVG 작성.** 공통 규칙대로 시작하고 `<defs>`에는 토큰 `allowedDefs`에 있는 것만 둔다.
-5. **검수.** `uv run --python 3.12 <skill>/scripts/check_style_svg.py --style chalkboard [--caption-left 30] <출력>/out.svg`. 오류 0건이 될 때까지 고친다. 그다음 눈 검수.
+5. **검수.** `uv run --no-project --python 3.12 <skill>/scripts/check_style_svg.py --style chalkboard [--caption-left 30] <출력>/out.svg`. 오류 0건이 될 때까지 고친다. 그다음 눈 검수.
 6. **출력.** 결과물 형식대로 낸다.
 
 ## 검수
 
 스크립트가 보는 것: viewBox, `forbidElements`, 팔레트 밖 hex, 첫 글꼴, `strokeWidthRange`, 자막 영역 침범과 `captionMarginPx`, `edgeMarginPx`, 여백 비율, 내용 중심 오차(`centerTolerancePx`). 건너뛴 요소(상대 좌표·`H V A` path, 크기 없는 use, `matrix`·`scale`·`rotate`·`skew` transform)가 있으면 개수를 출력하므로 0이 되게 고친다.
 
-스크립트가 못 보는 것은 렌더해 한 번 보고 확인한다.
+스크립트가 못 보는 것은 PNG로 렌더해 원본 크기로 열어 확인한다. Chrome이 있으면 `"<chrome>" --headless --screenshot=out.png --window-size=1920,1080 out.svg`로 렌더한다.
 
 - 알려진 제품 로고·마스코트·공식 아키텍처 아이콘·특정 채널의 화면과 닮아 보이지 않는가. 닮았으면 다른 일반 도형으로 바꾼다.
-- 토큰 `rules`의 개수·비율 규칙(강조 채움 면적, 발광 개수, 강조색 요소 비율)을 좌표로 계산해 지켰는가.
+- 토큰 `rules`의 개수·비율 규칙(강조색 묶음 비율 등)을 좌표로 계산해 지켰는가.
 - 요소끼리 겹치지 않는가(발광·그림자 포함), 글자가 도형 밖으로 넘치지 않는가, 글자 길이 제한을 지켰는가, 화살표 끝이 대상 외곽선에 닿는가.
 
 ## 결과물 형식

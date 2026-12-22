@@ -37,7 +37,7 @@ disable-model-invocation: true
 | `hair` | 머리 색·길이·모양 3~15단어, 관사 없이(`short wavy grey`). 프롬프트에 `hair <값>`으로 들어간다 |
 | `eyes` | 눈 색 1~4단어 |
 | `face` | 점·주근깨·안경·수염처럼 알아볼 표시 0~10단어. 없으면 `""` |
-| `outfit` | 옷차림 5~30단어, `a`/`an`이나 복수 명사로 시작. 주된 한 벌을 맨 앞에 쓴다. 그 옷이 `accent` 색이라는 말은 스크립트가 덧붙이므로 색 이름은 써도 빼도 된다 |
+| `outfit` | 옷차림 5~30단어, `a`/`an`이나 복수 명사로 시작. 주된 한 벌을 맨 앞에 쓴다. 색 이름을 빼면 스크립트가 그 옷을 `accent` 색으로 칠한다. 페르소나가 정한 색(흰 간호복, 남색 제복)이 있으면 색 이름을 쓴다. 그러면 그 색을 지키고 `accent`는 배지·끈 같은 작은 부분에만 칠한다 |
 | `item` | 직업이나 성격을 보여 주는 들고 다니는 물건 1~8단어, `a`/`an`으로 시작 |
 | `aspect` | `portrait`(3:4)·`square`(1:1). 말이 없으면 `portrait` |
 | `view` | `front`·`three-quarter`·`side`·`back`. 같은 캐릭터를 여러 장 그리면 같은 방향을 연달아 3장 넘게 쓰지 않는다 |
@@ -52,13 +52,13 @@ disable-model-invocation: true
 캐릭터 spec을 채점하고 프롬프트 파일을 쓰는 명령이다.
 
 ```bash
-uv run --python 3.12 python -I <skill>/scripts/character_prompt.py build character-output/<작업명>/<name>.json -o character-output/<작업명>/<name>.txt
+uv run --no-project --python 3.12 python -I <skill>/scripts/character_prompt.py build character-output/<작업명>/<name>.json -o character-output/<작업명>/<name>.txt
 ```
 
 스크립트·traits.json·style.jsonl을 고쳤으면 자체 검사가 `selftest ok`를 내는지 먼저 본다.
 
 ```bash
-uv run --python 3.12 --with pillow python -I <skill>/scripts/character_prompt.py --selftest
+uv run --no-project --python 3.12 --with pillow python -I <skill>/scripts/character_prompt.py --selftest
 ```
 
 ### 4. 이미지 생성과 확인
@@ -68,20 +68,20 @@ uv run --python 3.12 --with pillow python -I <skill>/scripts/character_prompt.py
 그림마다 배경이 비었는지 숫자로 검사한다. 테두리(짧은 변의 3%, 내림) 픽셀 중 R·G·B가 모두 243 이상인 비율이 0.95 이상이면 PASS다. FAIL이면 같은 프롬프트로 다시 생성한다.
 
 ```bash
-uv run --python 3.12 --with pillow python -I <skill>/scripts/character_prompt.py bg character-output/<작업명>/<name>.png
+uv run --no-project --python 3.12 --with pillow python -I <skill>/scripts/character_prompt.py bg character-output/<작업명>/<name>.png
 ```
 
 사용자가 투명(무색) 배경을 원하면, `bg`를 통과한 그림의 테두리에 이어진 흰 배경만 투명으로 바꾼 PNG를 쓴다. 인물 안의 흰 면(셔츠·눈 흰자)은 테두리와 이어지지 않으므로 남는다. 흰 배경이 기본이고, 투명 PNG는 `<name>_cutout.png`로 따로 둔다.
 
 ```bash
-uv run --python 3.12 --with pillow python -I <skill>/scripts/character_prompt.py cutout character-output/<작업명>/<name>.png character-output/<작업명>/<name>_cutout.png
+uv run --no-project --python 3.12 --with pillow python -I <skill>/scripts/character_prompt.py cutout character-output/<작업명>/<name>.png character-output/<작업명>/<name>_cutout.png
 ```
 
-여러 장이면 한 장으로 붙여 한 번만 보고 아래를 확인한다. 어긋난 장은 같은 프롬프트로 다시 생성한다.
+결과를 열어 아래를 확인한다. 여러 장이면 한 장으로 붙여 먼저 보고, 선 결·글자·눈처럼 그 크기에서 판정할 수 없는 항목은 그 장을 원본 크기로 열어 본다. 어긋난 장은 같은 프롬프트로 다시 생성하되 장마다 처음을 포함해 최대 3번까지 한다. 같은 항목이 두 번 연속 어긋나면 spec에서 원인이 되는 말을 고쳐 build부터 하고, 그래도 남은 문제는 결과 보고에 적는다.
 
 - 선이 가는 남보라 선이고 그늘이 경계가 딱 떨어지는 차가운 색 한 단계다.
 - 머리부터 발끝까지 잘리지 않았고, 인물 말고는 그림자·바닥선·글자가 없다.
-- 페르소나의 직업·나이가 옷과 `item`으로 읽히고, 주된 옷 한 벌이 `accent` 색이다.
+- 페르소나의 직업·나이가 옷과 `item`으로 읽히고, 주된 옷 한 벌이 `accent` 색이다(`outfit`에 색을 썼으면 그 색이고 `accent`는 작은 부분에만).
 - 같은 캐릭터의 컷끼리 같은 인물로 보이고, 실존 인물·알려진 캐릭터와 닮지 않았다.
 
 ## 결과 보고

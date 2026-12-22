@@ -20,7 +20,7 @@ disable-model-invocation: true
 스크립트는 아래처럼 실행한다. 이유 글을 처음 쓸 때 상업적으로 써도 되는 SIL OFL 손글씨 글꼴 하나를 `~/.cache/akbun-docflip/fonts`에 받는다.
 
 ```bash
-uv run --python 3.12 --with pillow --with numpy python -I scripts/docflip.py <capture|grid|check|times|sketch|render|selftest> ...
+uv run --no-project --python 3.12 --with pillow --with numpy python -I scripts/docflip.py <capture|grid|check|times|sketch|render|selftest> ...
 ```
 
 ## 순서

@@ -17,7 +17,7 @@ disable-model-invocation: true
 | 이름 없는 값·함수의 정체를 밝힌다 | 코드 창 + 토큰 상자 + 점선 연결선 + 물음표 자리표시 카드 → 포즈 교체로 이름 붙은 정보 카드 |
 | 코드와 그 결과물(파일·폴더·출력)의 관계 | 코드 창 + 점선 연결선 + 파일 창(아이콘과 파일 이름 목록) |
 | 두 코드를 비교한다 | 코드 창 두 개. 다른 줄에만 줄 띠 |
-| 함수 하나가 여러 곳으로 이어진다 | 코드 창 + 점선 연결선 2~3개 + 작은 정보 카드 2~3개 |
+| 함수 하나가 여러 곳으로 이어진다 | 코드 창 + 점선 연결선 2개 + 작은 정보 카드 2개 |
 
 - 실제 터미널·AI 도구 출력은 그리지 않는다. 실제 화면 녹화를 쓰는 [akbun-draw-code-nari](../akbun-draw-code-nari/SKILL.md)의 범위다.
 - 코드는 사용자가 준 코드나 실제 저장소의 코드를 쓴다. 없는 API·출력값을 지어내지 않는다. 예시가 필요하면 짧고 동작하는 코드를 직접 쓰고 "예시 코드"라고 알린다.
@@ -27,7 +27,7 @@ disable-model-invocation: true
 작업 흐름은 대본 → 영상 → 녹음 → 영상 수정이다. 시간 속성·카메라 키·장면 길이는 모두 대본의 "신호 단어"에 묶는다. 시각은 장면 시작 기준 초이고, 장면의 0초는 그 장면 첫 문장의 시작이다.
 
 - **녹음 전**: 대본을 초당 6.5음절로 읽는다고 보고 시각을 잡는다. 한글 한 글자 = 1음절, 영어 단어 = 모음 글자 묶음 수(a·e·i·o·u, 단어 끝이 아닌 y 포함, 붙어 있는 모음은 한 묶음, 최소 1, camelCase·snake_case는 단어로 나눠 센다), 숫자·기호 = 한국어로 읽는 소리 수(`4초` → 사초, 2음절). 띄어쓰기는 시간을 더하지 않고, 쉼표는 0.2초, 문장 끝은 0.4초를 더한다.
-- 요소는 신호 단어 시작 0.1초 전에 시작한다. 0보다 작으면 0이다. 내림할 때는 계산 오차 때문에 0.000001을 더한 뒤 내린다(4.30이 4.29가 되지 않게).
+- 요소는 신호 단어 시작 0.1초 전에 시작한다. 0보다 작으면 0이다. 시각은 소수 둘째 자리에서 내림하고, 내림할 때는 계산 오차 때문에 0.000001을 더한 뒤 내린다(4.30이 4.29가 되지 않게).
 - 장면 길이는 녹음 전에는 그 장면 마지막 음절이 끝나는 시각 + 0.4초(문장 끝 쉼 0.4초를 한 번만 더한다), 녹음 후에는 다음 장면 첫 문장 시작까지다. 프레임 단위로 반올림한다.
 - **녹음 후**: 단어 시각(Resolve 전사, SRT, Whisper 단어 타임스탬프 중 있는 것)에서 신호 단어의 시작 시각을 찾아 등장 시점을 다시 맞추고 다시 렌더한다. 빌드 길이(타이핑 속도·페이드 길이)는 그대로 두고 시작 시각만 옮긴다.
 - SRT처럼 문장 단위 시각만 있으면 문장 시작~끝을 음절 수 비율로 나눠 단어 시각을 추정하고 장면 표에 "추정"으로 표시한다. 신호 단어를 못 찾으면 시각을 추측하지 말고 목록으로 보고한다.
@@ -67,7 +67,7 @@ disable-model-invocation: true
 | 창 제목, 라벨, 카드 본문 | `'Pretendard', 'Noto Sans KR', sans-serif` | 제목줄 17px(semibold), 라벨 18px, 값 20px, 배지 16px |
 | 자리표시 물음표 | Pretendard 600 | 72px |
 
-- 렌더 전에 `uv run --python 3.12 <doodle>/scripts/render_doodle.py --fonts "Pretendard,D2Coding"`가 둘 다 `ok`인지 본다. `missing`이면 렌더하지 말고 사용자에게 설치를 묻는다. 설치한다면 공식 배포처(Pretendard는 github.com/orioncactus/pretendard 릴리스, D2Coding은 github.com/naver/d2codingfont 릴리스)에서 받는다.
+- 렌더 전에 `uv run --no-project --python 3.12 <doodle>/scripts/render_doodle.py --fonts "Pretendard,D2Coding"`가 둘 다 `ok`인지 본다. `missing`이면 렌더하지 말고 사용자에게 설치를 묻는다. 설치한다면 공식 배포처(Pretendard는 github.com/orioncactus/pretendard 릴리스, D2Coding은 github.com/naver/d2codingfont 릴리스)에서 받는다.
 
 ### 부품
 
@@ -117,7 +117,7 @@ disable-model-invocation: true
 
 ## 작업 흐름
 
-`<skill>`은 이 `SKILL.md`가 있는 디렉터리, `<doodle>`은 [akbun-draw-motion-doodle](../akbun-draw-motion-doodle/SKILL.md) 디렉터리다. 스크립트는 의존성이 있어 `python3`가 아니라 `uv run --python 3.12`로 실행한다.
+`<skill>`은 이 `SKILL.md`가 있는 디렉터리, `<doodle>`은 [akbun-draw-motion-doodle](../akbun-draw-motion-doodle/SKILL.md) 디렉터리다. 스크립트는 의존성이 있어 `python3`가 아니라 `uv run --no-project --python 3.12`로 실행한다.
 
 ### 1. 장면 표
 
@@ -130,8 +130,8 @@ disable-model-invocation: true
 코드 창 틀을 (300, 200)에 1000×560으로 만들고, 그 안에 26px 코드를 0.6초부터 초당 40글자로 타이핑하는 명령이다.
 
 ```bash
-uv run --python 3.12 <skill>/scripts/code_svg.py --frame 300,200,1000,560 --title retry.py --svg frame.svg --json frame.json
-uv run --python 3.12 <skill>/scripts/code_svg.py retry.py --lang python --x 384 --y 299.2 --size 26 --gutter --cps 40 --start 0.6 --mark backoff --svg code.svg --json code.json
+uv run --no-project --python 3.12 <skill>/scripts/code_svg.py --frame 300,200,1000,560 --title retry.py --svg frame.svg --json frame.json
+uv run --no-project --python 3.12 <skill>/scripts/code_svg.py retry.py --lang python --x 384 --y 299.2 --size 26 --gutter --cps 40 --start 0.6 --mark backoff --svg code.svg --json code.json
 ```
 
 - `--x`는 content x + 56(줄 번호 칸), `--y`는 content y + 크기 × 1.2.
@@ -167,12 +167,12 @@ uv run --python 3.12 <skill>/scripts/code_svg.py retry.py --lang python --x 384 
 spec을 MP4로 렌더하고 포즈별 스틸을 남기는 명령이다.
 
 ```bash
-uv run --python 3.12 <doodle>/scripts/render_doodle.py code-window-output/<작업명>/spec.json code-window-output/<작업명>/out.mp4 --stills code-window-output/<작업명>/stills
+uv run --no-project --python 3.12 <doodle>/scripts/render_doodle.py code-window-output/<작업명>/spec.json code-window-output/<작업명>/out.mp4 --stills code-window-output/<작업명>/stills
 ```
 
 ### 5. 검수
 
-스틸을 한 장으로 붙여 한 번만 본다. `tile=열x행`은 스틸 수로 정한다.
+스틸을 한 장으로 붙여 전체를 보고, 글자·간격이 의심되는 스틸은 원본 크기로 연다. `tile=열x행`은 스틸 수로 정한다.
 
 | 스틸 수 | 1 | 2 | 3 | 4 | 5~6 | 7~8 | 9 | 10~12 | 13~16 |
 |---|---|---|---|---|---|---|---|---|---|

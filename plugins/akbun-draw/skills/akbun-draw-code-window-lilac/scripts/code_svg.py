@@ -60,7 +60,8 @@ def build(code, lang, x, y, size, line_height, cps, start, gutter, theme, marks)
   em = size / 2  # 반각 한 칸 폭
   step = size * line_height
   lines = [[]]
-  for ttype, value in lex(code.rstrip("\n") + "\n", get_lexer_by_name(lang)):
+  code = code.expandtabs(4)  # 들여쓰기는 공백 칸 수로 재므로 탭을 먼저 편다
+  for ttype, value in lex(code.rstrip("\n") + "\n", get_lexer_by_name(lang, stripnl=False)):
     for i, part in enumerate(value.split("\n")):
       if i:
         lines.append([])

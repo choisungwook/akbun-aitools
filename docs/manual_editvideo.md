@@ -21,7 +21,7 @@
 | 상황 | 시작할 스킬 | 해결하는 문제와 동작 |
 |---|---|---|
 | 어두운 다이어그램 스타일로 설명 영상을 만들고 녹음에 맞추고 싶음 | [akbun-davinciresolve-explainer-dark-diagram](../plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer-dark-diagram/SKILL.md) | 대본을 읽기 시간 기준으로 장면화하고 자막 트랙을 보며 녹음하게 한다. 녹음 후 테이크를 내용으로 장면에 배정해 장면 길이·등장 시점·자막을 실제 목소리에 맞춘다. |
-| 대본으로 그림이 자막에 맞춰 튀어나오는 설명 영상을 만들고, 색 조합·도형 스타일을 고르고 싶음 | [akbun-davinciresolve-explainer](../plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/SKILL.md) | akbun-draw-explain-sora로 장면 그림을 등장 단위 레이어로 만들고, 장면마다 Fusion 클립 하나에서 팝·자라기·페이드·펀치 인으로 움직인다. 발광·후광 없이 색 대비로 강조하고, 코드는 `cat` 프롬프트가 있는 터미널 카드로 보여 준다. `#202020` 단색 배경 위 하드 컷과 Pretendard 자막 트랙(Position Y 85)을 쓴다. |
+| 대본으로 그림이 자막에 맞춰 튀어나오는 설명 영상을 만들고, 색 조합·도형 스타일을 고르고 싶음 | [akbun-davinciresolve-explainer](../plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/SKILL.md) | akbun-draw-explain-sora로 장면 그림을 등장 단위 레이어로 만들고, 장면마다 Fusion 클립 하나에서 팝·자라기·페이드·펀치 인으로 움직인다. 발광·후광 없이 색 대비로 강조하고, 코드는 `cat` 프롬프트가 있는 터미널 카드로 보여 준다. 고른 팔레트의 단색 배경 위 하드 컷과 Pretendard 자막 트랙(Position Y 85)을 쓴다. |
 | 발표 덱(akbun-presentation)의 단계 슬라이드를 움직이는 설명 영상으로 만들고 싶음 | [akbun-edit-deck-motion](../plugins/akbun-editvideo/skills/akbun-edit-deck-motion/SKILL.md) | 디자인 원천이 export한 렌더 폴더에 시간표만 입힌다. 같은 id 요소는 위치를 보간하고 새 요소는 교차 페이드, 슬라이드가 바뀌면 배경을 거쳐 넘어간다. edit.json·SRT·video.html·콘택트 시트를 만들고, MP4와 Resolve 내보내기는 영상 내보내기 앱이 한다. |
 | 설명 영상 편집을 시작하기 전에 프로젝트를 준비하고 싶음 | [akbun-davinciresolve-prepare](../plugins/akbun-editvideo/skills/akbun-davinciresolve-prepare/SKILL.md) | 새 프로젝트를 1920x1080으로 만들고 폴더를 import한 뒤, 메인 영상·덧붙임 3개·SUBTITLE 비디오 트랙과 메인 소리·후시녹음·여분·효과음·배경음악 오디오 트랙에 이름을 붙인 빈 타임라인을 만든다. 프레임레이트는 가장 긴 영상에 맞추고 같은 이름의 프로젝트가 있으면 멈춘다. |
 | 녹음의 숨소리와 빈 시간을 덜어 내고 싶음 | [akbun-davinciresolve-narration-cleanup](../plugins/akbun-editvideo/skills/akbun-davinciresolve-narration-cleanup/SKILL.md) | 주파수 프로필로 숨소리를 찾아 지우고 긴 쉼을 줄인 장면별 음성 파일과 지운 구간 보고서를 만든다. 직접 편집한 타임라인이면 같은 판정으로 녹음·화면 녹화 클립을 잘라 새 판에 잇는다. 애매한 구간은 남긴다. |
@@ -34,7 +34,7 @@
 
 | 상황·준비된 입력 | 시작과 이어지는 스킬 | 받게 되는 결과·직접 확인할 부분 |
 |---|---|---|
-| 완성한 가로 영상에서 Shorts 후보 추출 | `davinciresolve-youtube-shorts` | 별도 세로 후보, 원래 오디오 처리 보존. 잘린 말·음악 tail·세로 구도 확인 |
+| 완성한 가로 영상에서 Shorts 후보 추출 | `davinciresolve-youtube-shorts` | 요청한 수(기본 5개)의 세로 후보, 문장 단위 시작·끝, 원래 오디오 처리 보존. 잘린 말·음악 tail·세로 구도 확인 |
 
 ## 말소리 있는 개발자 영상
 
@@ -52,7 +52,7 @@
 
 | 보이는 문제 또는 요청 | 스킬과 동작 |
 |---|---|
-| 변환·대비 후 색이 약함 | [akbun-davinciresolve-saturation](../plugins/akbun-editvideo/skills/akbun-davinciresolve-saturation/SKILL.md): 측정값이 낮은 클립의 채도만 보충한다. 채도를 낮추는 작업은 하지 않는다. |
+| 변환·대비 후 색이 약함 | [akbun-davinciresolve-saturation](../plugins/akbun-editvideo/skills/akbun-davinciresolve-saturation/SKILL.md): 측정값이 낮은 클립의 채도만 보충한다. `SAT` 노드는 보충이 필요한 클립에만 만든다. 채도를 낮추는 작업은 하지 않고, 양끝 채도를 줄이는 `--rolloff`는 요청했을 때만 쓴다. |
 
 ## 그래픽, 출력
 
@@ -90,7 +90,7 @@
 
 ## 버전과 세부 절차
 
-이 매뉴얼은 스킬 선택을 돕는 안내서다. DaVinci Resolve AI Assistant 2026.9 기준으로 사용하며, 특정 버전·도구·스크립트 조건, 입력 확인, 되돌리기, 검증 방법은 각 스킬의 `SKILL.md`에서 확인한다. 그래픽 제작 도구를 아직 선택하지 않았다면 기획 단계에서는 그래픽 아이디어만 정리하고, 도구를 정한 뒤 해당 제작 스킬을 사용한다.
+이 매뉴얼은 스킬 선택을 돕는 안내서다. DaVinci Resolve 21.1 기준으로 사용하며, 특정 버전·도구·스크립트 조건, 입력 확인, 되돌리기, 검증 방법은 각 스킬의 `SKILL.md`에서 확인한다. 그래픽 제작 도구를 아직 선택하지 않았다면 기획 단계에서는 그래픽 아이디어만 정리하고, 도구를 정한 뒤 해당 제작 스킬을 사용한다.
 
 ## 재사용 자막 템플릿
 
@@ -106,7 +106,7 @@ Inspector에서 문구·위치·크기와 밑줄/원의 Visibility를 조절한�
 
 ## 대본에서 설명 영상 만들기
 
-[akbun-davinciresolve-explainer](../plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/SKILL.md)은 누가 만들어도 같은 결과가 나오게 설계했다. 장면은 JSON spec(무엇을, 어느 순서로, 언제)으로만 쓰고, 모양·색·배치는 `references/`의 jsonl 라이브러리가 정한다. `scripts/scene.py`가 SVG·레이어 PNG·Fusion comp를 만들고 검사표로 채점한다. 호출할 때 색 조합(`night` 기본, `apple-orchard`, `fiery-ocean`)과 도형 스타일(`gouache`)을 고른다. akbun 다크 발표 디자인처럼 다른 디자인은 디자인 원천의 토큰으로 만든 외부 디자인 파일(`scene.py design-from-tokens`)을 spec `theme.design`으로 받는다. 모든 장면이 고른 팔레트의 단색 배경이고, 사람은 얼굴 없는 실루엣(큰 원 머리 + 반원 몸통)이다. 강조는 점선 상자와 펀치 인으로만 하고, 코드는 `$ cat <파일>` 프롬프트와 실제 줄만 담은 터미널 카드로 보여 준다. 장면 전환은 하드 컷이다.
+[akbun-davinciresolve-explainer](../plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/SKILL.md)은 누가 만들어도 같은 결과가 나오게 설계했다. 장면은 JSON spec(무엇을, 어느 순서로, 언제)으로만 쓰고, 모양·색·배치는 `references/`의 jsonl 라이브러리가 정한다. `scripts/scene.py`가 SVG·레이어 PNG·Fusion comp를 만들고 검사표로 채점한다. 호출할 때 색 조합(`night` 기본, `apple-orchard`, `fiery-ocean`)과 도형 스타일(`gouache`)을 고른다. akbun 다크 발표 디자인처럼 다른 디자인은 디자인 원천의 토큰으로 만든 외부 디자인 파일(`scene.py design-from-tokens`)을 spec `theme.design`으로 받는다. 모든 장면이 고른 팔레트의 단색 배경이고, 사람은 얼굴 없는 실루엣(큰 원 머리 + 반원 몸통)이다. 강조는 점선 상자(코드 줄은 `code-mark`)와 펀치 인으로만 하고, 코드는 `$ cat <파일>` 프롬프트와 실제 줄만 담은 터미널 카드로 보여 준다. 장면 전환은 하드 컷이다.
 
 예: `$akbun-davinciresolve-explainer 이 대본을 fiery-ocean 색으로 장면을 나눠 Resolve 타임라인으로 움직여줘.`
 

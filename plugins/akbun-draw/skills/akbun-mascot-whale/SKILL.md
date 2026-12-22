@@ -28,7 +28,7 @@ akbun 마스코트인 **통통한 고래 캐릭터**의 외형을 정의하는 �
 
 - **까만 점 눈 2개.** 홍채·흰자 없이 점으로만 찍는다.
 - **작은 곡선 입.** 기본은 옅은 미소.
-- **(선택) 뺨에 연회색 동그라미 패치.** 혈색 표현이며 생략해도 된다.
+- **(선택) 뺨에 연회색 동그라미 패치.** 혈색 표현이며 넣을 때만 프롬프트에 `light gray cheek patches`를 더한다.
 
 ### 비율과 인상
 
@@ -50,7 +50,7 @@ akbun 마스코트인 **통통한 고래 캐릭터**의 외형을 정의하는 �
 - **생각**: 지느러미를 턱에 댄다.
 - **신남**: 머리 위로 물줄기 분수를 뿜는다.
 - **진지·전문가**: 안경을 쓴다.
-- **지침·곤란**: 처진 눈매에 땀방울 하나.
+- **지침·곤란**: 점 눈 위에 짧은 처진 눈썹과 땀방울 하나.
 - **작업 중**: 노트북, 돋보기, 렌치 같은 소품을 든다.
 - **안내**: 지느러미로 대상을 가리킨다.
 
@@ -58,15 +58,12 @@ akbun 마스코트인 **통통한 고래 캐릭터**의 외형을 정의하는 �
 
 ## 이미지 생성 프롬프트 블록 (재사용)
 
-다른 skill이 이미지 생성 프롬프트를 만들 때, 캐릭터 묘사 자리에 아래 영어 블록을 그대로 끼워 넣는다.
+다른 skill이 이미지 생성 프롬프트를 만들 때, 캐릭터 묘사 자리에 아래 두 줄을 넣는다. 첫 줄(형태)은 그대로 쓰고, 둘째 줄(렌더링)은 그 skill의 그림체가 따로 있으면 그 그림체 문장으로 바꾼다. 표정·포즈는 위 어휘에서 이번 장면의 것 하나만 골라 영어 한 구절로 뒤에 붙인다(예: `resting a fin on its chin, thinking`). 여러 개를 나열하면 한 그림에 다 그려진다.
 
 ```text
 a cute kawaii whale mascot: chubby bean-shaped body, white belly, light gray back,
-two tiny side fins, small flat tail, two black dot eyes, a small curved smile,
-optional light gray cheek patches. Thick rounded hand-drawn black outlines, simple
-geometric shapes, no shading, no texture. Its role is shown by expression and props
-(thinking with a fin on its chin, spouting water when excited, wearing glasses when
-serious, a single sweat drop when tired, holding a big prop when working).
+two tiny side fins, a small flat tail fluke raised on a short tail stem, two black dot eyes, a small curved smile.
+Thick rounded hand-drawn black outlines, simple geometric shapes, no shading, no texture.
 ```
 
 ## SVG로 그릴 때

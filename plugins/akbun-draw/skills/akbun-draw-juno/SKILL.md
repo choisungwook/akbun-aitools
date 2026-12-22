@@ -1,6 +1,6 @@
 ---
 name: akbun-draw-juno
-description: 팔레트의 가장 어두운 색까지만 내려가는 무광 검정(밤은 하늘만 깊은 검정), 베이지로 눌린 하이라이트, 올리브·청록 그림자, 낮은 채도와 고운 입자, 창틀·거울 너머로 보는 관찰자 시점, 얼굴 없는 뒷모습 인물로 여행지 거리 스냅 한 장을 사진처럼 그리고, 원하면 고정 카메라 속에서 하나만 움직이는 반복 영상(mp4)으로도 만드는 이미지 생성 프롬프트 스타일 juno. 모델은 장면 spec(JSON)만 쓰고, 스크립트가 references의 스타일·팔레트 라이브러리로 영어 프롬프트를 조립하고 채점한다. 사용자가 직접 호출할 때만 실행한다.
+description: 팔레트의 가장 어두운 색까지만 내려가는 무광 검정(밤은 하늘만 깊은 검정), 팔레트의 밝은 색과 어두운 색 쪽으로 눌린 하이라이트와 그림자, 낮은 채도와 고운 입자, 창틀·거울 너머로 보는 관찰자 시점, 얼굴 없는 뒷모습 인물로 여행지 거리 스냅 한 장을 사진처럼 그리고, 원하면 고정 카메라 속에서 하나만 움직이는 반복 영상(mp4)으로도 만드는 이미지 생성 프롬프트 스타일 juno. 모델은 장면 spec(JSON)만 쓰고, 스크립트가 references의 스타일·팔레트 라이브러리로 영어 프롬프트를 조립하고 채점한다. 사용자가 직접 호출할 때만 실행한다.
 disable-model-invocation: true
 ---
 
@@ -38,7 +38,7 @@ disable-model-invocation: true
 | `scene` | 어떤 순간인지 영어 6~40단어(공백으로 나눈 수, 경계 포함) |
 | `setting` | 어디인지 영어 한 구절, 빈칸 불가 |
 | `props` | 화면에서 알아봐야 할 사물 영어 구절 1~6개(경계 포함), 중복 없이 |
-| `figures` | 그 장소에 사람이 없으면 어색할 때(시장·역·번화가)만 영어 한 구절, 아니면 `""`(키를 빼도 같다). `behind`·`back`·`silhouette`·`blurred` 중 하나를 꼭 담는다(예: `two travelers seen from behind at the railing`) |
+| `figures` | 그 장소에 사용자가 사람을 말했거나 사람이 없으면 어색할 때(시장·역·번화가)만 영어 한 구절, 아니면 `""`(키를 빼도 같다). `behind`·`back`·`silhouette`·`blurred` 중 하나를 꼭 담는다(예: `two travelers seen from behind at the railing`) |
 | `motion` | 영상까지 만들 때만. 고정 카메라 화면 안에서 움직이거나 바뀌는 것 하나(간판 하나의 깜빡임도 된다)와 그 움직임을 영어 4~30단어(공백으로 나눈 수, 경계 포함)로. pan·zoom·dolly·tracking·handheld·orbit·tilt 금지. 정지 사진이면 키를 뺀다 |
 
 ### 3. 프롬프트 조립
@@ -48,15 +48,15 @@ disable-model-invocation: true
 spec을 채점하고 프롬프트 파일을 쓰는 명령이다.
 
 ```bash
-uv run --python 3.12 python -I <skill>/scripts/matte_prompt.py build matte-output/<작업명>/01_<id>.json -o matte-output/<작업명>/01_<id>.txt
+uv run --no-project --python 3.12 python -I <skill>/scripts/matte_prompt.py build matte-output/<작업명>/01_<id>.json -o matte-output/<작업명>/01_<id>.txt
 ```
 
-`motion`이 있으면 같은 장면을 2×2 칸 4장으로 그리는 스프라이트 시트 프롬프트가 나온다. 채점표만 보려면 `build` 대신 `check`를 쓴다. 채점은 위 표의 수치 외에 모델이 쓴 글이 영어(ASCII)인지, 금지 낱말(face·facial·portrait·selfie·smile·eyes·looking at camera·close-up, 3d·cgi·render·illustration·cartoon·anime·vector·neon·hdr·4k·8k·ultra·sharp·cinematic·cyberpunk)이 없는지 본다. 낱말은 대소문자를 가리지 않고 단어 경계로 센다.
+`motion`이 있으면 같은 장면을 2×2 칸 4장으로 그리는 스프라이트 시트 프롬프트가 나온다. 채점표만 보려면 `build` 대신 `check`를 쓴다. 채점은 위 표의 수치 외에 모델이 쓴 글이 영어(ASCII)인지, 금지 낱말(face·facial·portrait·selfie·smile·eyes·looking at camera·close-up, 3d·cgi·render·illustration·cartoon·anime·vector·neon·hdr·4k·8k·ultra·sharp·cinematic·cyberpunk)이 없는지, `figures`가 비었는데 `scene`·`props`에 사람(people·man·passengers 등)이 나오지 않는지 본다(`passenger train` 같은 사물 이름과 `no people`은 된다). 낱말은 대소문자를 가리지 않고 단어 경계로 센다.
 
 스크립트나 jsonl을 고쳤으면 자체 검사가 `selftest ok`를 내는지 먼저 본다. 예시 spec을 고쳤으면 예시 txt도 `build`로 다시 쓴다.
 
 ```bash
-uv run --python 3.12 python -I <skill>/scripts/matte_prompt.py --selftest
+uv run --no-project --python 3.12 python -I <skill>/scripts/matte_prompt.py --selftest
 ```
 
 ### 4. 이미지 생성과 확인
@@ -68,12 +68,12 @@ uv run --python 3.12 python -I <skill>/scripts/matte_prompt.py --selftest
 시트를 mp4로 잇는 명령이다. `ffmpeg`·`ffprobe`가 PATH에 있어야 한다. gif는 `-o`의 확장자만 `.gif`로 바꾼다.
 
 ```bash
-uv run --python 3.12 python -I <skill>/scripts/sheet_to_video.py matte-output/<작업명>/01_<id>.png -o matte-output/<작업명>/01_<id>.mp4
+uv run --no-project --python 3.12 python -I <skill>/scripts/sheet_to_video.py matte-output/<작업명>/01_<id>.png -o matte-output/<작업명>/01_<id>.mp4
 ```
 
-여러 장이면 결과를 한 장으로 붙여 한 번만 보고 아래를 확인한다. 영상이면 시트 PNG를 본다. 어긋난 장은 같은 프롬프트로 다시 생성한다.
+영상이면 시트 PNG를 본다. 결과를 열어 아래를 확인한다. 여러 장이면 한 장으로 붙여 먼저 보고, 선 결·글자·눈처럼 그 크기에서 판정할 수 없는 항목은 그 장을 원본 크기로 열어 본다. 어긋난 장은 같은 프롬프트로 다시 생성하되 장마다 처음을 포함해 최대 3번까지 한다. 같은 항목이 두 번 연속 어긋나면 spec에서 원인이 되는 말을 고쳐 build부터 하고, 그래도 남은 문제는 결과 보고에 적는다.
 
-- 검정이 팔레트의 가장 어두운 색까지만 내려가 무광이고(낮은 들뜸, 밤은 하늘만 깊은 검정), 하이라이트가 베이지, 그림자가 올리브·청록 쪽이며 채도가 낮다.
+- 검정이 팔레트의 가장 어두운 색까지만 내려가 무광이고(낮은 들뜸, 밤은 하늘만 깊은 검정), 하이라이트와 그림자가 고른 팔레트의 밝은 색·어두운 색 쪽이며 채도가 낮다.
 - 디지털처럼 매끈하지 않고 고운 입자·약한 비네팅이 보인다.
 - 얼굴이 보이거나 초점 맞은 인물이 없고, 레터박스 검은 띠가 없다.
 - 그림 안에 읽히는 글자·로고·워터마크가 없다.
@@ -82,7 +82,7 @@ uv run --python 3.12 python -I <skill>/scripts/sheet_to_video.py matte-output/<�
 
 ## 결과 보고
 
-장면마다 spec 파일, 프롬프트 파일, 채점 점수, 고른 팔레트를 적는다. 이미지·영상을 만들었으면 경로(영상은 길이 초 포함)와 위 확인 결과를, 만들지 않았으면 "이미지 생성하지 않음"을 적는다. 프롬프트는 한 개의 `text` 코드블록으로도 보여 준다.
+장면마다 spec 파일, 프롬프트 파일, 채점 점수, 고른 팔레트를 적는다. 이미지·영상을 만들었으면 경로(영상은 길이 초 포함)와 위 확인 결과를, 만들지 않았으면 "이미지 생성하지 않음"을 적는다. 이미지를 만들지 않은 한 장짜리 요청이면 프롬프트를 `text` 코드블록으로도 보여 준다.
 
 ## 하지 말 것
 

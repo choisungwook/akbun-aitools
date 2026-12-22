@@ -8,8 +8,8 @@ spec 채점은 haru_prompt.py의 check를 그대로 쓰고(100점이 아니면 �
 references/palettes.jsonl이 정한다. 좌표는 배치(layout)별 규칙으로 스크립트가 정하고, 그림 덩어리에 맞춘
 16:9 viewBox로 가운데 정렬한다. PNG와 글자 폭 추정은 akbun-draw-codeblock의 codeblock_svg.py를 쓴다.
 
-  uv run --python 3.12 haru_svg.py <spec.json> <out.svg> [--png out.png]
-  uv run --python 3.12 haru_svg.py --selftest
+  uv run --no-project --python 3.12 haru_svg.py <spec.json> <out.svg> [--png out.png]
+  uv run --no-project --python 3.12 haru_svg.py --selftest
 """
 import importlib.util
 import json
@@ -315,6 +315,10 @@ def label_pos(a, b, text, side=1, t=0.5):
   else:
     x, y, anchor = mx + 28 * side, my + 8, "start" if side > 0 else "end"
   w = tw(text, SMALL)
+  if anchor == "middle" and abs(math.sin(ang)) > 0.05:  # 기운 선: 글자 상자 모서리가 선에 닿지 않을 만큼 수직으로 띄운다
+    up = side if math.cos(ang) >= 0 else -side
+    d = w / 2 * abs(math.sin(ang)) + SMALL * 0.525 * abs(math.cos(ang)) + 10
+    x, y = mx + math.sin(ang) * d * up, my - math.cos(ang) * d * up + SMALL * 0.325
   x0 = x - w / 2 if anchor == "middle" else x if anchor == "start" else x - w
   return x, y, anchor, (x0, y - SMALL * 0.85, x0 + w, y + SMALL * 0.2)
 
@@ -358,6 +362,11 @@ def on_outline(p, r, pad=8):
   q = (x, y, x + w, y + h)
   inside = q[0] + pad < p[0] and p[2] < q[2] - pad and q[1] + pad < p[1] and p[3] < q[3] - pad
   return box_hit(p, q, 0) and not inside
+
+
+def line_hit(box, a, b):
+  """선분 a-b가 사각형 box(x0, y0, x1, y1) 안을 지나는가(표본 검사)."""
+  return any(box[0] < a[0] + (b[0] - a[0]) * k / 60 < box[2] and box[1] < a[1] + (b[1] - a[1]) * k / 60 < box[3] for k in range(61))
 
 
 def step_badge(c, a, b, n, side=-1, t=0.5):
@@ -509,12 +518,17 @@ def render(spec):
       # 다른 도형·이름과 겹치면 가운데로 되돌린다.
       # 평행선은 번호가 출발점 가까이 있어 이름은 가운데에 둔다.
       zt = zone_t(panels, a2, b2, e.get("label") or "00", 0.5 if paired else 0.3)
+      lines = [(p, q) for p, q, *_ in later]
       if e.get("label") and zt == 0.3:
-        bx = label_pos(a2, b2, e["label"], side, zt)[3]
-        if any(box_hit(bx, (r[0], r[1], r[0] + r[2], r[1] + r[3])) for oid, r in rects.items() if oid in byid) \
-           or any(box_hit(bx, q) for q in placed) or any(on_outline(bx, r) for r in outlines):
-          zt = 0.5
+        def blocked(t):
+          bx = label_pos(a2, b2, e["label"], side, t)[3]
+          return (any(box_hit(bx, (r[0], r[1], r[0] + r[2], r[1] + r[3])) for oid, r in rects.items() if oid in byid)
+                  or any(box_hit(bx, q) for q in placed) or any(on_outline(bx, r) for r in outlines)
+                  or any(line_hit(bx, p, q) for p, q in lines))
+        zt = next((t for t in (0.3, 0.4, 0.5, 0.6) if not blocked(t)), 0.5)
       if e.get("label"):
+        if any(line_hit(label_pos(a2, b2, e["label"], side, zt)[3], p, q) for p, q in lines):
+          notes.append(f"화살표 {e['from']}->{e['to']}의 이름이 화살표 선과 겹친다: 이름을 줄이거나 nodes 순서를 바꾼다")
         placed.append(label_pos(a2, b2, e["label"], side, zt)[3])
         edge_label(c, a2, b2, e["label"], e.get("chip"), pal["chips"], side, zt)
       if "step" in e:  # 평행선이면 번호도 바깥쪽, 출발점 가까이
@@ -602,7 +616,7 @@ def main(argv):
   hp.extend(src.resolve().parent)
   rows = hp.check(spec)
   if hp.score(rows) < 100:
-    hp.report(rows)
+    hp.report([r for r in rows if not r[1]], hp.score(rows))
     sys.exit("FAIL 항목을 고친 뒤 다시 그리세요")
   svg, info = render(spec)
   Path(argv[1]).write_text(svg, encoding="utf-8")

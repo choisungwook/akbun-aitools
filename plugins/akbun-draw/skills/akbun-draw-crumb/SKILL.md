@@ -38,7 +38,7 @@ disable-model-invocation: true
 |---|---|
 | `canvas` | canvases.jsonl의 `id` |
 | `moment` | 어떤 순간인지 영어 6~30단어(공백으로 나눈 수, 경계 포함). 행동만 쓰고 장소·시간대·날씨는 쓰지 않는다(쓰면 풍경이 그려진다). 장소가 중요하면 그것을 알려 주는 소품 하나로 바꾼다 |
-| `characters` | 1~3명(경계 포함). `[{"what": 누구인지 영어 2단어 이상, "doing": 무엇을 하는지 영어 2단어 이상, "expression": expressions.jsonl의 `id`, "look_at": 선택. 바라보는 것 영어 1~6단어(경계 포함)}]`. `look_at`은 그림에 있는 캐릭터·소품만, expressions.jsonl의 `look`이 `true`인 표정에만 쓴다. 사람·동물 모두 되고 동물도 옷을 입을 수 있다. 머리·털 색은 `what`에 적는다(없으면 팔레트 색 아무거나로 칠해진다). 표정과 감정 부사(cheerfully 등)는 `moment`·`what`·`doing`에 쓰지 않고 `expression`으로만 정한다 |
+| `characters` | 1~3명(경계 포함). `[{"what": 누구인지 영어 2단어 이상, "doing": 무엇을 하는지 영어 2단어 이상, "expression": expressions.jsonl의 `id`, "look_at": 선택. 바라보는 것 영어 1~6단어(경계 포함)}]`. `look_at`은 그림에 있는 캐릭터·소품만, expressions.jsonl의 `look`이 `true`인 표정에만 쓴다. 사람·동물 모두 되고 동물도 옷을 입을 수 있다. 머리·털 색은 `what`에 적는다(없으면 팔레트 색 아무거나로 칠해진다). 표정과 감정 부사(cheerfully 등), 입 모양 행동(with its mouth open)은 `moment`·`what`·`doing`에 쓰지 않고 `expression`으로만 정한다 |
 | `props` | 선택. 소품 영어 구절 0~3개(경계 포함), 중복·빈 값 없이. 장면을 알아보는 데 필요한 것만 고르고, 글씨·표시가 있어야 뜻이 통하는 사물(시험지·간판·점수판)은 고르지 않으며, `moment`·`doing`에 나온 사물도 여기 적은 것만 쓴다 |
 | `caption` | 선택. 그림에 쓸 글자 0~12자(공백 포함, 경계 포함), 줄바꿈·큰따옴표·중괄호 없이. 사용자가 글자를 원할 때만 |
 | `camera` | 선택. 사용자가 샷을 말했을 때만 [akbun-draw-camera](../akbun-draw-camera/SKILL.md)의 값 중 `medium`·`close`·`extreme-close`·`tilt`. 나머지는 지평선을 그리게 해 흰 배경과 부딪히므로 빼고 결과 보고에 적는다 |
@@ -48,7 +48,7 @@ disable-model-invocation: true
 spec을 채점하고 프롬프트 파일을 쓰는 명령이다. `<skill>`은 이 `SKILL.md`가 있는 디렉터리다. 100점이 아니면 프롬프트를 쓰지 않고 FAIL 항목을 보여 준다. 고쳐서 다시 돌린다.
 
 ```bash
-uv run --python 3.12 python -I <skill>/scripts/crumb_prompt.py build crumb-output/<작업명>/01_<id>.json -o crumb-output/<작업명>/01_<id>.txt
+uv run --no-project --python 3.12 python -I <skill>/scripts/crumb_prompt.py build crumb-output/<작업명>/01_<id>.json -o crumb-output/<작업명>/01_<id>.txt
 ```
 
 채점표만 보려면 `build` 대신 `check`를 쓴다(`-o` 없이). 채점은 위 표의 수치 외에 이것도 본다: 표에 없는 키가 없음, `caption` 밖의 글은 영어(ASCII)만, 금지 낱말(3d·photo·photograph·photorealistic·realistic·anime·gradient·neon·glossy·watercolor·vector·font·typeface·smile·grin·laugh·cry·blush·tear·sparkle·sweat과 스크립트 `BANNED`에 적힌 활용형) 없음, 글 전체에 풍경·시간대·날씨를 부르는 낱말(스크립트 `SCENERY`: sunrise·evening·sky·sea·street·room·rain 등) 없음. 낱말은 대소문자를 가리지 않고 단어 경계로 센다.
@@ -56,14 +56,14 @@ uv run --python 3.12 python -I <skill>/scripts/crumb_prompt.py build crumb-outpu
 스크립트나 jsonl을 고쳤으면 예시 txt를 `build`로 다시 쓰고, 자체 검사가 `selftest ok`를 내는지 본다.
 
 ```bash
-uv run --python 3.12 python -I <skill>/scripts/crumb_prompt.py --selftest
+uv run --no-project --python 3.12 python -I <skill>/scripts/crumb_prompt.py --selftest
 ```
 
 ### 3. 이미지 생성과 확인
 
 사용자가 이미지까지 요청했을 때만, 사용자가 쓰는 이미지 생성 도구에 프롬프트 파일 전문을 그대로 넣고 비율은 캔버스대로(`square` 1:1, `portrait` 4:5, `wide` 16:9) 만든다. 결과는 프롬프트 파일 옆에 같은 이름의 `.png`로 저장한다.
 
-결과를 한 장으로 붙여 한 번만 보고 아래를 확인한다. 어긋난 장은 같은 프롬프트로 다시 생성한다.
+결과를 열어 아래를 확인한다. 여러 장이면 한 장으로 붙여 먼저 보고, 선 결·글자·눈처럼 그 크기에서 판정할 수 없는 항목은 그 장을 원본 크기로 열어 본다. 어긋난 장은 같은 프롬프트로 다시 생성하되 장마다 처음을 포함해 최대 3번까지 한다. 같은 항목이 두 번 연속 어긋나면 spec에서 원인이 되는 말을 고쳐 build부터 하고, 그래도 남은 문제는 결과 보고에 적는다.
 
 - 외곽선이 부스러진 크레용 결이고 순검정이 아니다.
 - 눈에 흰자가 없고, 캐릭터마다 눈·눈썹·입이 고른 `expression`대로이며 다른 표정끼리 한눈에 구분된다. `look_at`이 있으면 그쪽을 본다.

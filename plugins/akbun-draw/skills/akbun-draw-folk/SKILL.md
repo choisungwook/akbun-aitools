@@ -17,7 +17,7 @@ disable-model-invocation: true
 | 정할 것 | 파일 | 고르는 법 |
 |---|---|---|
 | 그림체(질감·윤곽선·모양·색 쓰는 법·빛·분위기) | [references/style.jsonl](references/style.jsonl) | 고르지 않는다. 스크립트가 전부 넣는다. 읽고 장면이 이 규칙(사람 없음, 원근 없음)과 어긋나지 않게만 한다 |
-| 색 | [references/palettes.jsonl](references/palettes.jsonl) | 기본 `cobalt`. 장면이 다른 줄의 `use`와 맞을 때만 그 `id`. 다음 순서로 처음 맞는 줄에서 멈춘다. (1) 밤이면 `dusk`. (2) 낮이면 화면 넓이를 가장 많이 차지할 색이 주황·갈색 쪽이면 `terracotta`. (3) 나머지는 `cobalt` |
+| 색 | [references/palettes.jsonl](references/palettes.jsonl) | 기본 `cobalt`. 장면이 다른 줄의 `use`와 맞을 때만 그 `id`. 다음 순서로 처음 맞는 줄에서 멈춘다. (1) 해 질 녘·밤이거나 불 켜진 창·등이 있으면 `dusk`. (2) 낮이면 화면 넓이를 가장 많이 차지할 색이 주황·갈색 쪽이면 `terracotta`. (3) 나머지는 `cobalt` |
 | spec 형식 예시 | [references/example/](references/example/) | 형식만 본다. 소재를 그대로 쓰지 않는다 |
 
 라이브러리에 없는 팔레트가 필요하면 spec에 지어내지 말고, jsonl에 한 줄을 더하는 변경으로 사용자에게 제안한다.
@@ -38,7 +38,7 @@ disable-model-invocation: true
 | `canvas` | `16:9`(기본) 또는 `3:4`. 사용자가 세로 그림을 원하거나 높이 쌓인 소재(탑·계단·나무)가 주인공일 때만 `3:4` |
 | `scene` | 어떤 순간인지 영어 6~40단어(공백으로 나눈 수, 경계 포함) |
 | `setting` | 어디인지 영어 한 구절, 빈칸 불가, 마침표로 끝내지 않음 |
-| `subjects` | 화면에서 알아봐야 할 사물·동물 영어 구절 1~5개(경계 포함), 대소문자·앞뒤 공백을 무시하고 중복 없이 |
+| `subjects` | 화면에서 알아봐야 할 사물·동물 영어 구절 1~5개(경계 포함), 대소문자·앞뒤 공백을 무시하고 중복 없이. 색을 적을 때는 고른 팔레트에 있는 색만 쓴다 |
 
 ### 3. 프롬프트 조립
 
@@ -47,22 +47,22 @@ disable-model-invocation: true
 spec을 채점하고 프롬프트 파일을 쓰는 명령이다.
 
 ```bash
-uv run --python 3.12 python -I <skill>/scripts/folk_prompt.py build folk-output/<작업명>/01_<id>.json -o folk-output/<작업명>/01_<id>.txt
+uv run --no-project --python 3.12 python -I <skill>/scripts/folk_prompt.py build folk-output/<작업명>/01_<id>.json -o folk-output/<작업명>/01_<id>.txt
 ```
 
-채점표만 보려면 `build` 대신 `check`를 쓴다. 채점은 위 표의 값 외에 모델이 쓴 글(spec의 문자열만. 스크립트가 붙이는 스타일·DO NOT 문장은 세지 않는다)이 영어(ASCII)인지, 금지 낱말 세 묶음이 없는지 본다. 사람(human·person·people·man·woman·boy·girl·child·kid·face·portrait·hand·silhouette·crowd), 스타일을 깨는 말(photo·photorealistic·realistic·3d·cgi·render·anime·vector·neon·hdr·4k·8k·ultra·glossy·glow·gradient·perspective·cyberpunk), 그림 안 글자(text·letter·lettering·word·title·caption·sign·signboard·label·logo·signature·watermark). 낱말은 대소문자를 가리지 않고 단어 경계로 세며, -s·-es 복수형까지 센다(그 밖의 활용형은 세지 않는다).
+채점표만 보려면 `build` 대신 `check`를 쓴다. 채점은 위 표의 값 외에 모델이 쓴 글(spec의 문자열만. 스크립트가 붙이는 스타일·DO NOT 문장은 세지 않는다)이 영어(ASCII)인지, 금지 낱말 세 묶음이 없는지 본다. 사람(human·person·people·man·woman·boy·girl·child·kid·face·portrait·hand·silhouette·crowd. `faces the sea`처럼 향한다는 뜻의 face는 세지 않는다), 스타일을 깨는 말(photo·photorealistic·realistic·3d·cgi·render·anime·vector·neon·hdr·4k·8k·ultra·glossy·glow·gradient·perspective·cyberpunk), 그림 안 글자(text·letter·lettering·word·title·caption·sign·signboard·label·logo·signature·watermark). 낱말은 대소문자를 가리지 않고 단어 경계로 세며, -s·-es 복수형까지 센다(그 밖의 활용형은 세지 않는다).
 
 스크립트나 jsonl을 고쳤으면 예시 txt를 `build`로 다시 쓰고 자체 검사가 `selftest ok`를 내는지 본다.
 
 ```bash
-uv run --python 3.12 python -I <skill>/scripts/folk_prompt.py --selftest
+uv run --no-project --python 3.12 python -I <skill>/scripts/folk_prompt.py --selftest
 ```
 
 ### 4. 이미지 생성과 확인
 
 사용자가 이미지까지 요청했을 때만, 사용자가 쓰는 이미지 생성 도구와 기본 모델에 `folk-output/<작업명>/01_<id>.txt` 전문을 그대로 넣어 spec의 `canvas` 비율로 만들고 같은 폴더에 `01_<id>.png`로 저장한다. 여러 장은 장마다 따로, 동시에 만들어도 된다.
 
-여러 장이면 결과를 한 장으로 붙여 한 번만 보고 아래를 확인한다. 어긋난 장은 같은 프롬프트로 다시 생성한다.
+결과를 열어 아래를 확인한다. 여러 장이면 한 장으로 붙여 먼저 보고, 선 결·글자·눈처럼 그 크기에서 판정할 수 없는 항목은 그 장을 원본 크기로 열어 본다. 어긋난 장은 같은 프롬프트로 다시 생성하되 장마다 처음을 포함해 최대 3번까지 한다. 같은 항목이 두 번 연속 어긋나면 spec에서 원인이 되는 말을 고쳐 build부터 하고, 그래도 남은 문제는 결과 보고에 적는다.
 
 - 사진·3D·매끈한 디지털 칠이 아니라 붓털·나이프 자국이 남은 두꺼운 물감 질감이 보인다.
 - 모든 형태를 짙은 고동색 윤곽선이 감싸고, 기와·돌·잎 같은 반복 부분도 덩이마다 윤곽선으로 갈라져 있다.
@@ -73,7 +73,7 @@ uv run --python 3.12 python -I <skill>/scripts/folk_prompt.py --selftest
 
 ## 결과 보고
 
-장면마다 spec 파일, 프롬프트 파일, 채점 점수, 고른 팔레트와 캔버스, 개념 요청이면 고른 비유를 적는다. 이미지를 만들었으면 경로와 위 확인 결과를, 만들지 않았으면 "이미지 생성하지 않음"을 적는다. 프롬프트는 한 개의 `text` 코드블록으로도 보여 준다.
+장면마다 spec 파일, 프롬프트 파일, 채점 점수, 고른 팔레트와 캔버스, 개념 요청이면 고른 비유를 적는다. 이미지를 만들었으면 경로와 위 확인 결과를, 만들지 않았으면 "이미지 생성하지 않음"을 적는다. 이미지를 만들지 않은 한 장짜리 요청이면 프롬프트를 `text` 코드블록으로도 보여 준다.
 
 ## 하지 말 것
 

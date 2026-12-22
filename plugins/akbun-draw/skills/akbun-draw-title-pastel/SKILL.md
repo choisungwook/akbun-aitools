@@ -45,7 +45,7 @@ disable-model-invocation: true
 spec을 채점하고 프롬프트 파일을 쓰는 명령이다.
 
 ```bash
-uv run --python 3.12 --with pillow python -I <skill>/scripts/title_prompt.py build title-output/<작업명>/01_<id>.json -o title-output/<작업명>/01_<id>.txt
+uv run --no-project --python 3.12 --with pillow python -I <skill>/scripts/title_prompt.py build title-output/<작업명>/01_<id>.json -o title-output/<작업명>/01_<id>.txt
 ```
 
 채점표만 보려면 `build` 대신 `check`를 쓴다. 채점은 위 표의 수치 외에 `underline`이 true/false인지, 줄바꿈·큰따옴표가 없는지, 폰트·브랜드를 가리키는 말(font·typeface·폰트·글꼴·서체, 폰트 이름 일부, logo·로고, ™·®·©)이 없는지, 제목색과 그림 평균색의 명도 대비(WCAG 상대 휘도)가 3:1 이상인지 본다. 평균색은 그림 전체를 한 화소로 줄인 값이라 대략값이다.
@@ -53,14 +53,14 @@ uv run --python 3.12 --with pillow python -I <skill>/scripts/title_prompt.py bui
 스크립트나 jsonl을 고쳤으면 예시 txt를 `build`로 다시 쓰고 자체 검사가 `selftest ok`를 내는지 본다.
 
 ```bash
-uv run --python 3.12 --with pillow python -I <skill>/scripts/title_prompt.py --selftest
+uv run --no-project --python 3.12 --with pillow python -I <skill>/scripts/title_prompt.py --selftest
 ```
 
 ### 4. 그림에 그리기
 
 사용자가 쓰는 이미지 생성 도구와 기본 모델로 원본 그림 `title-output/<작업명>/01_<id>.jpg`를 편집한다. `01_<id>.txt` 전문을 바꾸지 않고 편집 프롬프트로 넣고, 원본 비율을 유지해 같은 폴더에 `01_<id>-after.png`로 저장한다. 여러 장은 장마다 따로, 동시에 만들어도 된다.
 
-결과를 한 장으로 붙여 한 번만 보고 아래를 확인한다. 어긋난 장은 같은 프롬프트로 다시 생성하되 장마다 처음 생성을 포함해 최대 3번까지 하고, 그래도 어긋나면 그 항목을 결과 보고에 적는다.
+결과를 열어 아래를 확인한다. 여러 장이면 한 장으로 붙여 먼저 보고, 철자·획 결처럼 그 크기에서 판정할 수 없는 항목은 그 장을 원본 크기로 열어 본다. 어긋난 장은 같은 프롬프트로 다시 생성하되 장마다 처음을 포함해 최대 3번까지 한다. 같은 항목이 두 번 연속 어긋나면 spec에서 원인이 되는 말을 고쳐 build부터 하고, 그래도 남은 문제는 결과 보고에 적는다.
 
 - 제목·부제가 프롬프트의 인용과 한 글자도 다르지 않고(영문 제목은 대문자), 다른 글자·낙서·아이콘이 없다. 밑줄은 `underline`이 `true`일 때만 하나 있다.
 - 글자가 주 소재를 가리지 않는다.

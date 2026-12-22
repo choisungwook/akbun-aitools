@@ -107,9 +107,9 @@ disable-model-invocation: true
 카드 셋을 오른쪽 아래로 겹쳐 쌓는 틀을 만드는 명령이다.
 
 ```bash
-uv run --python 3.12 <page-tour>/scripts/resolve_cards.py frame --rect 300,150,1000,560 --theme light --title example.com/post/1 --out edit-assets/quote01_frame.png
-uv run --python 3.12 <page-tour>/scripts/resolve_cards.py frame --rect 420,280,1000,560 --theme light --title example.com/post/2 --out edit-assets/quote02_frame.png
-uv run --python 3.12 <page-tour>/scripts/resolve_cards.py frame --rect 540,410,1000,560 --theme dark --title example.com/post/3 --out edit-assets/quote03_frame.png
+uv run --no-project --python 3.12 <page-tour>/scripts/resolve_cards.py frame --rect 300,150,1000,560 --theme light --title example.com/post/1 --out edit-assets/quote01_frame.png
+uv run --no-project --python 3.12 <page-tour>/scripts/resolve_cards.py frame --rect 420,280,1000,560 --theme light --title example.com/post/2 --out edit-assets/quote02_frame.png
+uv run --no-project --python 3.12 <page-tour>/scripts/resolve_cards.py frame --rect 540,410,1000,560 --theme dark --title example.com/post/3 --out edit-assets/quote03_frame.png
 ```
 
 ## 사용자가 고치는 법

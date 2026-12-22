@@ -61,7 +61,7 @@ disable-model-invocation: true
 | `setting` | 어디인지 영어 한 구절. 시간대를 넣으면 팔레트와 맞춘다 |
 | `characters` | `[{"id": 배역 id, "action": 영어 3단어 이상}]`, 카메라의 `chars` 범위(경계 포함) 안. 배역의 생김새·옷은 늘 붙으므로 `action`에서 되풀이하지 않는다. `passing-foreground`에서는 목록 첫 인물이 카메라 앞에서 잘리는 인물이 된다. `close-detail`에서도 손의 주인 하나를 넣는다 |
 | `props` | 장면의 사물 영어 구절 2–10개, 중복 없이. 여러 컷에 이어지는 사물은 컷마다 같은 구절로 쓴다. `props`·`accent`에 글자가 보이는 사물(간판·라벨·포스터·메뉴·신문)은 쓰지 않는다. 책·공책·화면은 프롬프트가 글자 없이 그리게 하므로 써도 된다 |
-| `accent` | 프레임에 하나뿐인 붉은 물체, 영어 1–6단어(예: `a red thermos`). 옷·소품 어느 것이든 되고, 한 켤레·한 쌍은 하나로 센다(`a pair of red gloves`). `scene`·`action`에서는 불러도 되지만 `props`에 다시 쓰지 않는다. 이어지는 사물이 붉은색이면 그 사물이 나오는 모든 컷의 `accent`를 같은 구절로 쓴다 |
+| `accent` | 프레임에 하나뿐인 붉은 물체, 영어 1–6단어(예: `a red thermos`). 옷·소품 어느 것이든 되고, 한 켤레·한 쌍은 하나로 센다(`a pair of red gloves`). `scene`·`action`에서는 불러도 되지만 `props`에 다시 쓰지 않고, `props`에는 붉은색 사물을 넣지 않으며, `accent`에 붉은색 말고 다른 색 이름을 쓰지 않는다. 이어지는 사물이 붉은색이면 그 사물이 나오는 모든 컷의 `accent`를 같은 구절로 쓴다 |
 | `caption` | 1번에서 쓴 자막 줄 목록 |
 | `seconds` | 컷 길이(초), 2.5–4.5 |
 | `poses` | 첫 장 다음에 넘길 자세 0–3개, 각 영어 3–40단어(공백으로 나눈 수, 하이픈으로 이은 말은 한 단어). 장 수 = 1 + 자세 수. 걷기·일어서기처럼 몸 전체가 움직이는 컷은 3개(4장), 손·고개·표정만 바뀌는 컷은 1개(2장), 정지한 컷은 0개(1장). 자세마다 그 순간의 모습 전체를 쓴다. 편집 모델은 이 문장만 받으므로 인물을 생김새로 부른다(the tall man in the slate blue coat). `close-detail`이면 손·물건의 변화만 쓴다 |
@@ -77,7 +77,7 @@ disable-model-invocation: true
 spec을 채점하고 spec 옆에 배역 시트 `cast_<id>.txt`, 컷 첫 장 `NN_<id>.txt`, 자세 `NN_<id>_<k>.txt`(k = 2부터), 생성 순서 `order.txt`를 쓰는 명령이다.
 
 ```bash
-uv run --python 3.12 --with pillow python -I <skill>/scripts/dami.py prompts dami-output/<작업명>/story.json
+uv run --no-project --python 3.12 --with pillow python -I <skill>/scripts/dami.py prompts dami-output/<작업명>/story.json
 ```
 
 채점표만 보려면 `prompts` 대신 `check`를 쓴다. 스크립트나 jsonl을 고쳤으면 `--selftest`가 `selftest ok`를 내는지 먼저 본다.
@@ -99,12 +99,12 @@ uv run --python 3.12 --with pillow python -I <skill>/scripts/dami.py prompts dam
 그림으로 9:16 영상 `dami.mp4`와 열쇠 그림마다 한 프레임씩 붙인 `sheet.jpg`를 spec 옆에 만드는 명령이다.
 
 ```bash
-uv run --python 3.12 --with pillow python -I <skill>/scripts/dami.py render dami-output/<작업명>/story.json
+uv run --no-project --python 3.12 --with pillow python -I <skill>/scripts/dami.py render dami-output/<작업명>/story.json
 ```
 
 판형은 스크립트가 고정한다: H.264 MP4(쇼츠 업로드와 편집기 가져오기에 바로 쓰는 형식), 30fps, 흰 바탕 1080×1920, 위에서 216px 아래에 컷 그림 1080×1080, 그 아래 자막 그림을 1080×608(16:9)로 채워 자른 것. 컷 사이는 전환 효과 없는 하드컷이다. 컷 안에서는 카메라 `drift`만큼 천천히 밀어 들어가며, 열쇠 그림을 컷 길이 ÷ 장 수 간격으로 넘기고 넘길 때 3프레임 동안 교차 전환한다.
 
-스크립트는 실제로 쓴 프레임 수가 컷 길이 합 × 30(컷마다 반올림)과 다르면 종료 코드 1로 끝난다. 30fps는 고정이다. 23.976·29.97fps 타임라인에 넣으면 편집기가 변환해 프레임 수가 달라지므로, 편집기 타임라인을 30fps로 만들거나 그림 PNG로 다시 조립한다. `sheet.jpg`와 배역 시트를 한 장으로 붙여 한 번만 보고 아래를 확인한다. 어긋난 그림은 그 PNG를 지우고 그 그림을 다시 만들되 그림마다 2번까지만 하고, 그 그림에서 만든 그림도 함께 지운다(컷 첫 장이면 그 컷의 `_2`–`_4`, 배역 시트면 그 배역이 나오는 컷 그림 전부). 그래도 어긋나면 그 항목을 결과 보고에 적는다. 알려진 영화·만화 캐릭터와 닮았으면 그 배역의 특징을 2개 이상 바꾸고, 그 배역의 시트와 나오는 컷 그림을 지운 뒤 prompts부터 다시 한다.
+스크립트는 실제로 쓴 프레임 수가 컷 길이 합 × 30(컷마다 반올림)과 다르면 종료 코드 1로 끝난다. 30fps는 고정이다. 23.976·29.97fps 타임라인에 넣으면 편집기가 변환해 프레임 수가 달라지므로, 편집기 타임라인을 30fps로 만들거나 그림 PNG로 다시 조립한다. `sheet.jpg`와 배역 시트를 한 장으로 붙여 보고, 얼굴·글자처럼 그 크기에서 판정할 수 없는 항목은 낱장을 원본 크기로 열어 아래를 확인한다. 어긋난 그림은 그 PNG를 지우고 그 그림을 다시 만들되 그림마다 처음을 포함해 최대 3번까지 하고, 그 그림에서 만든 그림도 함께 지운다(컷 첫 장이면 그 컷의 `_2`–`_4`, 배역 시트면 그 배역이 나오는 컷 그림 전부). 그래도 어긋나면 그 항목을 결과 보고에 적는다. 알려진 영화·만화 캐릭터와 닮았으면 그 배역의 특징을 2개 이상 바꾸고, 그 배역의 시트와 나오는 컷 그림을 지운 뒤 prompts부터 다시 한다.
 
 - 외곽선·잉크 선이 없고 형태가 색 면 경계로만 나뉜다.
 - 붉은 물체가 컷마다 하나뿐이고 나머지 색은 차분하다.

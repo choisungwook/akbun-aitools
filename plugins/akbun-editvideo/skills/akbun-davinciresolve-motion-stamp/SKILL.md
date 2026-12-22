@@ -111,7 +111,7 @@ disable-model-invocation: true
 | `id` | 장면 | 장면 ID. 출력 파일 이름 |
 | `duration` | 장면 | 초. 내레이션 끝까지 덮는 길이 |
 | `version` | 장면 | 있으면 `<id>_<version>.mov`로 출력(예: `v2`) |
-| `bg` | 장면 | 생략하거나 `{"type": "none"}`이면 투명 오버레이. `color`(`color`, 기본 theme `bg`), `stripe`, `star`, `photo`(`file`은 `--pic` 기준, `crop` [x,y,w,h] 원본 픽셀·생략하면 가운데 16:9, `zoom`, `pan`) |
+| `bg` | 장면 | 생략하거나 `{"type": "none"}`이면 투명 오버레이. `color`(`color`, 기본 theme `bg`), `stripe`, `star`, `photo`(`file`은 `--pic` 기준, `crop` [x,y,w,h] 원본 픽셀, 16:9 비율·생략하면 가운데 16:9, `zoom`, `pan`) |
 | `elements` | 장면 | 요소 배열(필수). 아래 "요소" 키를 가진 객체 목록 |
 | `captions` | 장면 | 기본 `true`. 자막 영역 검사 여부 |
 | `type` | 요소 | `card`, `chip`, `tile`, `stamp`, `dot`, `chapter`, `bar`, `box`, `arrow`, `text` |
@@ -158,7 +158,7 @@ ffmpeg -i "$HOME/Downloads/ref_<영상ID>/ref.mp4" -vf "fps=2,scale=320:-1,tile=
 ### 2. 타임라인 준비
 
 - 마지막 작업 타임라인(현재 열린 타임라인. 불분명하면 타임라인 목록을 보여 주고 사용자에게 확인)을 `DuplicateTimeline`으로 복제해 복제본에서만 작업한다. 원본은 고치지 않는다.
-- 복제본의 fps를 읽는다(`GetSetting("timelineFrameRate")`). 렌더 `--fps`에 같은 값을 넣는다. 23.976·29.97·59.94는 지원하며 `--fps 23.976`처럼 넘긴다. 렌더 결과 fps와 타임라인 fps가 다르면 배치하지 않고 멈춘다.
+- 복제본의 fps를 읽는다(`GetSetting("timelineFrameRate")`). 렌더 `--fps`에 같은 값을 넣는다(`29.97 DF`처럼 붙은 `DF`는 떼고 넘긴다). 23.976·29.97·59.94는 지원하며 `--fps 23.976`처럼 넘긴다. 렌더 결과 fps와 타임라인 fps가 다르면 배치하지 않고 멈춘다.
 - 내레이션 전사(cues json)를 기준으로 장면을 나눈다. 장면 하나 = 내레이션 주제 하나. 장면 표(장면ID, 시작 TC, 끝 TC, 내레이션 요약)를 먼저 만든다.
 - 장면마다 기존 사진·영상 컷을 줄일지, 지울지, 오버레이 배경으로 남길지 표에 적는다.
 
@@ -175,16 +175,16 @@ ffmpeg -i "$HOME/Downloads/ref_<영상ID>/ref.mp4" -vf "fps=2,scale=320:-1,tile=
 `<스킬 폴더>`는 이 SKILL.md가 있는 폴더의 절대 경로, `<타임라인 fps>`는 2단계에서 읽은 값이다. 배치 확인용 contact sheet(장면마다 시작·중간·끝)를 먼저 만든다.
 
 ```bash
-uv run -q --python 3.12 <스킬 폴더>/scripts/render_mg.py --spec <프로젝트>/mg/scenes.json --fps <타임라인 fps> --out <프로젝트>/mg/out --pic <프로젝트>/photos --stills S01 S02
+uv run -q --no-project --python 3.12 <스킬 폴더>/scripts/render_mg.py --spec <프로젝트>/mg/scenes.json --fps <타임라인 fps> --out <프로젝트>/mg/out --pic <프로젝트>/photos --stills S01 S02
 ```
 
-`<프로젝트>/mg/out/stills/contact.jpg` 한 장을 열어 보고 경고와 함께 배치를 고친 뒤 MOV를 렌더한다. `--stills`도 요소마다 등장 0.45초 뒤 프레임을 따로 그려 모든 요소의 배치를 검사한다. `events.json`은 쓰지 않는다.
+`<프로젝트>/mg/out/stills/contact.jpg`로 전체 배치를 보고, 글자 잘림·가장자리는 장면마다 저장된 원본 크기 `stills/<장면ID>_mid.png`·`_end.png`를 열어 본다(끝 프레임에 늦게 나온 요소까지 있다). 경고와 함께 배치를 고친 뒤 MOV를 렌더한다. `--stills`도 요소마다 등장 0.45초 뒤 프레임을 따로 그려 모든 요소의 배치를 검사한다. `events.json`은 쓰지 않는다.
 
 ```bash
-uv run -q --python 3.12 <스킬 폴더>/scripts/render_mg.py --spec <프로젝트>/mg/scenes.json --fps <타임라인 fps> --out <프로젝트>/mg/out --pic <프로젝트>/photos S01 S02
+uv run -q --no-project --python 3.12 <스킬 폴더>/scripts/render_mg.py --spec <프로젝트>/mg/scenes.json --fps <타임라인 fps> --out <프로젝트>/mg/out --pic <프로젝트>/photos S01 S02
 ```
 
-- 장면 ID를 비우면 전체 장면을 렌더한다. 같은 이름 MOV가 있으면 건너뛰고, 덮어쓰려면 `--force`.
+- 장면 ID를 비우면 전체 장면을 렌더한다. 같은 이름 MOV가 있으면 건너뛰되 배치 경고는 다시 낸다. 덮어쓰려면 `--force`.
 - 스크립트는 렌더 뒤 ffprobe로 프레임 수(= `round(duration × fps)`)와 ProRes 4444 알파 여부를 확인하고, 다르면 실패한다. `events.json`은 이번에 인코딩한 장면만 갱신하고(건너뛴 장면은 그대로), 장면마다 렌더 fps를 함께 적는다.
 - 전체 화면 장면(`bg.type`이 `color`·`stripe`·`star`·`photo`)과 오버레이 장면(`bg` 생략 또는 `bg.type: none`, 사진 위에 칩·화살표)을 구분한다.
 - 사진 배경 장면은 `crop`으로 고정 크롭하고 강조 대상을 `box` + `arrow` + `chip`으로 가리킨다. 강조할 대상의 위치가 모호하면 추측하지 말고 사진 캡처를 보여 주며 사용자에게 먼저 확인한다. 오른쪽 담장을 잘못 강조했다가 가운데 마루로 고친 사례가 있다.
@@ -192,8 +192,9 @@ uv run -q --python 3.12 <스킬 폴더>/scripts/render_mg.py --spec <프로젝�
 
 ### 5. 배치
 
-- 사용자가 지정한 대로 전체 화면 MG는 메인 트랙(V2)의 기존 컷을 대체한다. 이 대체는 2단계의 복제 타임라인에서만 하고, 원본 타임라인의 V2 클립 수가 그대로인지 배치 뒤 다시 읽어 확인한다. 전체 화면 MG는 V2에, 오버레이는 그 위 `MG_OVERLAY` 트랙에 놓는다. 트랙이 없으면 새로 만든다. 장면 표에서 줄이거나 지우기로 한 컷을 먼저 처리한 뒤 빈 자리에만 놓고, 그 밖의 클립은 덮어쓰지 않는다.
-- 오버레이 클립의 Composite/Alpha mode는 Straight로 둔다.
+- 전체 화면 MG는 본편 사진·영상 컷이 있는 트랙(2단계에서 확인한 메인 트랙)의 기존 컷을 대체한다. 이 대체는 2단계의 복제 타임라인에서만 하고, 원본 타임라인의 그 트랙 클립 수가 그대로인지 배치 뒤 다시 읽어 확인한다. 전체 화면 MG는 메인 트랙에, 오버레이는 그 위 `MG_OVERLAY` 트랙에 놓는다. 트랙이 없으면 새로 만든다. 장면 표에서 줄이거나 지우기로 한 컷을 먼저 처리한 뒤 빈 자리에만 놓고, 그 밖의 클립은 덮어쓰지 않는다.
+- 놓는 호출은 `AppendToTimeline([{"mediaPoolItem": item, "mediaType": 1, "trackIndex": n, "recordFrame": <타임라인 시작 프레임 + 장면 시작>, "startFrame": 0, "endFrame": <프레임 수>}])`이다. `endFrame`은 끝을 포함하지 않는다. 반환이 비었거나 None이면 실패다.
+- 오버레이 클립은 Composite mode를 Normal, Clip Attributes의 Alpha mode를 Straight로 둔다.
 - MG 장면은 해당 내레이션이 끝날 때까지 유지한다. 내레이션보다 먼저 장면이 바뀌면 `duration`을 늘려 다시 렌더한다(3초 늘린 사례가 있다).
 - 장면 표의 훅 구간(보통 앞 약 50초)에도 MG 오버레이를 넣는다.
 - 놓은 뒤 클립마다 시작 프레임과 트랙별 클립 수를 다시 읽어 장면 표와 대조한다.

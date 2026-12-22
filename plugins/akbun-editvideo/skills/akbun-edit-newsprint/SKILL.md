@@ -20,7 +20,7 @@ disable-model-invocation: true
 스크립트는 아래처럼 실행한다. 글자는 모두 캡처한 문서 원본에서 오고, 글꼴 파일은 쓰지 않는다.
 
 ```bash
-uv run --python 3.12 --with pillow --with numpy python -I scripts/newsprint.py <capture|grid|check|times|sketch|render|selftest> ...
+uv run --no-project --python 3.12 --with pillow --with numpy python -I scripts/newsprint.py <capture|grid|check|times|sketch|render|selftest> ...
 ```
 
 ## 순서

@@ -13,6 +13,7 @@ REF = Path(__file__).resolve().parent.parent / "references"
 
 # 모델이 쓴 글에 나오면 안 되는 말. 얼굴·인물 사진(사람은 figures에서 뒷모습·실루엣으로만), 스타일을 깨는 표현.
 BANNED_FACE = r"\b(faces?|facial|portraits?|selfies?|smil\w*|eyes|looking at (the )?camera|close-?up)\b"
+PEOPLE = r"\b(person|people|man|men|woman|women|boys?|girls?|child(ren)?|kids?|travell?ers?|passengers?|commuters?|crowds?)\b(?!['\u2019-]| (trains?|ferr(y|ies)|seats?|cars?|boats?|planes?|terminals?|cabins?|bus(es)?|rail\w*|lounge)\b)"
 FIGURE_VIEW = r"\b(behind|back|silhouett\w*|blurr\w*)\b"
 # 카메라는 고정. motion에 카메라 이동 낱말이 있으면 칸마다 화면이 달라져 영상이 끊긴다.
 CAMERA_MOVE = r"\b(pans?|panning|zoom\w*|dolly|tracking|handheld|orbit\w*|tilts?)\b"
@@ -37,6 +38,7 @@ def check(spec):
     text = " ".join([spec.get("scene", ""), spec.get("setting", ""), figures, motion] + props)
     words = len(spec.get("scene", "").split())
     palettes = load("palettes.jsonl")
+    who = re.search(PEOPLE, re.sub(r"(?i)\b(no|without|empty of) (\w+ )?(people|person|crowds?|passengers?|travell?ers?)\b", "", " ".join([spec.get("scene", "")] + props)), re.I)
     rows = [
         ("palette", spec.get("palette") in palettes, f"palettes.jsonl id: {sorted(palettes)}"),
         ("scene length", 6 <= words <= 40, f"scene {words}단어, 6~40단어(공백으로 나눈 수, 경계 포함)"),
@@ -45,10 +47,12 @@ def check(spec):
         ("english", text.isascii(), "모델이 쓴 영어 글은 ASCII만"),
         ("figures", not figures or bool(re.search(FIGURE_VIEW, figures, re.I)),
          "figures는 빈칸이거나 behind·back·silhouette·blurred 중 하나를 담는다"),
-        ("no faces", not re.search(BANNED_FACE, text, re.I),
-         "face·facial·portrait·selfie·smile·eyes·looking at camera·close-up 금지"),
-        ("no banned style", not re.search(BANNED_STYLE, text, re.I),
-         "3d·cgi·render·illustration·cartoon·anime·vector·neon·hdr·4k·8k·ultra·sharp·cinematic·cyberpunk 금지"),
+        ("people in figures", bool(figures) or not who,
+         f"scene·props에 사람이 있으면 figures에 적는다. 걸린 말 {who[0] if who else '없음'}"),
+        ("no faces", not (bad := re.search(BANNED_FACE, text, re.I)),
+         f"걸린 말 {bad[0] if bad else '없음'}. face·facial·portrait·selfie·smile·eyes·looking at camera·close-up 금지"),
+        ("no banned style", not (bad := re.search(BANNED_STYLE, text, re.I)),
+         f"걸린 말 {bad[0] if bad else '없음'}. 3d·cgi·render·illustration·cartoon·anime·vector·neon·hdr·4k·8k·ultra·sharp·cinematic·cyberpunk 금지"),
     ]
     if "motion" in spec:
         n = len(motion.split())
@@ -67,11 +71,11 @@ def build(spec):
     motion = (spec.get("motion") or "").rstrip(". ")
     rules = " ".join(style[k]["prompt"] for k in style if k not in ("medium", "motion") or (k == "motion" and motion))
     head = SHEET + style["medium"]["prompt"] if motion else style["medium"]["prompt"]
-    moving = (f"MOTION: {motion}. Frames 1 to 4 show it in clear, even steps and frame 4 leads smoothly back to frame 1. "
+    moving = (f"MOTION: {motion}. Frames 1 to 4 show it in clear, even steps. "
               "Everything else (background, light, signs, camera position) stays identical in all four frames.")
     return "\n\n".join([
         head,
-        f"SCENE: {spec['scene']} Setting: {spec['setting']}.",
+        f"SCENE: {spec['scene'].rstrip('. ')}. Setting: {spec['setting'].rstrip('. ')}.",
         f"OBJECTS (only these as the readable subjects): {', '.join(spec['props'])}.",
         f"FIGURES: {spec.get('figures') or 'none, the place is empty of people'}.",
         f"COLOR GRADE ({p['prompt']}): the whole frame is graded toward these colors: {colors}.",

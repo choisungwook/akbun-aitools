@@ -1,12 +1,12 @@
 """collage: 오프화이트 종이 콜라주 장면 킷. 장면은 scene.py 한 파일에 Scene 호출로만 쓴다(import 없음).
 
-uv run --python 3.12 --with pillow --with numpy python -I scripts/collage.py times  <scene.py>   # 어절마다 말의 예상 시각
-uv run --python 3.12 --with pillow --with numpy python -I scripts/collage.py check  <scene.py>
-uv run --python 3.12 --with pillow --with numpy python -I scripts/collage.py sketch <scene.py> [out.jpg]   # frames 네 장 2x2, 생략하면 장면 폴더의 sketch.jpg
-uv run --python 3.12 --with pillow --with numpy python -I scripts/collage.py still  <scene.py> out/still.jpg 3.5 8.0
-uv run --python 3.12 --with pillow --with numpy python -I scripts/collage.py render <scene.py> out/scene.mp4  # 무음. 효과음 선택 시 render-sfx
-uv run --python 3.12 --with pillow --with numpy python -I scripts/collage.py vary   <scene.py ...>  # 장면 순서대로, 구도가 바뀌는지
-uv run --python 3.12 --with pillow --with numpy python -I scripts/collage.py selftest
+uv run --no-project --python 3.12 --with pillow --with numpy python -I scripts/collage.py times  <scene.py>   # 어절마다 말의 예상 시각
+uv run --no-project --python 3.12 --with pillow --with numpy python -I scripts/collage.py check  <scene.py>
+uv run --no-project --python 3.12 --with pillow --with numpy python -I scripts/collage.py sketch <scene.py> [out.jpg]   # frames 네 장 2x2, 생략하면 장면 폴더의 sketch.jpg
+uv run --no-project --python 3.12 --with pillow --with numpy python -I scripts/collage.py still  <scene.py> out/still.jpg 3.5 8.0
+uv run --no-project --python 3.12 --with pillow --with numpy python -I scripts/collage.py render <scene.py> out/scene.mp4  # 무음. 효과음 선택 시 render-sfx
+uv run --no-project --python 3.12 --with pillow --with numpy python -I scripts/collage.py vary   <scene.py ...>  # 장면 순서대로, 구도가 바뀌는지
+uv run --no-project --python 3.12 --with pillow --with numpy python -I scripts/collage.py selftest
 
 종이 질감·망점·글꼴 받기는 hanji.py를, 색·크기·검사 기준은 references/style.json의 collage를 쓴다. 이 파일에 디자인 값을 새로 쓰지 않는다.
 """

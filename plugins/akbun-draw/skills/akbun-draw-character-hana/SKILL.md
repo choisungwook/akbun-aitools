@@ -26,7 +26,7 @@ disable-model-invocation: true
 
 ### 1. 인물 정하기
 
-입력은 사용자가 준 인물 페르소나(직업·나이·성격·외모·차림 묘사 등)다. 여러 장이면 페르소나마다 한 장이다. 사용자가 준 묘사는 빠짐없이 spec의 해당 칸(`who`·`hair`·`outfit`·`expression`·`pose`)에 영어로 옮기고 뜻을 바꾸지 않는다. 비어 있는 칸만 페르소나에 어울리게 채운다(예: 직업에 맞는 작업복, 성격에 맞는 표정). 페르소나가 하나도 없으면 인물을 무작위로 지어낸다. 채우거나 지어낸 칸은 결과 보고에 밝힌다. 인물마다 `<id>`(영어 소문자·하이픈 짧은 이름, 예: `night-kiosk-owner`)를 붙인다. 이미 있는 애니메이션·만화·게임 인물이나 실존 인물을 그리지 않는다. 사용자가 그런 인물을 요청하면 역할만 살린 오리지널 인물로 바꾸고 그렇게 했다고 밝힌다.
+입력은 사용자가 준 인물 페르소나(직업·나이·성격·외모·차림 묘사 등)다. 여러 장이면 페르소나마다 한 장이다. 사용자가 준 묘사는 빠짐없이 spec의 해당 칸(`who`·`face`·`skin`·`hair`·`outfit`·`expression`·`pose`)에 영어로 옮기고 뜻을 바꾸지 않는다. 비어 있는 칸만 페르소나에 어울리게 채운다(예: 직업에 맞는 작업복, 성격에 맞는 표정). 페르소나가 하나도 없으면 인물을 무작위로 지어낸다. 채우거나 지어낸 칸은 결과 보고에 밝힌다. 인물마다 `<id>`(영어 소문자·하이픈 짧은 이름, 예: `night-kiosk-owner`)를 붙인다. 이미 있는 애니메이션·만화·게임 인물이나 실존 인물을 그리지 않는다. 사용자가 그런 인물을 요청하면 역할만 살린 오리지널 인물로 바꾸고 그렇게 했다고 밝힌다.
 
 ### 2. spec 쓰기
 
@@ -36,7 +36,9 @@ disable-model-invocation: true
 |---|---|
 | `palette`, `framing` | jsonl의 `id` |
 | `aspect` | `3:4`·`1:1`·`16:9` 중 하나. 사용자가 정하지 않으면 `3:4` |
-| `character.who` | 누구인지 영어 2~10단어(나이대·성별·직업 등) |
+| `character.who` | 누구인지 영어 2~15단어(나이대·성별·체형·직업 등). `sea captain`처럼 직업 이름에 든 장소 낱말은 된다 |
+| `character.face` | 선택. 흉터·주근깨·안경·수염처럼 얼굴에서 알아볼 표시 영어 0~10단어 |
+| `character.skin` | 선택. 페르소나가 피부색을 말했을 때만 영어 0~4단어(`deep brown`). 팔레트의 피부색 대신 쓰인다 |
 | `character.eyes` | eyes.jsonl의 `id` |
 | `character.eye_color` | 홍채 색 영어 1~4단어 |
 | `character.hair` | 머리 색·길이·모양 영어 3~15단어 |
@@ -54,22 +56,22 @@ disable-model-invocation: true
 spec을 채점하고 프롬프트 파일을 쓰는 명령이다.
 
 ```bash
-uv run --python 3.12 python -I <skill>/scripts/hana_prompt.py build hana-output/<작업명>/01_<id>.json -o hana-output/<작업명>/01_<id>.txt
+uv run --no-project --python 3.12 python -I <skill>/scripts/hana_prompt.py build hana-output/<작업명>/01_<id>.json -o hana-output/<작업명>/01_<id>.txt
 ```
 
-채점표만 보려면 `build` 대신 `check`를 쓴다. 채점은 위 표의 수치 외에 이것도 본다: 모델이 쓴 글은 영어(ASCII)만, 큰따옴표 없음(그림 속 글자를 만들지 않는다), 배경·장소·가구 낱말(background·sky·street·room·wall·floor·window·counter·table·desk·chair·stool·bench·sofa·stairs·sea·city 등) 없음, 그림체를 깨는 말(3d·cgi·photorealistic·photographic·realistic·chibi·moe·gradient·neon·glossy·sparkle·watercolor) 없음, 베끼기를 부르는 말(in the style of·fan art·cosplay·parody·logo·brand) 없음.
+채점표만 보려면 `build` 대신 `check`를 쓴다. 채점은 위 표의 수치 외에 이것도 본다: 모델이 쓴 글은 영어(ASCII)만, 큰따옴표 없음(그림 속 글자를 만들지 않는다), 배경·장소·가구 낱말(background·sky·street·room·wall·floor·window·counter·table·desk·chair·stool·bench·sofa·stairs·sea·city 등. `who`는 빼고 본다) 없음, 그림체를 깨는 말(3d·cgi·photorealistic·photographic·realistic·chibi·moe·gradient·neon·glossy·sparkle·watercolor) 없음, 베끼기를 부르는 말(in the style of·fan art·cosplay·parody·logo·brand) 없음.
 
 스크립트나 jsonl을 고쳤으면 예시 txt를 `build`로 다시 쓰고 자체 검사가 `selftest ok`를 내는지 본다.
 
 ```bash
-uv run --python 3.12 python -I <skill>/scripts/hana_prompt.py --selftest
+uv run --no-project --python 3.12 python -I <skill>/scripts/hana_prompt.py --selftest
 ```
 
 ### 4. 이미지 생성과 확인
 
 사용자가 이미지까지 요청했을 때만 만든다. 사용자가 쓰는 이미지 생성 도구에 프롬프트 파일 전문을 고치지 않고 그대로 넣고, 비율은 spec의 `aspect`, 바탕은 투명 PNG로 `NN_<id>.png`에 저장한다. 도구와 모델은 사용자 설정의 기본값을 쓴다. 여러 장은 장마다 따로 만든다.
 
-여러 장이면 결과를 한 장으로 붙여 한 번만 보고 아래를 확인한다. 어긋난 장은 같은 프롬프트로 다시 생성하되 장마다 처음 생성을 포함해 최대 3번까지 하고, 그래도 어긋나면 그 항목을 결과 보고에 적는다.
+결과를 열어 아래를 확인한다. 여러 장이면 한 장으로 붙여 먼저 보고, 선 결·글자·눈처럼 그 크기에서 판정할 수 없는 항목은 그 장을 원본 크기로 열어 본다. 어긋난 장은 같은 프롬프트로 다시 생성하되 장마다 처음을 포함해 최대 3번까지 한다. 같은 항목이 두 번 연속 어긋나면 spec에서 원인이 되는 말을 고쳐 build부터 하고, 그래도 남은 문제는 결과 보고에 적는다.
 
 - 인물 칠이 바탕색과 칼같은 그늘색 두 단이고, 피부·옷에 그라데이션·광택이 없다.
 - 선이 가늘고 고른 짙은 잉크다.

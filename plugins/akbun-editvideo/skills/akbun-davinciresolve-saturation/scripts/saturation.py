@@ -100,7 +100,7 @@ def main():
     ap.add_argument("--rolloff-hi", type=float, default=0.85)
     ap.add_argument("--rolloff-floor", type=float, default=0.6, help="양끝에서 남기는 채도 비율")
     ap.add_argument("--dry-run", action="store_true")
-    ap.add_argument("--skip-missing", action="store_true")
+    ap.add_argument("--skip-missing", action="store_true", help="보충이 필요한데 SAT 노드가 없는 클립은 건너뛰고 나머지만 적용")
     ap.add_argument("--reset", action="store_true")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
@@ -108,7 +108,10 @@ def main():
         return selftest()
     if not a.out:
         ap.error("--out 필요")
-    sr, ss = (int(a.sunrise[:2]) + int(a.sunrise[3:]) / 60), (int(a.sunset[:2]) + int(a.sunset[3:]) / 60)
+    try:
+        sr, ss = (int(h) + int(m) / 60 for h, m in (t.split(":") for t in (a.sunrise, a.sunset)))
+    except ValueError:
+        ap.error("--sunrise·--sunset은 HH:MM")
 
     resolve, project = X.connect()
     tl = X.pick_timeline(project, a.timeline)
@@ -122,16 +125,48 @@ def main():
         hour = X.hour_of(mpi)
         clips.append({"i": len(clips), "item": it, "name": it.GetName(), "start": int(it.GetStart()), "end": int(it.GetEnd()), "tc": sess.tc(it.GetStart()),
                       "hour": hour, "bucket": X.bucket(hour, sr, ss), "node": r[0] if r else None})
-    missing = [c["name"] for c in clips if c["node"] is None]
     if a.reset:
+        failed = []
         for c in clips:
-            if c["node"]:
-                c["item"].SetCDL(dict(X.IDENTITY, NodeIndex=c["node"]))
-                c["item"].GetNodeGraph().SetLUT(c["node"], "")
-        print("reset", len(clips) - len(missing))
+            if c["node"] and not all([c["item"].SetCDL(dict(X.IDENTITY, NodeIndex=c["node"])), c["item"].GetNodeGraph().SetLUT(c["node"], "")]):
+                failed.append(c["name"])
+        print("reset", sum(c["node"] is not None for c in clips) - len(failed))
+        if failed:
+            sys.exit("확인 필요: SetCDL 또는 SetLUT 실패: " + ", ".join(failed))
         return
+
+    def measure(c):
+        name = "%03d_before_mid" % c["i"]
+        sess.grab((c["start"] + c["end"]) // 2, name)
+        still = os.path.join(a.out, "stills", name + ".jpg")
+        c["before"], c["zones_before"] = chroma(still), zone_chroma(still)
+        c["gain"] = target_gain(c["before"], BANDS[c["bucket"]][0])
+    # 노드 없는 클립부터 재서 멈출지 정한다. 여기서 멈추면 이미 적용된 보정은 그대로 남는다
+    for c in clips:
+        if c["node"] is None:
+            measure(c)
+    missing = [c["name"] for c in clips if c["node"] is None and (c["gain"] > 1.0 or a.rolloff)]
     if missing and not a.dry_run and not a.skip_missing:
         sys.exit(NODE_HELP + "\n대상: " + ", ".join(missing))
+    for c in clips:
+        if c["node"] is None:
+            continue
+        if a.dry_run:  # 적용할 때와 같은 기준(이전 보충분을 뺀 화면)으로 잰다. 노드를 잠깐 껐다 켜고 값은 바꾸지 않는다
+            g = c["item"].GetNodeGraph()
+            off = g.SetNodeEnabled(c["node"], False)
+            try:
+                measure(c)
+            finally:
+                on = g.SetNodeEnabled(c["node"], True)
+            c["failed"] = not (off and on)
+            continue
+        # 앞 실행의 보충분과 이 스크립트의 롤오프 LUT를 빼고 잰다
+        g = c["item"].GetNodeGraph()
+        ok = c["item"].SetCDL(dict(X.IDENTITY, NodeIndex=c["node"]))
+        if "akbun_lumsat_" in (g.GetLUT(c["node"]) or ""):
+            ok = g.SetLUT(c["node"], "") and ok
+        c["failed"] = not ok
+        measure(c)
     rel = rolloff_name(a.rolloff_lo, a.rolloff_hi, a.rolloff_floor)
     if a.rolloff and not a.dry_run:
         os.makedirs(os.path.join(LUT_DIR, "akbun"), exist_ok=True)
@@ -139,14 +174,12 @@ def main():
         project.RefreshLUTList()
     for c in clips:
         mid = (c["start"] + c["end"]) // 2
-        name = "%03d_before_mid" % c["i"]
-        sess.grab(mid, name)
-        c["before"] = chroma(os.path.join(a.out, "stills", name + ".jpg"))
-        c["zones_before"] = zone_chroma(os.path.join(a.out, "stills", name + ".jpg"))
-        lo, hi = BANDS[c["bucket"]]
-        gain = target_gain(c["before"], lo)
-        if c["node"] is None:
-            c["result"] = "확인 필요: SAT 노드 없음"
+        (lo, hi), gain = BANDS[c["bucket"]], c["gain"]
+        if c.get("failed"):
+            c["result"] = "확인 필요: SetCDL·SetLUT·SetNodeEnabled 실패"
+            continue
+        if c["node"] is None and gain > 1.0:
+            c["result"] = "확인 필요: SAT 노드 없음(필요한 Saturation %.3f)" % gain
             continue
         if gain == 1.0:
             c["adj"], c["after"], c["result"] = "없음", c["before"], "통과" if c["before"] <= hi else "통과(대역 위, 낮추지 않음)"
@@ -155,30 +188,39 @@ def main():
             c["result"] = "적용 예정 Saturation %.3f" % gain
             continue
         for _ in range(2):  # 측정 채도는 Saturation에 거의 비례. 한 번 보정
-            c["item"].SetCDL(cdl(c["node"], gain))
+            if not c["item"].SetCDL(cdl(c["node"], gain)):
+                c["failed"] = True
+                break
             name = "%03d_after_mid" % c["i"]
             sess.grab(mid, name)
             c["after"] = chroma(os.path.join(a.out, "stills", name + ".jpg"))
             if c["after"] >= lo - TOL or gain >= MAX_SAT:
                 break
             gain = min(MAX_SAT, gain * lo / max(c["after"], 1))
+        if c.get("failed"):
+            c["result"] = "확인 필요: SetCDL 또는 SetLUT 실패"
+            continue
         c["adj"] = "노드%d Saturation %.3f" % (c["node"], gain)
-        c["result"] = "통과" if c["after"] >= lo - TOL else "확인 필요: 상한 %.1f로도 대역 미달" % MAX_SAT
+        c["result"] = "통과" if c["after"] >= lo - TOL else "확인 필요: 상한 %.2f로도 대역 미달" % MAX_SAT
     if a.rolloff and not a.dry_run:
         for c in clips:
             if c["node"] is None:
+                c["result"] += ", 롤오프 미적용(SAT 노드 없음)"
                 continue
             g = c["item"].GetNodeGraph()
             okset = g.SetLUT(c["node"], rel)
             name = "%03d_rolloff_mid" % c["i"]
             sess.grab((c["start"] + c["end"]) // 2, name)
             c["zones_after"] = zone_chroma(os.path.join(a.out, "stills", name + ".jpg"))
+            c["after"] = chroma(os.path.join(a.out, "stills", name + ".jpg"))  # 로그의 마지막 값은 롤오프까지 걸린 값
             c["adj"] = (c.get("adj") or "") + " + 롤오프 " + rel
             if not okset or os.path.basename(rel) not in (g.GetLUT(c["node"]) or "") or c["zones_after"][0] > c["zones_before"][0]:
                 c["result"] = "확인 필요: 롤오프 LUT 미적용(SetLUT=%s) 또는 양끝 채도 감소 없음 %s→%s" % (okset, c["zones_before"], c["zones_after"])
     print("로그:", write_log(a.out, clips, a.dry_run))
     if missing:
         print(NODE_HELP + "\n대상: " + ", ".join(missing))
+    if broken := [c["name"] for c in clips if c.get("failed")]:
+        sys.exit("확인 필요: SetCDL·SetLUT·SetNodeEnabled 실패(dry-run이면 SAT 노드가 켜져 있는지 확인): " + ", ".join(broken))
 
 
 def selftest():

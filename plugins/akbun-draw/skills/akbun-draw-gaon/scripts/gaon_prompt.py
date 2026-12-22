@@ -12,10 +12,11 @@ from pathlib import Path
 REF = Path(__file__).resolve().parent.parent / "references"
 
 B, E = r"(?<![\w-])", r"(?![\w-])"  # 낱말 단위: 하이픈으로 이은 말은 한 낱말
-BANNED_FACE = B + r"(faces?|eyes?|nose|mouths?|smil\w*|grin\w*|frown\w*|expressions?|lips)" + E
+BANNED_FACE = B + r"((?<!clock )faces?|eyes?|nose|mouths?|smil\w*|grin\w*|frown\w*|expressions?|lips)" + E
 BANNED_STYLE = B + r"(3d|photo\w*|realistic|anime|cartoon\w*|gradients?|neon|shad(ing|ed|ow|ows)|glossy|watercolou?r|bold|thick|crosshatch\w*|hatch\w*|perspective|isometric|vanishing)" + E
 BANNED_TEXT = B + r"(texts?|letter(s|ing)?|words?|written|logos?|says|numbers?|digits?|captions?|labels?)" + E + r"|\"|(?<!\w)'|'(?!\w)"
-BANNED_LAYOUT = B + r"(left|right|foreground|background|cent(er|re)|middle|corner|top|bottom)" + E
+BANNED_LAYOUT = (B + r"(foreground|background|(on|at|to|from|in|near|along) the (far |upper |lower )?(left|right|cent(er|re)|middle|corner|top|bottom)"
+                 r"|(left|right)[- ]hand|(left|right|upper|lower) (side|half|third|edge|corner))" + E)
 NO_TEXT = "No written words, letters or numbers anywhere; signboards, posters and labels stay blank."
 
 
@@ -102,11 +103,11 @@ def check(spec):
          and not (night and any(a.get("color") == "indigo" for a in accents)),
          f"강조색 1~2개(색 중복 없이, night면 indigo 제외), color는 accents.jsonl id {sorted(acc)}, on은 structures·figures head/garment/doing·animals·props 중 정확히 한 항목에 낱말 단위로 든 말"),
         ("english", text.isascii(), "모델이 쓴 글은 영어(ASCII)만"),
-        ("no faces", not re.search(BANNED_FACE, text, re.I), "face·eyes·nose·mouth·smile·expression 금지"),
-        ("no banned style", not re.search(BANNED_STYLE, text, re.I),
-         "3d·photo·realistic·anime·cartoon·gradient·neon·shading·shadow·glossy·watercolor·bold·thick·hatch·perspective·isometric 금지"),
-        ("no layout", not re.search(BANNED_LAYOUT, text, re.I), "left·right·foreground·background·center·middle·corner·top·bottom 금지(배치는 쓰지 않음)"),
-        ("no lettering", not re.search(BANNED_TEXT, text, re.I), "text·letters·words·logo·number·label·caption·따옴표 금지"),
+        ("no faces", not (bad := re.search(BANNED_FACE, text, re.I)), f"걸린 말 {bad[0] if bad else '없음'}. face·eyes·nose·mouth·smile·expression 금지"),
+        ("no banned style", not (bad := re.search(BANNED_STYLE, text, re.I)),
+         f"걸린 말 {bad[0] if bad else '없음'}. 3d·photo·realistic·anime·cartoon·gradient·neon·shading·shadow·glossy·watercolor·bold·thick·hatch·perspective·isometric 금지"),
+        ("no layout", not (bad := re.search(BANNED_LAYOUT, text, re.I)), f"걸린 말 {bad[0] if bad else '없음'}. foreground·background, on the left·in the corner·at the top 같은 배치 구절 금지(top hat·corner shop은 됨)"),
+        ("no lettering", not (bad := re.search(BANNED_TEXT, text, re.I)), f"걸린 말 {bad[0] if bad else '없음'}. text·letters·words·logo·number·label·caption·따옴표 금지"),
     ]
 
 
@@ -130,7 +131,8 @@ def build(spec):
     parts = [
         style["medium"]["prompt"].format(**fill),
         t["prompt"].format(**fill),
-        wea[spec["weather"]]["prompt"],
+        wea[spec["weather"]]["prompt"].format(stars=", a pale thin crescent moon and a few small stars" if spec["time"] == "night" else "",
+                                               night_snow=" On this dark paper the snow caps and dots are filled with the pale line color instead." if spec["time"] == "night" else ""),
         f"SCENE: {spec['scene']}",
         f"STRUCTURES ({len(spec['structures'])}): {sts}",
         f"PEOPLE ({len(spec.get('figures', []))}): {figs}",
@@ -140,7 +142,7 @@ def build(spec):
     if spec.get("lights"):
         parts.append(f"LIGHT SOURCES (the only things that glow): {', '.join(spec['lights'])}.")
     parts += [
-        f"ACCENT COLORS: {accents}. No other color anywhere.",
+        f"ACCENT COLORS: {accents}. No other color anywhere" + (" except the warm glow of LIGHT SOURCES." if spec.get("lights") else "."),
         f"BASE COLORS: {colors}.",
         f"STYLE: {rules} {pen[spec['pen']]['prompt']}",
         f"TEXT: {NO_TEXT}",
@@ -158,6 +160,8 @@ def report(rows):
 
 
 def selftest():
+    snow = {k: v["prompt"] for k, v in load("weathers.jsonl").items()}["snow"]
+    assert "{night_snow}" in snow and "{stars}" in load("weathers.jsonl")["clear"]["prompt"]
     good = {
         "time": "day", "canvas": "wide", "pen": "steady", "weather": "clear",
         "scene": "A quiet ferry landing on a bright morning as the first passengers arrive.",

@@ -108,7 +108,7 @@ MP4(H.264)는 투명을 담지 못한다. 투명이 필요하면 MOV다.
 글꼴과 SVG 속성으로 손으로 쓴 느낌을 만든다.
 
 - 글꼴은 저작권 없는 SIL OFL 글꼴만 쓴다. `font-family`는 항상 `'Gaegu', 'Nanum Pen', 'Nanum Pen Script', sans-serif`로 지정한다. 둘 다 Google Fonts에서 무료다. Nanum Pen Script 글꼴 파일의 실제 family 이름은 `Nanum Pen`이라 둘 다 적는다. 유료·상용 글꼴이나 라이선스가 불분명한 글꼴 이름을 넣지 않는다.
-- 렌더하는 컴퓨터에 글꼴이 없으면 resvg가 sans-serif로 대체해 손글씨 느낌이 사라진다. 렌더 전에 `uv run --python 3.12 <skill>/scripts/render_doodle.py --fonts "Gaegu"`의 JSON 값이 `"ok"`인지 보고, `"missing"`이면 설치할지 사용자에게 먼저 묻는다. 글꼴 파일을 skill 폴더에 넣지 않는다.
+- 렌더하는 컴퓨터에 글꼴이 없으면 resvg가 sans-serif로 대체해 손글씨 느낌이 사라진다. 렌더 전에 `uv run --no-project --python 3.12 <skill>/scripts/render_doodle.py --fonts "Gaegu"`의 JSON 값이 `"ok"`인지 보고, `"missing"`이면 설치할지 사용자에게 먼저 묻는다. 글꼴 파일을 skill 폴더에 넣지 않는다.
 - 글자마다 기울기와 높이를 조금씩 다르게 준다. `<text>`에 `rotate`(글자별 -3~3도)와 `dy`(글자별 -5~5px, 합이 0에 가깝게) 목록을 넣는다. 같은 값을 연속 두 글자에 쓰지 않는다.
 - 영문은 평소 쓰는 대소문자 그대로 쓴다. 글자 크기를 단어 안에서 바꾸는 장식은 하지 않는다. 명령어·브랜치 이름 같은 코드 토큰은 원래 대소문자를 지킨다.
 - 써지기(`data-write`)를 쓰는 글자는 `tspan` 없이 한 `<text>`에 쓴다.
@@ -159,8 +159,6 @@ MP4(H.264)는 투명을 담지 못한다. 투명이 필요하면 MOV다.
 - **장면 길이**: 구도 표의 "길이" 열을 따른다. "빌드 +1.5초 이상"은 마지막 빌드가 끝난 뒤 1.5초 이상 정지해 있다는 뜻이고, 어떤 장면도 25초를 넘기지 않는다. 길이 값은 표에만 적고 다른 곳에 다시 쓰지 않는다.
 
 ## 작업 흐름
-
-Opus·Sonnet·Haiku 모두 같은 순서로 한다. 판단이 필요한 곳은 위 표의 숫자와 칸을 고른다.
 
 ### 1. 장면 표
 
@@ -226,7 +224,7 @@ Resolve에 놓는다는 말만으로는 신호가 아니다. 종이 배경 그�
 }
 ```
 
-- `fps`는 Resolve에 놓을 타임라인의 fps와 같게 한다. `fps`는 `drawings_per_second`(12)의 배수여야 한다. 23.976·29.97처럼 배수가 아니면 렌더하지 말고 사용자에게 알린다.
+- `fps`는 Resolve에 놓을 타임라인의 fps와 같게 한다. 초당 그림 수(`drawings_per_second`)는 빼면 24·48·60fps에서 12, 30fps에서 15다. 23.976·25·29.97처럼 나누어떨어지지 않는 타임라인이면 24fps로 렌더하고 결과 보고에 적는다.
 - `at`은 그 포즈가 시작되는 초. 첫 포즈는 0.
 - 시스템 글꼴(`~/Library/Fonts` 포함)은 항상 읽는다. 그 밖의 글꼴 폴더만 `font_dirs`에 넣는다(절대 경로, `~`, spec 기준 상대 경로 모두 가능).
 
@@ -237,18 +235,18 @@ Resolve에 놓는다는 말만으로는 신호가 아니다. 종이 배경 그�
 `<skill>`(이 `SKILL.md`가 있는 디렉터리)의 스크립트로 렌더하는 명령이다.
 
 ```bash
-uv run --python 3.12 <skill>/scripts/render_doodle.py doodle-output/<작업명>/spec.json doodle-output/<작업명>/out.mp4 --stills doodle-output/<작업명>/stills
+uv run --no-project --python 3.12 <skill>/scripts/render_doodle.py doodle-output/<작업명>/spec.json doodle-output/<작업명>/out.mp4 --stills doodle-output/<작업명>/stills
 ```
 
 스크립트를 고쳤으면 아래 자체 검사가 `selftest ok`를 내는지 먼저 본다.
 
 ```bash
-uv run --python 3.12 <skill>/scripts/render_doodle.py --selftest
+uv run --no-project --python 3.12 <skill>/scripts/render_doodle.py --selftest
 ```
 
 ### 7. 검수
 
-스틸은 포즈마다 1장(`장면번호_id_포즈번호.png`, 그 포즈의 마지막 그림 = 빌드가 끝난 모습)이 나온다. 이미지를 한 장씩 여러 번 읽지 말고 한 장으로 붙여 한 번만 본다.
+스틸은 포즈마다 1장(`장면번호_id_포즈번호.png`, 그 포즈의 마지막 그림 = 빌드가 끝난 모습)이 나온다. 한 장으로 붙여 전체를 보고, 글자·접점이 의심되는 스틸은 원본 크기로 연다.
 
 스틸을 한 장으로 붙이는 명령이다. `tile=열x행`은 스틸 개수 이상이 되게 고른다(예: 7장이면 `4x2`).
 
@@ -259,7 +257,7 @@ ffmpeg -v error -y -pattern_type glob -i 'doodle-output/<작업명>/stills/*.png
 검수 항목은 다음과 같다. 어긋나면 SVG를 고치고 다시 렌더한다.
 
 - 렌더 출력의 프레임 수 = 장면 길이 합 × fps.
-- 종이색 외 색은 표의 7색과 보조 강조색 하나뿐인가.
+- 종이색 외 색은 표의 색과 보조 강조색 하나뿐인가.
 - 캐릭터 머리가 키의 1/3 이상이고, 손가락·옷 주름 같은 세부가 없는가.
 - 물건을 쥐거나 가리키는 팔 끝이 물건에 닿는가.
 - 캐릭터가 "캐릭터 설계 규칙" 표에서 고른 칸대로 그려졌는가.

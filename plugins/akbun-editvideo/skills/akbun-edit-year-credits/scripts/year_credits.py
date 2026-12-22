@@ -9,8 +9,8 @@
 build는 외부 스크립팅으로 Resolve에 붙는다(Studio, Preferences > General > External scripting = Local).
 Resolve MCP의 run_script_unsafe에서는 runpy.run_path(이 파일)["build"](resolve, "<spec.json>")로 부른다.
 
- uv run --python 3.12 scripts/year_credits.py check <작업 폴더>/spec.json
- uv run --python 3.12 scripts/year_credits.py build <작업 폴더>/spec.json
+ uv run --no-project --python 3.12 scripts/year_credits.py check <작업 폴더>/spec.json
+ uv run --no-project --python 3.12 scripts/year_credits.py build <작업 폴더>/spec.json
 """
 import argparse
 import json

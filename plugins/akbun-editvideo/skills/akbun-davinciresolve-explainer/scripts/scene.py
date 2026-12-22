@@ -42,12 +42,12 @@ ROW = next(r for r in jsonl("layout.jsonl") if r["id"] == "row")
 
 
 # 디자인 원천 토큰(akbun-presentation tokens.json 형식)의 역할 → 이 skill의 색 키. 값이 아니라 대응 규칙만 둔다.
-TOKEN_ROLES = {"BG": "BG", "SUB": "BODY", "PERSON": "LINE", "LINE": "LINE", "REPLY": "LINE", "EMPH": "ACCENT",
+TOKEN_ROLES = {"BG": "BG", "SUB": "BODY", "PERSON": "LINE", "LINE": "LINE", "REPLY": "LINE", "EMPH": "ACCENT", "MARK": "ACCENT",
                "CROSS": "PROBLEM", "TAG_BG": "ACCENT", "TAG_TEXT": "ON_ACCENT",
                "COMPUTE": "LINE", "COMPUTE_INK": "ON_ACCENT", "ENTRY": "LINE", "ENTRY_INK": "ON_ACCENT",
                "MESSAGE": "LINE", "MESSAGE_INK": "ON_ACCENT", "EXTERNAL": "LINE", "EXTERNAL_INK": "ON_ACCENT",
                "DB": "LINE", "DB_CAP": "LINE", "DB_INK": "ON_ACCENT",
-               "CODE_BG": "BG", "CODE_BAR": "INACTIVE", "CODE_TEXT": "LINE", "CODE_DIM": "INACTIVE",  # 원천에 면 색이 없어 코드 카드 본문은 배경과 같다
+               "CODE_BG": "BG", "CODE_BAR": "BG", "CODE_TEXT": "LINE", "CODE_DIM": "INACTIVE",  # 원천에 면 색이 없어 코드 카드 본문은 배경과 같다
                "DOT1": "ACCENT", "DOT2": "PROBLEM", "DOT3": "LINE"}
 
 
@@ -73,6 +73,8 @@ def load_design(path):
   d = json.loads(Path(path).read_text())
   if not d.get("id"):
     sys.exit(f"error: {path}에 id가 없다")
+  if "EMPH" in d.get("palette", {}):
+    d["palette"].setdefault("MARK", d["palette"]["EMPH"])  # MARK 키가 없던 때 만든 디자인 파일
   bad = sorted(k for k, v in d.get("palette", {}).items() if not re.fullmatch(r"#[0-9A-Fa-f]{6}", str(v)))
   if bad:
     sys.exit(f"error: {path} 색 값은 #RRGGBB여야 한다: {bad}")
@@ -99,6 +101,62 @@ def style(spec):
 
 # ---------- spec ----------
 
+REFS = {"arrow": ("from", "to"), "tag": ("on",), "cross": ("on",), "code-mark": ("card",), "dashed-box": ("around",)}
+NEEDS = {"box": ("label", "role"), "code-card": ("file", "lines"), "arrow": ("from", "to"), "dashed-box": ("around",),
+         "code-mark": ("card", "line"), "cross": ("on",), "tag": ("text", "on")}
+
+
+def validate(spec, path):
+  """그리기 전에 spec이 가리키는 이름·파일·필드를 본다. 문제를 모두 모아 레이어 이름과 함께 알리고 멈춘다."""
+  layers, errs = spec["layers"], []
+  names = [l.get("name") for l in layers]
+  by = {l.get("name"): l for l in layers}
+  errs += [f"레이어 이름 {n}이 겹친다" for n in sorted({str(n) for n in names if names.count(n) > 1})]
+  for l in layers:
+    n, sh = l.get("name"), l["shape"]
+    lost = [k for k in NEEDS.get(sh, ()) if k not in l] + (["at"] if sh != "arrow" and "at" not in l else [])
+    if lost:
+      errs.append(f"레이어 {n}: {', '.join(lost)}가 없다")
+      continue
+    if extra := sorted({"x", "y", "color", "bg"} & set(l)):
+      errs.append(f"레이어 {n}: {', '.join(extra)}는 쓰지 않는다(위치와 색은 라이브러리가 정한다)")
+    for k in REFS.get(sh, ()):
+      errs += [f"레이어 {n}: {k}가 가리키는 {t}가 없다" for t in (l[k] if isinstance(l[k], list) else [l[k]]) if t not in by]
+    if sh in ("box", "db") and (w := text_width(l.get("label", ""), 34)) > size_of(l)[0] - 16:
+      errs.append(f"레이어 {n}: 글자 '{l['label']}' 폭 {w:.0f}px가 상자 안쪽 {size_of(l)[0] - 16}px를 넘는다. 줄인다")
+    if sh == "cross" and by.get(l["on"], {"shape": "arrow"})["shape"] != "arrow":
+      errs.append(f"레이어 {n}: cross의 on은 화살표 이름이다({l['on']}는 {by[l['on']]['shape']})")
+    if sh == "code-mark" and by.get(l["card"], {"shape": "code-card"})["shape"] != "code-card":
+      errs.append(f"레이어 {n}: code-mark의 card는 코드 카드 이름이다({l['card']}는 {by[l['card']]['shape']})")
+    if sh == "tag":
+      if len(l["text"]) > 20:
+        errs.append(f"레이어 {n}: tag는 20자 이하({len(l['text'])}자)")
+      if by.get(l["on"], {}).get("shape") in ("code-card", "code-mark"):
+        errs.append(f"레이어 {n}: 코드 카드에는 tag를 쓰지 않는다. 설정 이름은 code-mark로 짚는다")
+    if sh == "code-card" and not l.get("_inherited"):
+      f = spec["_dir"] / l["file"]
+      total = len(f.read_text().splitlines()) if f.is_file() else 0
+      a, b = l["lines"]
+      if not f.is_file():
+        errs.append(f"레이어 {n}: 코드 파일이 없다: {f}")
+      elif not 1 <= a <= b <= total:
+        errs.append(f"레이어 {n}: lines {l['lines']}가 파일 범위 1~{total} 밖")
+      else:
+        cs = SHAPES["code-card"]
+        room = cs["w"] - 2 * cs["pad_x"]
+        for i, t in enumerate(f.read_text().splitlines()[a - 1:b], a):
+          if (w := sum(cs["font_size"] * (1.0 if ord(c) > 0x2E80 else 0.5) for c in t)) > room:
+            errs.append(f"레이어 {n}: {i}번 줄 폭 {w:.0f}px가 카드 안쪽 {room}px를 넘는다. 원본에서 짧은 줄을 고른다")
+    if sh == "code-mark" and by.get(l["card"], {}).get("shape") == "code-card" and by[l["card"]].get("lines"):
+      a, b = by[l["card"]]["lines"]
+      if not a <= l["line"] <= b:
+        errs.append(f"레이어 {n}: line {l['line']}이 카드 lines {[a, b]} 밖")
+  flat = [n for item in spec.get("row", []) for n in ([item] if isinstance(item, str) else item)]
+  errs += [f"row의 {n} 레이어가 없다" for n in flat if n not in by]
+  errs += [f"punch.targets의 {n} 레이어가 없다" for n in (spec.get("punch") or {}).get("targets", []) if n not in by]
+  if errs:
+    sys.exit(f"error: {path}\n" + "\n".join(f"- {e}" for e in errs))
+
 def load_spec(path):
   path = Path(path)
   spec = json.loads(path.read_text())
@@ -124,6 +182,7 @@ def load_spec(path):
   for l in spec["layers"]:
     if l["shape"] not in SHAPES:
       sys.exit(f"error: shapes.jsonl에 없는 shape {l['shape']} (레이어 {l['name']})")
+  validate(spec, path)
   ats = {l["name"]: l.get("at") for l in spec["layers"]}
   for l in spec["layers"]:
     if l["shape"] == "arrow" and not l.get("_inherited"):
@@ -391,6 +450,14 @@ def renderer():
   return mod
 
 
+def missing_fonts(r):
+  """이 컴퓨터에 없어 다른 글꼴로 바뀌는 글꼴. 없는 이름으로 그린 그림과 같으면 대체된 것이다."""
+  def probe(font):
+    return r.raster(f'<svg xmlns="{NS}" viewBox="0 0 1920 1080"><text x="100" y="300" font-family="{font}" font-size="120">Rg가 g{{}}</text></svg>').tobytes()
+  none = probe("NoSuchFont-zz")
+  return [f for f in ("Pretendard", "Inter", "D2Coding") if probe(f) == none]
+
+
 def build(spec_path, out):
   spec, out = load_spec(spec_path), Path(out)
   out.mkdir(parents=True, exist_ok=True)
@@ -405,6 +472,8 @@ def build(spec_path, out):
     t = r.raster(f'<svg xmlns="{NS}" viewBox="0 0 1920 1080"><text x="960" y="950" text-anchor="middle" font-family="Pretendard" font-weight="500" font-size="42" fill="{color(spec, "SUB")}">{html.escape(sub)}</text></svg>')
     Image.alpha_composite(Image.open(still).convert("RGBA"), t).convert("RGB").save(still)
   print(f"built {svg}")
+  if lost := missing_fonts(r):
+    print(f"확인 필요: 글꼴 {', '.join(lost)}가 없어 다른 글꼴로 그렸다. 설치한 뒤 다시 build")
 
 
 # ---------- 자막 시각 ----------
@@ -685,6 +754,11 @@ def selftest():
   assert syllables("PHP가 크기 한도를") == 10 and syllables("Cache") == 2, syllables("PHP가 크기 한도를")
   for pid, p in PALETTES.items():
     assert set(p["colors"]) == set(PAL_KEYS), f"{pid} 팔레트 키가 _keys와 다르다"
+    def lum(k):
+      v = [int(p["colors"][k][i:i + 2], 16) / 255 for i in (1, 3, 5)]
+      return sum(w * (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4) for w, c in zip((0.2126, 0.7152, 0.0722), v)) + 0.05
+    for under in ("CODE_BG", "TAG_BG"):
+      assert max(lum("MARK"), lum(under)) / min(lum("MARK"), lum(under)) >= 3, f"{pid}: MARK가 {under}에 묻힌다"
   # 외부 디자인: 실제 디자인 원천(akbun-presentation tokens.json)에서 만든 파일을 spec theme.design으로 쓰고,
   # 다른 폴더의 extends 장면까지 빌드·채점한다. 토큰 값을 여기 복사하지 않는다
   toks = json.loads(PRESENTATION_TOKENS.read_text())
@@ -721,6 +795,24 @@ def selftest():
       except SystemExit:
         pass
   ex = REF / "example"
+  with tempfile.TemporaryDirectory() as dd:   # 틀린 spec은 traceback이 아니라 레이어 이름이 든 메시지로 멈춘다
+    dd = Path(dd)
+    (dd / "c.yaml").write_text("a: 1\n" + "k: " + "v" * 120 + "\n")
+    box = {"name": "api", "shape": "box", "label": "API", "role": "compute", "at": 0}
+    card = {"name": "card", "shape": "code-card", "file": "c.yaml", "lines": [1, 1], "at": 0}
+    for layers, word in (([box, {"name": "a1", "shape": "arrow", "from": "api", "to": "zz"}], "zz"), ([box, box], "겹친다"),
+                         ([dict(box, label="Authentication Orchestrator")], "폭"), ([dict(box, x=3)], "쓰지 않는다"), ([dict(card, lines=[1, 9])], "범위"),
+                         ([dict(card, lines=[1, 2])], "2번 줄"), ([dict(card, file="no.yaml")], "코드 파일이 없다"),
+                         ([card, {"name": "t", "shape": "tag", "text": "max_retries", "on": "card", "at": 0}], "code-mark로"),
+                         ([card, {"name": "m", "shape": "code-mark", "card": "card", "line": 2, "at": 0}], "밖"),
+                         ([box, {"name": "x", "shape": "cross", "on": "api", "at": 0}], "화살표 이름"), ([box, {"name": "m", "shape": "code-mark", "card": "api", "line": 1, "at": 0}], "코드 카드 이름"),
+                         ([{"name": "card", "shape": "code-card", "at": 0}, {"name": "m", "shape": "code-mark", "card": "card", "line": 1, "at": 0}], "file, lines"), ([{k: v for k, v in box.items() if k != "at"}], "at")):
+      (dd / "s.json").write_text(json.dumps({"id": "s", "dur": 3, "subs": [], "row": [], "layers": layers}))
+      try:
+        load_spec(dd / "s.json")
+        raise AssertionError(f"통과함: {word}")
+      except SystemExit as e:
+        assert word in str(e), (word, str(e))
   for p in sorted(ex.glob("*/s*.json")):   # 되돌아오는 화살표(lane below)는 두 끝보다 아래로 볼록해야 한다
     sp = load_spec(p)
     geo = layout(sp)

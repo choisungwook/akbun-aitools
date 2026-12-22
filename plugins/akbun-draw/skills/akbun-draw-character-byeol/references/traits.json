@@ -3,8 +3,9 @@
     "child": {"ko": "어린이(8살쯤, 4.5등신)", "prompt": "about 8 years old, about 4.5 heads tall", "noun": ["girl", "boy", "child"]},
     "teen": {"ko": "십대(15살쯤, 6등신)", "prompt": "about 15 years old, about 6 heads tall", "noun": ["teenage girl", "teenage boy", "teenager"]},
     "young-adult": {"ko": "20대(7등신)", "prompt": "in their twenties, about 7 heads tall", "noun": ["young woman", "young man", "young adult"]},
-    "adult": {"ko": "30~40대(7등신)", "prompt": "in their late thirties to forties, about 7 heads tall", "noun": ["woman", "man", "adult"]},
-    "senior": {"ko": "60대 이상(6.5등신, 옅은 주름)", "prompt": "in their late sixties, about 6.5 heads tall, with gentle wrinkles", "noun": ["older woman", "older man", "older person"]}
+    "adult": {"ko": "30~40대(7등신)", "prompt": "in their thirties or forties, about 7 heads tall", "noun": ["woman", "man", "adult"]},
+    "middle-aged": {"ko": "50대(7등신, 눈가 옅은 주름)", "prompt": "in their fifties, about 7 heads tall, with faint lines around the eyes", "noun": ["middle-aged woman", "middle-aged man", "middle-aged person"]},
+    "senior": {"ko": "60대 이상(6.5등신, 옅은 주름)", "prompt": "in their sixties or older, about 6.5 heads tall, with gentle wrinkles", "noun": ["older woman", "older man", "older person"]}
   },
   "gender": ["female", "male", "neutral"],
   "build": {

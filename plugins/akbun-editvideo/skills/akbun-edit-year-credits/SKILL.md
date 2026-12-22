@@ -20,8 +20,8 @@ disable-model-invocation: true
 spec을 검사하고(Resolve 없이) 통과하면 Resolve에 새 타임라인을 만드는 명령이다. 이 skill 디렉터리에서 돌린다.
 
 ```bash
-uv run --python 3.12 scripts/year_credits.py check <작업 폴더>/spec.json --fps <타임라인 fps>
-uv run --python 3.12 scripts/year_credits.py build <작업 폴더>/spec.json
+uv run --no-project --python 3.12 scripts/year_credits.py check <작업 폴더>/spec.json --fps <타임라인 fps>
+uv run --no-project --python 3.12 scripts/year_credits.py build <작업 폴더>/spec.json
 ```
 
 외부 스크립팅이 막혀 있으면 Resolve MCP `run_script_unsafe`에서 `runpy.run_path("<이 skill>/scripts/year_credits.py")["build"](resolve, "<spec.json>")`로 같은 함수를 부른다.
