@@ -8,7 +8,7 @@
          [--preview]          LibreOffice가 있으면 FILE.pdf와 FILE-contact.png를 만들고 글꼴 대체를 검사한다.
   --selftest                  예시 덱 통과, 일부러 틀린 덱 실패, pptx 다시 읽기를 확인한다.
 
-실행: uv run --python 3.12 --with python-pptx --with pillow python -I <skill>/scripts/deck.py ...
+실행: uv run --no-project --python 3.12 --with python-pptx --with pillow python -I <skill>/scripts/deck.py ...
 렌더·검사는 Chrome(또는 Chromium)을 헤드리스로 쓴다. 경로는 CHROME 환경 변수로 바꿀 수 있다.
 """
 import json

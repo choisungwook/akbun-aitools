@@ -2,6 +2,7 @@
 
 ## 2026-12-23
 
+* **Updated**: [akbun-presentation](plugins/akbun-presentation.md) 1.3.3 runs `deck.py` with `uv run --no-project`, so it no longer deletes the `.venv` of the user's project. akbun-youtube, akbun-draw-architecture and akbun-agent-ops were checked and need no change: their scripts carry inline metadata, which uv runs isolated. 결정 없음: 명령 옵션 하나를 더한 가역 변경.
 * **Updated**: [akbun-draw](plugins/akbun-draw.md) 1.2.3 and [akbun-editvideo](plugins/akbun-editvideo.md) 1.4.4 tuned for Claude Opus 5.6 by running every akbun-draw and DaVinci Resolve skill on a new request and fixing what the run showed: self-contradicting prompt sentences, checks that rejected valid input or hid the matched word, viewing limits that kept the model from seeing defects, unbounded regeneration, ignored Resolve return values, and `uv run` deleting the user's `.venv`. DaVinci Resolve is not installed on the machine, so the Resolve parts were checked statically and against a mock. 결정 없음: 기존 skill의 문구·검사를 고친 가역 변경.
 
 ## 2026-12-22
