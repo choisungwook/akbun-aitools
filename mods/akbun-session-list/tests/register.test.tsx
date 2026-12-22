@@ -36,6 +36,8 @@ function fakeEngine(on: On, env: Record<string, string> = {}, recentId?: string)
   const calls = { run: [] as string[][], removed: [] as string[], loaded: [] as string[], toasts: [] as string[], copied: [] as string[] }
   const store: Record<string, unknown> = {}
   const files = new Set([CURRENT, OTHER, OLDEST])
+  // 목록을 읽은 뒤 다른 패널이 기록한 transcript의 경로
+  const touched = { path: '' }
 
   on('command.register', () => ({ value: { command: 'session-list' } }))
   on('ui.open', () => ({ value: { isPlaced: true } }))
@@ -51,6 +53,7 @@ function fakeEngine(on: On, env: Record<string, string> = {}, recentId?: string)
       { name: CURRENT, kind: 'dir' as const, size: 0, mtimeMs: 0, isLink: false },
     ],
   }))
+  on('fs.stat', (_, e) => ({ value: { kind: 'file' as const, size: 100, mtimeMs: e.path === touched.path ? Date.now() : 0, isLink: false, version: 1 } }))
   on('fs.read', (_, e) => ({ value: TAILS[e.path.slice(DIR.length + 1, -'.jsonl'.length)] ?? '' }))
   on('fs.remove', (_, e) => {
     calls.removed.push(e.path)
@@ -82,7 +85,7 @@ function fakeEngine(on: On, env: Record<string, string> = {}, recentId?: string)
     return { value: { isCopied: true } }
   })
 
-  return { calls, store }
+  return { calls, store, touched }
 }
 
 const HERDR = { HERDR_ENV: '1', HERDR_PANE_ID: 'w1:p1', HERDR_BIN_PATH: '/opt/herdr' }
@@ -282,5 +285,22 @@ test('이름 입력란은 비어 있어, 바꾸지 않고 저장해도 자동 �
   expect(input?.props.placeholder).toBe('배포 스크립트 수정')
   await ui.input({ key: 'rename', text: '' })
   expect(store.labels).toEqual({})
+  await ui.unmount()
+})
+
+test('목록을 읽은 뒤 다른 패널이 기록한 세션은 삭제 직전에 다시 확인해 지우지 않는다', async ($, on) => {
+  const { calls, touched } = fakeEngine(on)
+  await openList($)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+
+  await ui.press({ key: `row:${OTHER}` })
+  await ui.press({ key: 'act:delete' })
+  touched.path = `${DIR}/${OTHER}.jsonl`
+  await ui.press({ key: 'act:delete-confirm' })
+  await ui.press({ key: `row:${OTHER}` })
+  await ui.press({ key: 'act:open' })
+
+  expect(calls.removed).toEqual([])
+  expect(calls.loaded).toEqual([])
   await ui.unmount()
 })

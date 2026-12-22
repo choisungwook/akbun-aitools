@@ -45,10 +45,15 @@ function report($: EngineInterface, result: MuxResult, done: string) {
   $.ui.toast(result.isDone ? done : `실패: ${result.reason}`)
 }
 
-const isRecentlyActive = (row: SessionRow) => Date.now() - row.mtimeMs < ACTIVE_MS
+// 목록은 15초마다 읽은 값이라, 열거나 지우기 직전에 파일의 수정 시각을 다시 읽어 판단한다
+async function isRecentlyActive($: EngineInterface, row: SessionRow) {
+  const dir = sessionDir((await $.session.info()).transcriptPath)
+  const stat = dir === null ? undefined : await $.fs.stat(transcriptOf(dir, row.id)).catch(() => undefined)
+  return Date.now() - Math.max(row.mtimeMs, stat?.mtimeMs ?? 0) < ACTIVE_MS
+}
 
 async function openHere($: EngineInterface, row: SessionRow) {
-  if (isRecentlyActive(row)) {
+  if (await isRecentlyActive($, row)) {
     $.ui.toast('방금까지 기록된 세션입니다. 다른 패널에서 실행 중일 수 있어 열지 않습니다')
     return
   }
@@ -86,7 +91,7 @@ async function remove($: EngineInterface, row: SessionRow) {
     $.ui.toast('이 세션은 삭제할 수 없습니다')
     return
   }
-  if (isRecentlyActive(row)) {
+  if (await isRecentlyActive($, row)) {
     $.ui.toast('방금까지 기록된 세션입니다. 다른 패널에서 실행 중일 수 있어 삭제하지 않습니다')
     await setView($, row.id, null)
     return
