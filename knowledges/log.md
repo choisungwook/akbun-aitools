@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-23
+
+* **Updated**: [akbun-draw](plugins/akbun-draw.md) 1.2.3 and [akbun-editvideo](plugins/akbun-editvideo.md) 1.4.4 tuned for Claude Opus 5.6 by running every akbun-draw and DaVinci Resolve skill on a new request and fixing what the run showed: self-contradicting prompt sentences, checks that rejected valid input or hid the matched word, viewing limits that kept the model from seeing defects, unbounded regeneration, ignored Resolve return values, and `uv run` deleting the user's `.venv`. DaVinci Resolve is not installed on the machine, so the Resolve parts were checked statically and against a mock. 결정 없음: 기존 skill의 문구·검사를 고친 가역 변경.
+
 ## 2026-12-22
 
 * **Created**: [akbun-session-list](plugins/akbun-session-list.md) mod 0.1.0 lists the project's saved sessions (newest 30, titles from the transcript tail) in a `Sessions` pane; a right-click on a terminal row (a `Client` surface module) or a press on desktop opens a menu to resume in place (`$.session.load`), open in a split panel (`herdr pane split` + `pane run`, or `tmux split-window`), detach the current panel to a new tab, rename (label kept in `$.store`), copy the resume command, or delete the transcript after a confirm. herdr commands follow the 0.9.5 CLI docs and were not run against herdr. 결정 없음: 기존 mod와 같은 구조의 새 mod 추가라 되돌리기 쉽다.
