@@ -25,7 +25,7 @@ paper의 디자인·pptxgenjs 키트와 akbun-presentation-visual의 이미지 �
 `deck.py`를 실행하는 공통 접두어다.
 
 ```bash
-uv run --python 3.12 --with python-pptx --with pillow python -I <skill>/scripts/deck.py
+uv run --no-project --python 3.12 --with python-pptx --with pillow python -I <skill>/scripts/deck.py
 ```
 
 1. 미지정 값은 발표 10분, 12~15장, 배경지식이 부족한 소프트웨어 엔지니어 청중, 한국어로 정한다. 사용자가 지정한 값을 우선한다.
