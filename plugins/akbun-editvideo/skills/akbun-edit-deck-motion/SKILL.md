@@ -29,7 +29,7 @@ disable-model-invocation: true
 `motion.py`를 실행하는 공통 접두어다.
 
 ```bash
-uv run --python 3.12 --with pillow python -I <skill>/scripts/motion.py
+uv run --no-project --python 3.12 --with pillow python -I <skill>/scripts/motion.py
 ```
 
 1. `plan <렌더 폴더> -o edit.json`으로 시간표 초안을 만든다. 페이지는 deck 순서 그대로이고, 머무는 시간(`hold`)은 자막 글자 수(공백 제외) ÷ 초당 7자 + 1초, 최소 2초다. 전환(`in`)은 같은 슬라이드의 다음 단계 0.8초, 다른 슬라이드 0.5초, 첫 페이지 0초다.

@@ -79,24 +79,24 @@ disable-model-invocation: true
 
 ## 6. 편집 실행
 
-Python은 `uv run --python 3.12`, ffmpeg가 필요하다.
+Python은 `uv run --no-project --python 3.12`, ffmpeg가 필요하다.
 
 곡이나 라이저의 모양을 본다. 마지막 숫자는 초 단위 간격이고 생략하면 0.5초다. 긴 곡은 2초로 훑고 정점 근처는 0.5초로 다시 본다.
 
 ```bash
-uv run --python 3.12 scripts/sound_mix.py scan assets/score.wav 2
+uv run --no-project --python 3.12 scripts/sound_mix.py scan assets/score.wav 2
 ```
 
 각 층의 조, 계획 길이 초과 여부, 마스터 게인·페이드·덕킹 전 피크를 검사한다. 허용 범위는 `peak_db`와 `check`에서 읽는다. `PROBLEM`이 있으면 종료 코드 1이다. 지적된 조·구간·`gain_db`를 고쳐 다시 돌린다.
 
 ```bash
-uv run --python 3.12 scripts/sound_mix.py check plan.json
+uv run --no-project --python 3.12 scripts/sound_mix.py check plan.json
 ```
 
 역할별 stem, `master`의 목표 음량과 true peak에 맞춘 마스터, 영상이 있으면 합본 mp4를 만든다. stem에는 공통 게인만, 마스터에는 리미터까지 적용한다. 마스터가 허용 폭을 벗어나면 가장 큰 층을 조정해 다시 렌더한다.
 
 ```bash
-uv run --python 3.12 scripts/sound_mix.py render plan.json --out out
+uv run --no-project --python 3.12 scripts/sound_mix.py render plan.json --out out
 ```
 
 렌더 뒤 `scan out/master.wav 1`로 감정 곡선이 계획대로인지 숫자로 본다. 정점 컷이 가장 크고, 정점 앞 침묵이 실제로 내려가 있어야 한다.

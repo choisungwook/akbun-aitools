@@ -1,12 +1,12 @@
 """newsprint: 공식문서 캡처의 인용 문단을 신문 기사 조각처럼 바꿔 깊이가 있는 지면에 놓고 형광펜으로 가리키는 장면을 만든다.
 
-uv run --python 3.12 --with pillow --with numpy python scripts/newsprint.py capture <url> out/doc.png [폭] [높이]
-uv run --python 3.12 --with pillow --with numpy python scripts/newsprint.py grid    out/doc.png out/doc-grid.png   # 기사 상자·표시 위치를 고를 좌표 격자
-uv run --python 3.12 --with pillow --with numpy python scripts/newsprint.py check   scene.json
-uv run --python 3.12 --with pillow --with numpy python scripts/newsprint.py times   scene.json   # cue 낱말의 예상 시각
-uv run --python 3.12 --with pillow --with numpy python scripts/newsprint.py sketch  scene.json out/sketch.png
-uv run --python 3.12 --with pillow --with numpy python scripts/newsprint.py render  scene.json out/scene.mp4
-uv run --python 3.12 --with pillow --with numpy python scripts/newsprint.py selftest
+uv run --no-project --python 3.12 --with pillow --with numpy python scripts/newsprint.py capture <url> out/doc.png [폭] [높이]
+uv run --no-project --python 3.12 --with pillow --with numpy python scripts/newsprint.py grid    out/doc.png out/doc-grid.png   # 기사 상자·표시 위치를 고를 좌표 격자
+uv run --no-project --python 3.12 --with pillow --with numpy python scripts/newsprint.py check   scene.json
+uv run --no-project --python 3.12 --with pillow --with numpy python scripts/newsprint.py times   scene.json   # cue 낱말의 예상 시각
+uv run --no-project --python 3.12 --with pillow --with numpy python scripts/newsprint.py sketch  scene.json out/sketch.png
+uv run --no-project --python 3.12 --with pillow --with numpy python scripts/newsprint.py render  scene.json out/scene.mp4
+uv run --no-project --python 3.12 --with pillow --with numpy python scripts/newsprint.py selftest
 
 색·크기·움직임 값은 references/style.json 하나에서 읽는다. 캡처·좌표 격자·말 시각·손그림 선 좌표는 같은 plugin의 docflip 스크립트가 원천이다.
 """

@@ -42,7 +42,7 @@ if not resolve.OpenPage("deliver"):
   raise RuntimeError("대상 타임라인과 Deliver 화면 확인 필요")
 ```
 
-신규 작업 모드와 자동 업로드 해제를 확인한다. 프로젝트 기본값과 대상 타임라인의 가로·세로 해상도, Deliver 출력 크기를 각각 읽는다. 출력이 타임라인보다 크고 업스케일이 승인되지 않았으면 여기서 멈춘다. 사용자가 추가를 취소하면 큐가 그대로인지 확인하고 자동 업로드를 해제한다. 임의로 다시 추가하지 않는다.
+신규 작업 모드와 자동 업로드 해제를 확인한다. 프로젝트 기본값과 대상 타임라인의 가로·세로 해상도, Deliver 출력 크기를 각각 읽는다(Deliver 값은 읽는 API가 없으므로 화면에서 본다). 출력이 타임라인보다 크고 업스케일이 승인되지 않았으면 여기서 멈춘다. 사용자가 추가를 취소하면 큐가 그대로인지 확인하고 자동 업로드를 해제한다. 임의로 다시 추가하지 않는다.
 
 ```python
 if not project.SetCurrentTimeline(timeline):
@@ -52,7 +52,16 @@ if not project.SetCurrentTimeline(timeline):
 전환 후에도 신규 작업 모드인지, 업로드가 꺼졌는지 다시 읽는다.
 
 ```python
-settings = {"SelectAllFrames": True, "TargetDir": render_dir, "CustomName": timeline.GetName()}
+# 앞 작업의 형식·오디오 전용 설정을 물려받지 않도록 형식과 영상·오디오 출력을 직접 정한다
+codecs = project.GetRenderCodecs("mp4") or {}
+codec = next((v for k, v in codecs.items() if "264" in k), None)
+if not codec or not project.SetCurrentRenderFormatAndCodec("mp4", codec):
+  raise RuntimeError(f"mp4 H.264 형식 설정 실패: {codecs}")
+span = None  # 타임라인 전체. 쇼츠처럼 일부만 올리면 (MarkIn, MarkOut) 절대 프레임, 끝 포함
+settings = {"SelectAllFrames": span is None, "TargetDir": render_dir, "CustomName": timeline.GetName(),
+            "ExportVideo": True, "ExportAudio": True}
+if span:
+  settings.update(MarkIn=span[0], MarkOut=span[1])
 if not project.SetRenderSettings(settings):
   raise RuntimeError("렌더 설정 확인 필요")
 ```
@@ -67,7 +76,7 @@ def target(resolve):
   t = p.GetCurrentTimeline()
   if p.IsRenderingInProgress() is not False:
     raise RuntimeError("렌더 중이거나 상태 확인 불가")
-  return [p.GetUniqueId(), t.GetUniqueId(), t.GetName(), t.GetStartFrame(), t.GetEndFrame() - 1]
+  return [p.GetUniqueId(), t.GetUniqueId(), t.GetName(), *(span or (t.GetStartFrame(), t.GetEndFrame() - 1))]
 
 def queue_ids(jobs):
   ids = [j["JobId"] for j in jobs]
@@ -81,7 +90,7 @@ if not all(expected[:2]) or expected[:2] != [project.GetUniqueId(), timeline.Get
 before = queue_ids(project.GetRenderJobList())
 ```
 
-`expected`, `before`, 절대 출력 폴더 `render_dir`, 확장자 포함 파일명 `filename`, 확인한 Deliver 출력 크기 `size`(가로·세로 정수 리스트)와 이번 제목을 기록한다.
+`expected`, `before`, `span`, 절대 출력 폴더 `render_dir`, 확장자 포함 파일명 `filename`, 확인한 Deliver 출력 크기 `size`(가로·세로 정수 리스트)와 이번 제목을 기록한다.
 
 ### 2. YouTube 필드 (computer use)
 
@@ -109,7 +118,7 @@ def single_job(jobs, before, expected, render_dir, filename, size):
   job = added[0]
   if [job["TimelineName"], job["MarkIn"], job["MarkOut"]] != expected[2:]:
     raise RuntimeError("타임라인 또는 전체 구간 불일치")
-  if (job["TargetDir"], job["OutputFilename"]) != (render_dir, filename):
+  if (job["TargetDir"].rstrip("/"), job["OutputFilename"]) != (render_dir.rstrip("/"), filename):
     raise RuntimeError("출력 경로 불일치")
   if [job["FormatWidth"], job["FormatHeight"]] != size:
     raise RuntimeError("출력 해상도 불일치")
@@ -128,7 +137,8 @@ if direct_off is not True or target(resolve) != expected:
 if single_job(project.GetRenderJobList(), before, expected, render_dir, filename, size) != job_id:
   raise RuntimeError("렌더 작업이 교체됨")
 status = project.GetRenderJobStatus(job_id) or {}
-if status.get("JobStatus") != "Ready" or status.get("CompletionPercentage", 0) != 0:
+# JobStatus 글자는 Resolve 화면 언어를 따를 수 있어 진행률과 오류로 판단하고 글자는 기록만 한다
+if not status or status.get("CompletionPercentage", 0) != 0 or status.get("Error"):
   raise RuntimeError("미실행 대기 상태가 아니거나 확인 불가. 기존 작업 추적만 허용")
 if not project.StartRendering([job_id]):
   raise RuntimeError("작업 ID로 상태를 추적하고 재시작 금지")
@@ -136,7 +146,7 @@ if not project.StartRendering([job_id]):
 
 ### 4. 완료 확인
 
-`IsRenderingInProgress()`를 10초 간격으로 확인한다. 렌더 종료나 `GetRenderJobStatus(job_id)`의 `None`만으로 전송 성공을 판단하지 않는다. `ffprobe`로 영상 길이와 오디오 유무를 검사하고, 자동 업로드 해제 상태를 재확인하고 해당 작업의 **Upload completed**와 영상 링크를 찾는다.
+`IsRenderingInProgress()`를 10초 간격으로 확인한다. 렌더 종료나 `GetRenderJobStatus(job_id)`의 `None`만으로 전송 성공을 판단하지 않는다. `ffprobe`로 영상 스트림·오디오 스트림 유무와 길이를 검사하고, `GetRenderJobList()`의 그 작업에 `UploadStatus`가 있으면 먼저 읽고, 자동 업로드 해제 상태를 재확인하고 해당 작업의 **Upload completed**와 영상 링크를 찾는다.
 
 화면을 볼 수 없거나 링크가 없으면 로컬 프로젝트의 `Batch Renders/<JobId>.xml`을 읽기 전용으로 확인한다. `SyRecordInfo`의 `DbId`와 `SessionName`을 대조한다. `Status`가 `UPLOAD_COMPLETE`면 전송 완료다. `COMPLETE`는 로컬 출력만 입증한다. `FieldsBlob`이 16진수인 경우 바이트로 변환해 UTF-16BE 키 `YouTubeWebLinkUrl`의 값만 읽는다. 설명 속 링크나 다른 작업의 URL을 쓰지 않는다. 형식이 다르거나 ID를 얻지 못하면 확인된 상태까지만 기록한다.
 

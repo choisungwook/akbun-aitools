@@ -51,11 +51,17 @@ def connect():
   api = os.environ.setdefault("RESOLVE_SCRIPT_API", "/Library/Application Support/Blackmagic Design/DaVinci Resolve/Developer/Scripting")
   os.environ.setdefault("RESOLVE_SCRIPT_LIB", "/Applications/DaVinci Resolve/DaVinci Resolve.app/Contents/Libraries/Fusion/fusionscript.so")
   sys.path.append(os.path.join(api, "Modules"))
-  import DaVinciResolveScript as dvr
-  resolve = dvr.scriptapp("Resolve")
+  try:
+    import DaVinciResolveScript as dvr
+  except ImportError:
+    dvr = None
+  resolve = dvr and dvr.scriptapp("Resolve")
   if not resolve:
     sys.exit("Resolve에 연결 못 함: Resolve Studio 실행, External scripting=Local, 환경변수 확인")
-  return resolve, resolve.GetProjectManager().GetCurrentProject()
+  project = resolve.GetProjectManager().GetCurrentProject()
+  if not project:
+    sys.exit("열린 프로젝트가 없음: Resolve에서 프로젝트를 연 뒤 다시 실행한다")
+  return resolve, project
 
 
 def find_timeline(project, name):
@@ -145,6 +151,7 @@ def put_text(resolve, project, tl, fps, track_name, template, at, frames, inputs
     sys.exit("미디어 풀에 Fusion Title 항목 `%s`이 없음. API로는 만들 수 없으니 akbun-davinciresolve-make-subtitle SKILL.md의 템플릿 준비 절차를 Resolve 화면에서 한 번 한 뒤 다시 실행한다" % template)
   project.SetCurrentTimeline(tl)
   resolve.OpenPage("edit")
+  tracks = tl.GetTrackCount("video")
   track = named_track(tl, "video", track_name)
   if tl.GetIsTrackLocked("video", track):
     sys.exit("%s 트랙(V%d)이 잠겨 있음. 잠금을 풀고 다시 실행한다" % (track_name, track))
@@ -156,7 +163,7 @@ def put_text(resolve, project, tl, fps, track_name, template, at, frames, inputs
   got = mp.AppendToTimeline([{"mediaPoolItem": source, "trackIndex": track, "recordFrame": at, "startFrame": 0, "endFrame": frames, "mediaType": 1}])
   clip = got[0] if got and got[0] and got[0].GetStart() is not None else None
   if not clip:
-    sys.exit("Text+ 배치 실패: V%d %s. 타임라인은 바뀌지 않음" % (track, tc))
+    sys.exit("Text+ 배치 실패: V%d %s. %s" % (track, tc, "새로 만든 빈 트랙 %s가 남음" % track_name if tl.GetTrackCount("video") > tracks else "타임라인은 바뀌지 않음"))
   comp = clip.GetFusionCompByIndex(1) if clip.GetFusionCompCount() == 1 and not clip.GetMediaPoolItem() else None
   tool = comp and next((t for t in comp.GetToolList(False).values() if t.GetAttrs()["TOOLS_RegID"] == "TextPlus"), None)
   if not tool:
@@ -219,10 +226,9 @@ def place(a, stamp):
   if a.out:
     os.makedirs(os.path.join(a.out, "subtitle-stills"), exist_ok=True)
     still = os.path.join(a.out, "subtitle-stills", "%s_%s.jpg" % (a.track, a.at.replace(":", "_")))
-    resolve.OpenPage("color")
-    tl.SetCurrentTimecode(frame_to_tc(at + frames // 2, fps))
+    moved = resolve.OpenPage("color") and tl.SetCurrentTimecode(frame_to_tc(at + frames // 2, fps))
     time.sleep(1)
-    if not project.ExportCurrentFrameAsStill(still):
+    if not moved or not project.ExportCurrentFrameAsStill(still):
       still = "확인 필요: 스틸 내보내기 실패"
   ok = r["kept"] and not r["added"]
   L = ["## Text+ 배치", "", "| 타임라인 | 시작 TC | 종료 TC | 트랙 | 문구 | 글꼴 | Size | Center | 기존 클립·마커·타임라인 길이 | 새 미디어 풀 항목 | 스틸 | 결과 |",

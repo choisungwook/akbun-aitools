@@ -147,7 +147,7 @@ Edit 페이지에서 장면 타임라인의 클립을 고르면 Inspector → Vi
 plan의 시각만 바꾼 뒤 클립을 다시 맞추는 명령이다.
 
 ```bash
-uv run --python 3.12 <page-tour>/scripts/resolve_cards.py retime edit-assets/plan_01.json --old-at 12.0
+uv run --no-project --python 3.12 <page-tour>/scripts/resolve_cards.py retime edit-assets/plan_01.json --old-at 12.0
 ```
 
 - `retime`은 위치·색·크기 입력을 건드리지 않는다. 사용자가 Fusion에서 옮긴 표시·카드는 그대로 남는다.
@@ -160,7 +160,7 @@ uv run --python 3.12 <page-tour>/scripts/resolve_cards.py retime edit-assets/pla
 장면의 시작·등장 중·첫 짚기·두 번째 짚기·끝 프레임을 뽑아 시트를 만드는 명령이다.
 
 ```bash
-uv run --python 3.12 <page-tour>/scripts/resolve_cards.py grab edit-assets/plan_01.json --frames 0,4,66,135,239 --out edit-assets/grab_01
+uv run --no-project --python 3.12 <page-tour>/scripts/resolve_cards.py grab edit-assets/plan_01.json --frames 0,4,66,135,239 --out edit-assets/grab_01
 ```
 
 - 0프레임은 캔버스만(카드 등장 전), 등장 뒤 프레임은 캔버스 아닌 픽셀이 생겨야 한다. 노드 하나의 출력만 비어 있으면 `grab --tool 노드라벨`로 그 노드를 보고, 표현식에 `RenderStart`가 들어갔는지 본다.

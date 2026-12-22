@@ -39,8 +39,11 @@ def connect():
     api = os.environ.setdefault("RESOLVE_SCRIPT_API", "/Library/Application Support/Blackmagic Design/DaVinci Resolve/Developer/Scripting")
     os.environ.setdefault("RESOLVE_SCRIPT_LIB", "/Applications/DaVinci Resolve/DaVinci Resolve.app/Contents/Libraries/Fusion/fusionscript.so")
     sys.path.append(os.path.join(api, "Modules"))
-    import DaVinciResolveScript as dvr
-    resolve = dvr.scriptapp("Resolve")
+    try:
+        import DaVinciResolveScript as dvr
+    except ImportError:
+        dvr = None
+    resolve = dvr and dvr.scriptapp("Resolve")
     if not resolve:
         sys.exit("Resolve에 연결 못 함: Resolve Studio 실행, External scripting=Local, 환경변수 확인")
     return resolve
@@ -77,6 +80,8 @@ def main():
         return selftest()
     if not a.folder or not os.path.isdir(a.folder):
         sys.exit(f"폴더 없음: {a.folder}")
+    if a.spare_video < 0 or (a.fps is not None and a.fps <= 0):
+        ap.error("--spare-video는 0 이상, --fps는 0보다 커야 한다")
     folder = os.path.abspath(a.folder)
     name = a.name or os.path.basename(folder)
     vnames = video_tracks(a.spare_video)
@@ -96,31 +101,37 @@ def main():
         sys.exit("렌더 중에는 프로젝트를 만들 수 없음. 렌더가 끝난 뒤 다시 실행")
     project = pm.CreateProject(name)
     if not project:
-        sys.exit(f"프로젝트를 만들지 못함: {name}")
+        sys.exit(f"프로젝트를 만들지 못함: {name}. 열려 있는 프로젝트를 저장하고 대화상자를 닫은 뒤 다시 실행")
 
-    assert project.SetSetting("timelineResolutionWidth", WIDTH) and project.SetSetting("timelineResolutionHeight", HEIGHT), "해상도 설정 실패"
+    def need(ok, what):
+        """실패한 설정을 알리고 멈춘다. 이미 만든 프로젝트가 남으므로 다시 실행하는 법도 적는다."""
+        if not ok:
+            sys.exit(f"{what}. 만들다 만 프로젝트 '{name}'이 남았으니 Project Manager에서 지우거나 다른 --name으로 다시 실행")
+    need(project.SetSetting("timelineResolutionWidth", WIDTH) and project.SetSetting("timelineResolutionHeight", HEIGHT), "해상도 설정 실패")
 
     pool = project.GetMediaPool()
-    pool.ImportMedia([folder])
+    imported = pool.ImportMedia([folder])
+    if not imported and any(not f.startswith(".") for _, _, files in os.walk(folder) for f in files):
+        print("확인 필요: 폴더에 파일이 있는데 import된 클립이 없다. 지원하지 않는 형식인지, 폴더 접근 권한이 있는지 본다")
     rates = video_clip_rates(pool.GetRootFolder())
     fps = a.fps or pick_fps(rates)
     # 프레임레이트는 타임라인을 만들면 잠기므로 타임라인보다 먼저 정한다
-    assert project.SetSetting("timelineFrameRate", fps_text(fps)), f"프레임레이트 설정 실패: {fps}"
+    need(project.SetSetting("timelineFrameRate", fps_text(fps)), f"프레임레이트 {fps_text(fps)}는 Resolve가 받지 않음. --fps로 24·25·29.97·30·60 등을 준다")
     project.SetSetting("limitAudioMeterLUFS", LOUDNESS_LUFS)
 
     pool.SetCurrentFolder(pool.GetRootFolder())
     tl = pool.CreateEmptyTimeline(name + "-v1")  # 판 번호. 다음 판은 -v2
-    assert tl, "타임라인 생성 실패"
+    need(tl, "타임라인 생성 실패")
     tl.SetStartTimecode(START_TIMECODE)
     while tl.GetTrackCount("video") < len(vnames):
-        assert tl.AddTrack("video"), "비디오 트랙 추가 실패"
+        need(tl.AddTrack("video"), "비디오 트랙 추가 실패")
     while tl.GetTrackCount("audio") < len(AUDIO_TRACKS):
-        assert tl.AddTrack("audio", "stereo"), "오디오 트랙 추가 실패"
+        need(tl.AddTrack("audio", "stereo"), "오디오 트랙 추가 실패")
     for i, n in enumerate(vnames, 1):
         tl.SetTrackName("video", i, n)
     for i, n in enumerate(AUDIO_TRACKS, 1):
         tl.SetTrackName("audio", i, n)
-    pm.SaveProject()
+    saved = pm.SaveProject()
 
     # 만든 것을 다시 읽어 보고한다
     got_v = [tl.GetTrackName("video", i) for i in range(1, tl.GetTrackCount("video") + 1)]
@@ -135,6 +146,8 @@ def main():
     print(f"| 라우드니스 기준 | {project.GetSetting('limitAudioMeterLUFS')} LUFS |")
     print(f"| 비디오 트랙 | {', '.join(got_v)} |")
     print(f"| 오디오 트랙 | {', '.join(got_a)} |")
+    if not saved:
+        sys.exit("저장 실패: Resolve의 대화상자를 닫고 직접 저장한다. 저장하지 않고 닫으면 프로젝트가 사라진다")
     if got_v != vnames or got_a != AUDIO_TRACKS:
         sys.exit("트랙 이름이 계획과 다름")
     if tl.GetStartTimecode() != START_TIMECODE or str(project.GetSetting("limitAudioMeterLUFS")) != LOUDNESS_LUFS:

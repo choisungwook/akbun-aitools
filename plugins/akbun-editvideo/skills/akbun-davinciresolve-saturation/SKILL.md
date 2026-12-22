@@ -31,21 +31,21 @@ Color 페이지에서 대비 노드 뒤에 Append a Node로 새 노드를 만들
 
 ## 실행 순서
 
-1. `--dry-run`으로 클립별 채도와 대역을 본다.
-2. `SAT` 노드를 준비한다.
-3. 적용한다. 스크립트가 적용 뒤 재측정해 하한에 못 미치면 한 번 더 올린다(상한 1.25).
-4. `--rolloff`를 주면 섀도(<15%)·하이라이트(>85%)의 채도를 60%까지 줄이는 Luminosity vs Saturation DCTL을 같은 노드 LUT로 건다. 중간톤이 색을 끌고 가고 양끝은 필름처럼 롤오프된다. 양끝 채도가 줄었는지 재측정해 검증한다.
+1. `--dry-run`으로 클립별 채도, 대역, 보충이 필요한 클립을 본다. 노드가 없어도 잰다.
+2. 보충이 필요한 클립에만 `SAT` 노드를 준비한다. 노드를 만드는 API는 없다. 화면 조작이 허용되면 직접 만들고, 아니면 클립 목록을 주고 사용자에게 맡긴다.
+3. 적용한다. 스크립트는 `SAT` 노드의 이전 보충분과 롤오프 LUT를 되돌린 뒤 다시 재므로 여러 번 돌려도 된다. 적용 뒤 재측정해 하한보다 8 넘게 낮으면 한 번 더 올린다(상한 1.25). 노드를 만들지 못한 클립을 빼고 진행하려면 `--skip-missing`을 준다.
+4. 사용자가 양끝 채도 롤오프를 요청했을 때만 `--rolloff`를 더한다. 이때만 채도가 내려가고, 롤오프는 노드 LUT이므로 대역 안 클립을 포함한 모든 클립에 `SAT` 노드가 필요하다. 섀도(<15%)·하이라이트(>85%)의 채도를 60%까지 줄이는 Luminosity vs Saturation DCTL을 같은 노드 LUT로 건다. 중간톤이 색을 끌고 가고 양끝은 필름처럼 롤오프된다. 양끝 채도가 줄었는지 재측정해 검증한다.
 
-적용 명령이다.
+적용 명령이다. 일출·일몰은 촬영지와 날짜의 값을 사용자에게 받거나 찾아 넣고, 모르면 빼고 기본값을 썼다고 적는다.
 
 ```bash
-python3 scripts/saturation.py --out "<출력 폴더>" --timeline "<작업 타임라인>" --sunrise 06:20 --sunset 18:20 --rolloff
+uv run --no-project --with pillow python3 scripts/saturation.py --out "<출력 폴더>" --timeline "<작업 타임라인>" --sunrise 06:20 --sunset 18:20
 ```
 
 되돌리기 명령이다. CDL과 롤오프 LUT를 모두 뗀다.
 
 ```bash
-python3 scripts/saturation.py --out "<출력 폴더>" --timeline "<작업 타임라인>" --reset
+uv run --no-project --with pillow python3 scripts/saturation.py --out "<출력 폴더>" --timeline "<작업 타임라인>" --reset
 ```
 
 ## 작업 로그
@@ -60,7 +60,7 @@ python3 scripts/saturation.py --out "<출력 폴더>" --timeline "<작업 타임
 
 ## 하지 않는 것
 
-- 채도 낮추기
+- 채도 낮추기(요청받은 `--rolloff`는 예외)
 - 상한 1.25를 넘는 보충
 - 피부색 별도 보호(필요하면 색상 범위 DCTL로 따로 만든다)
 - 라벨 없는 노드·기존 그레이드 노드에 쓰기

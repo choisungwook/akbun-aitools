@@ -1,9 +1,9 @@
 """terminal-typing: 명령을 터미널 창에 한 글자씩 타이핑하는 1920x1080 mp4를 만든다. 명령은 실행하지 않는다.
 
-uv run --python 3.12 --with pillow python scripts/terminal.py check  spec.json
-uv run --python 3.12 --with pillow python scripts/terminal.py still  spec.json out.png   # 마지막 화면 한 장
-uv run --python 3.12 --with pillow python scripts/terminal.py render spec.json out.mp4
-uv run --python 3.12 --with pillow python scripts/terminal.py selftest
+uv run --no-project --python 3.12 --with pillow python scripts/terminal.py check  spec.json
+uv run --no-project --python 3.12 --with pillow python scripts/terminal.py still  spec.json out.png   # 마지막 화면 한 장
+uv run --no-project --python 3.12 --with pillow python scripts/terminal.py render spec.json out.mp4
+uv run --no-project --python 3.12 --with pillow python scripts/terminal.py selftest
 
 spec 형식은 SKILL.md. 색·크기·속도 값은 references/style.json 하나에서 읽는다.
 글꼴은 D2Coding(SIL OFL)을 공식 배포처에서 받아 ~/.cache/akbun-terminal-typing/fonts에 둔다. TERMINAL_FONT로 경로를 바꿀 수 있다.

@@ -132,8 +132,11 @@ def connect():
     api = os.environ.setdefault("RESOLVE_SCRIPT_API", "/Library/Application Support/Blackmagic Design/DaVinci Resolve/Developer/Scripting")
     os.environ.setdefault("RESOLVE_SCRIPT_LIB", "/Applications/DaVinci Resolve/DaVinci Resolve.app/Contents/Libraries/Fusion/fusionscript.so")
     sys.path.append(os.path.join(api, "Modules"))
-    import DaVinciResolveScript as dvr
-    resolve = dvr.scriptapp("Resolve")
+    try:
+        import DaVinciResolveScript as dvr
+    except ImportError:
+        dvr = None
+    resolve = dvr and dvr.scriptapp("Resolve")
     if not resolve:
         sys.exit("Resolve에 연결 못 함: Resolve Studio 실행, External scripting=Local, 환경변수 확인")
     return resolve, resolve.GetProjectManager().GetCurrentProject()

@@ -32,19 +32,19 @@ disable-model-invocation: true
 3. 검사한다. 오류가 있으면 이유를 보고 spec을 고친다.
 
    ```bash
-   uv run --python 3.12 --with pillow python scripts/terminal.py check spec.json
+   uv run --no-project --python 3.12 --with pillow python scripts/terminal.py check spec.json
    ```
 
 4. 마지막 화면 한 장을 만들어 사용자에게 보여 주고 줄 접힘·잘림을 확인받는다.
 
    ```bash
-   uv run --python 3.12 --with pillow python scripts/terminal.py still spec.json out/still.png
+   uv run --no-project --python 3.12 --with pillow python scripts/terminal.py still spec.json out/still.png
    ```
 
 5. mp4를 만든다. 마지막 줄에 길이(초)가 나온다. 내레이션 구간보다 짧으면 `hold`나 `pause`를, 길면 `cps`를 고친다.
 
    ```bash
-   uv run --python 3.12 --with pillow python scripts/terminal.py render spec.json out/terminal.mp4
+   uv run --no-project --python 3.12 --with pillow python scripts/terminal.py render spec.json out/terminal.mp4
    ```
 
 처음 실행할 때 D2Coding을 공식 배포처(naver/d2codingfont)에서 받아 `~/.cache/akbun-terminal-typing/fonts`에 둔다. 이미 받은 ttf가 있으면 `TERMINAL_FONT=<경로>`로 지정한다.

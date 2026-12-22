@@ -16,7 +16,7 @@
 
 ```bash
 mkdir -p out/stills
-uv run --python 3.12 "$RENDERER" spec.json out/picture.mp4 --stills out/stills
+uv run --no-project --python 3.12 "$RENDERER" spec.json out/picture.mp4 --stills out/stills
 ffprobe -v error -show_entries stream=codec_name,width,height,nb_frames,duration -of compact out/picture.mp4
 ```
 

@@ -24,6 +24,7 @@ import numpy as np
 SR, HOP, WIN = 48000, 480, 1024
 EDGES = [70, 300, 600, 1000, 2000, 3000, 4000, 6000, 8000, 12000, 20000]
 NAMES = ["70-300", "300-600", "600-1k", "1-2k", "2-3k", "3-4k", "4-6k", "6-8k", "8-12k", "12-20k"]
+ROOM_DB = 48                                       # peak-to-room-noise distance of an ordinary voice take
 PRE = "highpass=f=70,acompressor=threshold=-24dB:ratio=3:attack=5:release=150:makeup=1"
 
 
@@ -34,12 +35,18 @@ def load(path, start=None, end=None):
   if end is not None:
     cmd += ["-to", f"{end:.3f}"]
   cmd += ["-i", path, "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"]
-  return np.frombuffer(subprocess.run(cmd, capture_output=True, check=True).stdout, np.float32).copy()
+  r = subprocess.run(cmd, capture_output=True)
+  if r.returncode or not r.stdout:
+    sys.exit(f"소리를 읽지 못함: {path} {start}~{end}초. {r.stderr.decode(errors='replace').strip()}")
+  return np.frombuffer(r.stdout, np.float32).copy()
 
 
 def band_matrix(x):
   """(frames, 10) dB over each band's floor, 30 ms smoothed."""
   n = max(0, (len(x) - WIN) // HOP)
+  if len(x) and np.mean(x == 0) > 0.05:  # gated recordings: true zero gaps would push every floor to -inf, so add room noise for analysis only, ROOM_DB below the loud parts
+    room = np.percentile(np.abs(x[x != 0]), 99.5) * 10 ** (-ROOM_DB / 20) if x.any() else 0
+    x = x + np.random.default_rng(0).normal(0, room, len(x)).astype(np.float32)
   frames = np.lib.stride_tricks.sliding_window_view(x, WIN)[::HOP][:n] * np.hanning(WIN)
   power = np.abs(np.fft.rfft(frames, axis=1)) ** 2 + 1e-12
   freq = np.fft.rfftfreq(WIN, 1 / SR)
@@ -151,6 +158,8 @@ def timeline_frames(pieces, breaths, start, fps, min_piece):
              [q for q in ((x, ba), (bb, y)) if q[1] > q[0]])]
     for x, y in cur:
       f = [round((start + x) * fps), round((start + y) * fps)]
+      if f[1] <= f[0]:  # shorter than one frame: nothing to place
+        continue
       kept.append(f)
       if y - x < min_piece:
         short.append(f)
@@ -184,12 +193,24 @@ def parse_segment(text):
   path, _, rng = text.partition("@")
   if not rng:
     return path, None, None
-  a, b = rng.split(":")
-  return path, float(a) if a else None, float(b) if b else None
+  try:
+    a, b = rng.split(":")
+    a, b = float(a) if a else None, float(b) if b else None
+  except ValueError:
+    sys.exit(f"세그먼트 구간은 경로@시작:끝(초)으로 쓴다: {text}")
+  if b is not None and b <= (a or 0):
+    sys.exit(f"세그먼트 끝이 시작보다 빠르다: {text}")
+  return path, a, b
 
 
 def parse_ranges(texts):
-  return [tuple(map(float, t.split("-"))) for t in texts]
+  try:
+    out = [tuple(map(float, t.split("-"))) for t in texts]
+    if all(len(r) == 2 and r[0] < r[1] for r in out):
+      return out
+  except ValueError:
+    pass
+  sys.exit(f"구간은 시작-끝(초)으로 쓴다: {texts}")
 
 
 def cmd_profile(args):
@@ -211,7 +232,12 @@ def cmd_clean(args):
     offsets.append(sum(len(p) for p in parts) / SR)
     parts.append(load(path, a, b))
   x = np.concatenate(parts)
-  y, pieces, found, cut = clean(x, args, parse_ranges(args.mark))
+  marks = parse_ranges(args.mark)
+  if late := [f"{a}-{b}" for a, b in marks if b > len(x) / SR + 0.05]:
+    sys.exit(f"--mark가 이어 붙인 음성 길이 {len(x) / SR:.2f}초를 넘는다: {late}")
+  y, pieces, found, cut = clean(x, args, marks)
+  if not len(y):
+    sys.exit("말소리를 찾지 못함: 파일과 구간이 맞는지, 무음 파일이 아닌지 확인")
   gain = write(args.output, y, None if args.no_master else args.lufs)
   report = {"input_seconds": round(len(x) / SR, 3), "output_seconds": round(len(y) / SR, 3),
             "segments": [{"source": s, "joined_start": round(o, 3)} for s, o in zip(args.segment, offsets)],
@@ -233,6 +259,21 @@ def cmd_selftest(_):
   kept, short = timeline_frames([[0, 2, 0], [3, 3.2, 2], [4, 5, 3]], [(1.0, 1.2), (4.9, 5.5)], 10, 30, 0.4)
   assert kept == [[300, 330], [336, 360], [390, 396], [420, 447]], kept
   assert short == [[390, 396]], short
+  assert timeline_frames([[0, 1.015, 0]], [(0.5, 1.0)], 0, 30, 0.4)[0] == [[0, 15]], "a piece shorter than one frame is dropped"
+  # voice-like tone, breath-like noise, tone, with digital silence between: the breath must be found with and without room noise
+  rng, t = np.random.default_rng(1), np.arange(int(0.8 * SR)) / SR
+  tone = sum(np.sin(2 * np.pi * 150 * k * t) / k for k in range(1, 30)) * 0.08
+  spec = np.fft.rfft(rng.normal(0, 1, int(0.3 * SR)))
+  f = np.fft.rfftfreq(int(0.3 * SR), 1 / SR)
+  spec[(f < 900) | (f > 5500)] = 0
+  puff = np.fft.irfft(spec) * 0.004
+  hush = np.zeros(int(0.3 * SR))
+  gated = np.concatenate([hush, tone, hush, puff, hush, tone, hush]).astype(np.float32)
+  args = argparse.Namespace(mid_min=14, mid_max=42, voiced_db=38, min_frames=12, gap_frames=3)
+  room = gated + np.random.default_rng(2).normal(0, 10 ** (-70 / 20), len(gated)).astype(np.float32)
+  for name, x in (("room", room), ("gated", gated), ("gated, quiet", gated * 0.1)):
+    hit = [r for r in detect(x, args)[2] if 1.3 < r[0] < 1.6]
+    assert hit, f"{name}: breath at 1.4 s not found"
   print("selftest ok")
 
 

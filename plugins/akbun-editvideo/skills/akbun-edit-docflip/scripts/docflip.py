@@ -1,12 +1,12 @@
 """docflip: 공식문서 캡처 여러 장을 책상 위 인쇄물처럼 겹쳐 놓고 모서리부터 한 장씩 넘기는 장면을 만든다.
 
-uv run --python 3.12 --with pillow --with numpy python scripts/docflip.py capture <url> out/page.png [폭] [높이]
-uv run --python 3.12 --with pillow --with numpy python scripts/docflip.py grid    out/page.png out/page-grid.png   # 표시 위치를 고를 좌표 격자
-uv run --python 3.12 --with pillow --with numpy python scripts/docflip.py check   scene.json
-uv run --python 3.12 --with pillow --with numpy python scripts/docflip.py times   scene.json   # cue 낱말의 예상 시각
-uv run --python 3.12 --with pillow --with numpy python scripts/docflip.py sketch  scene.json out/sketch.png
-uv run --python 3.12 --with pillow --with numpy python scripts/docflip.py render  scene.json out/scene.mp4
-uv run --python 3.12 --with pillow --with numpy python scripts/docflip.py selftest
+uv run --no-project --python 3.12 --with pillow --with numpy python scripts/docflip.py capture <url> out/page.png [폭] [높이]
+uv run --no-project --python 3.12 --with pillow --with numpy python scripts/docflip.py grid    out/page.png out/page-grid.png   # 표시 위치를 고를 좌표 격자
+uv run --no-project --python 3.12 --with pillow --with numpy python scripts/docflip.py check   scene.json
+uv run --no-project --python 3.12 --with pillow --with numpy python scripts/docflip.py times   scene.json   # cue 낱말의 예상 시각
+uv run --no-project --python 3.12 --with pillow --with numpy python scripts/docflip.py sketch  scene.json out/sketch.png
+uv run --no-project --python 3.12 --with pillow --with numpy python scripts/docflip.py render  scene.json out/scene.mp4
+uv run --no-project --python 3.12 --with pillow --with numpy python scripts/docflip.py selftest
 
 색·크기·움직임 값은 references/style.json 하나에서 읽는다.
 """

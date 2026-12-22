@@ -48,7 +48,7 @@ DaVinci Resolve 스크립팅 API(Python)를 쓴다. 파일 읽기·쓰기가 필
 ### 장면 내부 구조 (Fusion 페이지용, 입문자 기준)
 
 - 배경: Background 노드 하나(색은 스타일 스킬이 정한다).
-- 화면의 모든 요소는 MultiMerge 노드 하나(`레이어_목록`)의 레이어로 쌓는다. `ConnectInput("Layer{n}.Foreground", node)`로 연결하면 다음 슬롯이 자동으로 생기고, `LayerName{n}`에 레이어 이름을 넣는다. 번호가 클수록 위에 그려진다.
+- 화면의 모든 요소는 MultiMerge 노드 하나(`레이어_합성`)의 레이어로 쌓고, 그 뒤에 화면 전체를 확대하는 Transform(`레이어_목록`)을 둔다. `ConnectInput("Layer{n}.Foreground", node)`로 연결하면 다음 슬롯이 자동으로 생기고, `LayerName{n}`에 레이어 이름을 넣는다. 번호가 클수록 위에 그려진다.
 - 노드 이름은 한글로 종류를 붙인다: 글자_, 박스_, 영역_, 화살표_, 표시_(✕), 단계*_원, 범위_, 표_, 채움_, 선_. 공백은 자동으로 빠지니 밑줄을 쓴다. 표현식에서 참조할 노드만 ASCII 이름(`Timing`)을 쓴다.
 - 도형 하나 = 도형 노드(들) → sMerge → sRender → MultiMerge 레이어 1개.
 - API로 만든 노드는 위치가 저장되지 않는다. 내보낸 .comp 텍스트에 `ViewInfo = OperatorInfo { Pos = { x, y } }`를 써 넣는다(격자 1칸 = x 110, y 33). 구역 묶음은 Underlay(`ViewInfo = UnderlayInfo { Pos = 좌상단, Size = { w, h } }`)로, 편집 안내는 Note(`StickyNoteInfo`)로 남긴다.

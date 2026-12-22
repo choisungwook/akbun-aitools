@@ -90,16 +90,16 @@ disable-model-invocation: true
 자산을 만드는 명령이다. 창 틀은 (239, 70)에 1442×960, 캔버스 영상은 타임라인 fps로 60초다.
 
 ```bash
-uv run --python 3.12 <skill>/scripts/resolve_cards.py frame --rect 239,70,1442,960 --theme light --title github.com/owner/repo --out edit-assets/card01_frame.png
-uv run --python 3.12 <skill>/scripts/resolve_cards.py canvas --fps 30 --seconds 60 --out edit-assets/canvas_30fps.mp4
-uv run --python 3.12 <skill>/scripts/resolve_cards.py where edit-assets/plan_01.json --card 01 --rect 240,1240,1760,64
+uv run --no-project --python 3.12 <skill>/scripts/resolve_cards.py frame --rect 239,70,1442,960 --theme light --title github.com/owner/repo --out edit-assets/card01_frame.png
+uv run --no-project --python 3.12 <skill>/scripts/resolve_cards.py canvas --fps 30 --seconds 60 --out edit-assets/canvas_30fps.mp4
+uv run --no-project --python 3.12 <skill>/scripts/resolve_cards.py where edit-assets/plan_01.json --card 01 --rect 240,1240,1760,64
 ```
 
 plan대로 Resolve에 장면을 만들고 대표 프레임을 뽑는 명령이다.
 
 ```bash
-uv run --python 3.12 <skill>/scripts/resolve_cards.py build edit-assets/plan_01.json
-uv run --python 3.12 <skill>/scripts/resolve_cards.py grab edit-assets/plan_01.json --frames 0,4,66,135,239 --out edit-assets/grab_01
+uv run --no-project --python 3.12 <skill>/scripts/resolve_cards.py build edit-assets/plan_01.json
+uv run --no-project --python 3.12 <skill>/scripts/resolve_cards.py grab edit-assets/plan_01.json --frames 0,4,66,135,239 --out edit-assets/grab_01
 ```
 
 ## 사용자가 고치는 법

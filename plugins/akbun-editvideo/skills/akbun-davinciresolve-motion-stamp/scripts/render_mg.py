@@ -4,7 +4,7 @@
 # ///
 """장면 spec(JSON)을 읽어 모션그래픽 장면을 ProRes 4444 알파 MOV로 렌더한다.
 
-uv run -q --python 3.12 render_mg.py --spec scenes.json --fps 24 --out mg/out S01 S02
+uv run -q --no-project --python 3.12 render_mg.py --spec scenes.json --fps 24 --out mg/out S01 S02
 """
 
 import argparse
@@ -150,7 +150,7 @@ def text_size(font, text):
 def check_width(el, text, font, limit):
   width = text_size(font, text)[0]
   if width > limit:
-    WARNINGS.append(f"{el.get('name', el['type'])}: '{text}' 폭 {width}px > {limit}px")
+    WARNINGS.append(f"{el.get('_scene', '')}{el.get('name', el['type'])}: '{text}' 폭 {width}px > {limit}px")
 
 
 def with_shadow(img, theme, radius=16, offset=8):
@@ -338,6 +338,8 @@ def star_bg(theme, seed):
 def load_photo(bg, pic_dir):
   src = Image.open(Path(pic_dir) / bg["file"]).convert("RGBA")
   x, y, w, h = bg.get("crop") or cover_crop(src.width, src.height)
+  if abs(w / h - 16 / 9) > 0.02:
+    WARNINGS.append(f"photo {bg.get('file')}: crop {w}x{h}가 16:9가 아니라 사진이 늘어난다")
   if w > W * 2:
     ratio = W * 2 / w
     src = src.resize((round(src.width * ratio), round(src.height * ratio)), Image.LANCZOS)
@@ -484,6 +486,15 @@ def checker(size, cell=24):
   return img
 
 
+def probe_layout(scene, ctx):
+  """요소마다 등장이 끝난 프레임을 그려 배치 경고를 모은다."""
+  bg, cache = background(scene, ctx), {}
+  for el in scene["elements"]:
+    probe = min(el.get("at", 0.0) + 0.45, (el.get("out") or scene["duration"]) - 0.01, scene["duration"] - 0.01)
+    render_frame(scene, probe, scene["duration"], bg, ctx, cache)
+  return bg, cache
+
+
 def contact_sheet(scenes, fps, ctx, path):
   tw, th, label = 480, 270, 36
   sheet = Image.new("RGB", (tw * 3, (th + label) * len(scenes)), "#FFFFFF")
@@ -491,10 +502,10 @@ def contact_sheet(scenes, fps, ctx, path):
   font = ctx["fonts"].get("medium", 24)
   for row, scene in enumerate(scenes):
     last = frame_count(scene["duration"], fps) - 1
-    bg, cache = background(scene, ctx), {}
-    for el in scene["elements"]:
-      probe = min(el.get("at", 0.0) + 0.45, (el.get("out") or scene["duration"]) - 0.01, scene["duration"] - 0.01)
-      render_frame(scene, probe, scene["duration"], bg, ctx, cache)
+    bg, cache = probe_layout(scene, ctx)
+    for tag, i in (("mid", last // 2), ("end", last)):
+      full = render_frame(scene, float(i / fps), scene["duration"], bg, ctx, cache)
+      Image.alpha_composite(checker(full.size).convert("RGBA"), full).convert("RGB").save(Path(path).with_name(f"{scene['id']}_{tag}.png"))
     for col, (tag, i) in enumerate((("start", 0), ("mid", last // 2), ("end", last))):
       frame = render_frame(scene, float(i / fps), scene["duration"], bg, ctx, cache).resize((tw, th), Image.LANCZOS)
       base = checker((tw, th))
@@ -521,6 +532,13 @@ def load_spec(path):
     for el in scene["elements"]:
       if el["type"] not in DRAW:
         raise ValueError(f"{scene['id']}: 알 수 없는 요소 {el['type']}")
+      el["_scene"] = f"{scene['id']}/"
+      if el.get("anim") not in (None, "rise", "fade", "pop", "none"):
+        raise ValueError(f"{scene['id']}: {el['type']} anim {el['anim']}은 rise·fade·pop·none 중 하나")
+      if el.get("out") is not None and el["out"] <= el.get("at", 0.0):
+        raise ValueError(f"{scene['id']}: {el['type']} out {el['out']}초가 at보다 빠르거나 같아 나오지 않는다")
+      if el["type"] == "bar" and not el.get("max") and not any(isinstance(i.get("value"), (int, float)) and i["value"] > 0 for i in el.get("items", [])):
+        raise ValueError(f"{scene['id']}: bar items의 value는 숫자이고 하나 이상이 0보다 커야 한다")
       if el.get("at", 0.0) >= scene["duration"]:
         raise ValueError(f"{scene['id']}: {el['type']} at {el['at']}초가 장면 길이 이상")
   return spec
@@ -621,7 +639,7 @@ def main():
 
   try:
     return run(args, bold, medium)
-  except (ValueError, KeyError, RuntimeError, OSError, subprocess.CalledProcessError) as error:
+  except (ValueError, KeyError, TypeError, RuntimeError, OSError, subprocess.CalledProcessError) as error:
     print(f"spec·렌더 오류: {error!r}", file=sys.stderr)
     return 3
 
@@ -649,6 +667,7 @@ def run(args, bold, medium):
       path = out / out_name(scene)
       if path.exists() and not args.force:
         print(f"건너뜀(이미 있음): {path.name}")
+        probe_layout(scene, ctx)
         continue
       frames = encode(scene, fps, ctx, path)
       encoded.append(scene)
