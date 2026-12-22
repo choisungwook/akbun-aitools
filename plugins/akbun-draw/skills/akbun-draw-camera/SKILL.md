@@ -25,7 +25,7 @@ description: >
 | `top` | 전체 배치 | 공간과 인물 배치를 한눈에 보여 줄 때 |
 | `tilt` | 대치·긴장 | 두 인물이 맞서는 긴장을 보여 줄 때. 인물 2명 이상 |
 
-전신이 보이는 값은 `full`, `low`, `high`, `top`이다.
+전신이 보이는 값은 `full`, `low`, `high`, `top`이다. 배경을 그리지 않는 한 장 그림체(dotori·wash·crumb)는 지평선이나 장소를 부르지 않는 `medium`, `close`, `extreme-close`, `tilt`만 쓴다. 만화 템플릿은 컷마다 샷이 달라야 하므로 자기 규칙을 따른다.
 
 ## 값을 바꾸는 법
 
@@ -34,5 +34,5 @@ description: >
 고친 뒤 아래 명령으로 검사한다.
 
 ```bash
-uv run --python 3.12 python -I <skill>/scripts/camera_prompt.py --selftest
+uv run --no-project --python 3.12 python -I <skill>/scripts/camera_prompt.py --selftest
 ```

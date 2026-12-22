@@ -95,7 +95,7 @@ def titles_ok(spec):
 
 
 def tables_ok(spec):
-  """table 도형만 cols(2~4개, 각 1~14자)·rows(2~5행, 칸 수 = cols 수, 칸마다 1~18자, state는 live·done)를 갖고 이름은 1줄."""
+  """table 도형만 cols(2~4개, 각 1~14자)·rows(2~5행, 칸 수 = cols 수, 칸마다 1~18자, state는 live·done이나 생략)를 갖고 이름은 1줄."""
   for n in spec.get("nodes", []):
     cols, rows = n.get("cols"), n.get("rows")
     if n.get("shape") != "table":
@@ -106,7 +106,7 @@ def tables_ok(spec):
             and isinstance(rows, list) and 2 <= len(rows) <= 5 and len(n.get("label", [])) == 1):
       return False
     for r in rows:
-      if not (isinstance(r, dict) and set(r) <= {"cells", "state"} and r.get("state") in ("live", "done")
+      if not (isinstance(r, dict) and set(r) <= {"cells", "state"} and r.get("state") in (None, "live", "done")
               and isinstance(r.get("cells"), list) and len(r["cells"]) == len(cols) and all(text_ok(c, 18) for c in r["cells"])):
         return False
   return True
@@ -231,6 +231,7 @@ def check(spec):
   ids = [n.get("id") for n in nodes]
   ends = set(ids) | {g.get("id") for g in spec.get("groups", [])}
   labeled = [e for e in es if e.get("label")]
+  max_labels = 12 if this.get("sequence") else 5  # 시퀀스의 메시지는 이름이 없으면 뜻이 없다
   steps = [e["step"] for e in es if "step" in e]
   linked = {e.get("from") for e in es} | {e.get("to") for e in es}
   words = len(subject.split())
@@ -246,12 +247,13 @@ def check(spec):
     ("node ids", len(set(ids)) == len(ids) and all(ids), f"id 중복·빈 값 없이: {ids}"),
     ("shapes", all(n.get("shape") in shapes for n in nodes), f"shapes.jsonl id: {sorted(shapes)}"),
     ("labels", all(isinstance(n.get("label"), list) and 1 <= len(n["label"]) <= 2 and all(text_ok(l, 12) for l in n["label"]) for n in nodes),
-     "도형 이름 1~2줄, 줄마다 1~12자(공백 포함), 영어·한글"),
+     "도형 이름 1~2줄, 줄마다 1~12자(공백 포함), 영어·한글. 어긋난 도형: "
+     f"{[n.get('id') for n in nodes if not (isinstance(n.get('label'), list) and 1 <= len(n['label']) <= 2 and all(text_ok(l, 12) for l in n['label']))]}"),
     *[(key, key_ok(nodes, key, this), f"layouts.jsonl에서 key가 {key}인 배치면 모든 도형에 {key}(그 줄의 values), 2칸 이상, 아니면 {key} 없음")
       for key in LAYOUT_KEYS],
     ("roles", all(text_ok(n["role"], 24) for n in nodes if "role" in n) and all(n["muted"] is True and n.get("shape") != "table" for n in nodes if "muted" in n),
      "role은 도형 이름 아래 작은 회색 역할 줄 1~24자, muted는 true만(택하지 않은 경로·끝난 것), table에는 쓰지 않음"),
-    ("tables", tables_ok(spec), "table 도형만 cols 2~4개(각 1~14자)·rows 2~5행(칸 수 = cols 수, 칸마다 1~18자, state는 live·done), 이름 1줄"),
+    ("tables", tables_ok(spec), "table 도형만 cols 2~4개(각 1~14자)·rows 2~5행(칸 수 = cols 수, 칸마다 1~18자, state는 live·done이나 생략), 이름 1줄"),
     ("titles", titles_ok(spec), "layouts.jsonl 줄에 title이 있으면 titles에 쓰인 칸마다 제목(각 1~20자, 영어·한글), 아니면 titles 없음"),
     ("chips", chips_ok(spec), "chip은 비교해 보여 줄 때만, 이름 붙은 화살표에 팔레트 chips 색 이름 하나, 쓰면 서로 다른 색 2개 이상"),
     ("sequence", sequence_ok(spec), "sequence 배치면 groups·step 없음, wait 1~14자, spans 0~2개(first<last, 이름 1~2줄 각 1~14자), 메모 edge는 화살표 번호. 다른 배치면 wait·spans·edge 메모 없음"),
@@ -263,8 +265,8 @@ def check(spec):
      "from·to는 서로 다른 도형·묶음 id, 자기를 감싼 묶음과는 잇지 않음"),
     ("groups", groups_ok(spec), "묶음 0~4개, 이름 1줄 1~20자, 멤버는 도형·묶음 id로 한 곳에만, 3단계 중첩까지"),
     ("edge kinds", all(e.get("kind") in kinds for e in es), f"edges.jsonl id: {sorted(kinds)}"),
-    ("edge labels", len(labeled) <= 5 and all(text_ok(e["label"], 14) for e in labeled),
-     f"이름 붙은 화살표 {len(labeled)}개, 0~5개, 각 1~14자"),
+    ("edge labels", len(labeled) <= max_labels and all(text_ok(e["label"], 14) for e in labeled),
+     f"이름 붙은 화살표 {len(labeled)}개, 0~{max_labels}개, 각 1~14자. 어긋난 이름: {[e['label'] for e in labeled if not text_ok(e['label'], 14)]}"),
     ("dashed meaning", all(e.get("label") for e in es if e.get("kind") in DASHED),
      f"점선 화살표(sync·sync-pair·blocked)는 실선과 다른 뜻을 label로 적음, 뜻이 따로 없으면 call 실선으로: "
      f"{[e.get('from') + '->' + e.get('to') for e in es if e.get('kind') in DASHED and not e.get('label')]}"),
@@ -328,7 +330,7 @@ def build(spec):
     if "wait" in e:
       out += f', drawn after extra empty vertical space above it, with "{e["wait"]}" in small {p["ink"]} lettering centered in that space'
     if "step" in e:
-      out += f', with a small white circle outlined in {p["ink"]} holding the number "{e["step"]}" in {p["ink"]}, ' + ("placed just before its label" if e.get("label") else "beside the middle of the line")
+      out += f', with a small white circle outlined in {p["ink"]} holding the number "{e["step"]}" in {p["ink"]}, ' + ("placed just before its label" if e.get("label") else "beside the line, about a third of the way from its start")
     if e.get("label"):
       chip = f' on a flat pale rounded chip of {p["chips"][e["chip"]]} behind the text' if "chip" in e else ""
       out += f', labeled "{e["label"]}" in small {p["ink"]} lettering{chip} {"just above" if seq else "beside"} the line'
@@ -372,7 +374,8 @@ def build(spec):
     (f"; flat pale {p['panel']} only for table and zone panels" if panel else "") + ". Use no other colors.",
     "STYLE: " + " ".join(style[k]["prompt"].format(**p) for k in style  # 회색 면·글자 문장은 쓸 때만: 안 쓰는 부분을 말하면 그려 넣는다
                          if k not in ("medium", "avoid") and (k != "panel-fill" or panel) and (k != "gray-text" or muted)),
-    style["avoid"]["prompt"],
+    # 색 칩·회색 면을 쓰는 그림에서만 예외를 적는다: 안 쓰는 부분을 말하면 그려 넣는다
+    style["avoid"]["prompt"].replace("no colored fills,", "no colored fills other than those named in COLOR PALETTE,", 1 if chips or panel else 0),
   ]
   return "\n\n".join(filter(None, parts))
 
@@ -402,10 +405,10 @@ def center(src, dst):
     print(f"{tag:6} margin L{m[0]} R{m[1]} T{m[2]} B{m[3]} px, 좌우 차이 {dx:.1f}%, 상하 차이 {dy:.1f}%")
 
 
-def report(rows):
+def report(rows, total=None):
   for n, ok, why in rows:
     print(f"{'PASS' if ok else 'FAIL'}  {n:16} {why}")
-  print(f"score {score(rows)}")
+  print(f"score {score(rows) if total is None else total}")
 
 
 def failed(spec):

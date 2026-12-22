@@ -11,6 +11,7 @@ sys.dont_write_bytecode = True
 ROWS = {r["id"]: r for r in map(json.loads, filter(str.strip, (Path(__file__).resolve().parents[1] / "references" / "cameras.jsonl").read_text().splitlines()))}
 CAMERAS = {k: r["prompt"] for k, r in ROWS.items()}
 FULL_BODY = {k for k, r in ROWS.items() if r["full_body"]}  # 인물의 전신이 화면에 다 들어오는 값
+PLAIN_GROUND = {k for k, r in ROWS.items() if r["plain_ground"]}  # 지평선·장소를 그리게 하지 않아 배경 없는 그림체에도 쓰는 값
 
 
 def bad_camera(camera, people, allowed=CAMERAS):
@@ -30,7 +31,8 @@ def framing(camera):
 
 if __name__ == "__main__" and sys.argv[1:] == ["--selftest"]:
     assert len(CAMERAS) == 9 and all(p.startswith("Camera:") for p in CAMERAS.values())
-    assert FULL_BODY == {"full", "low", "high", "top"}
+    assert FULL_BODY == {"full", "low", "high", "top"} and PLAIN_GROUND == {"medium", "close", "extreme-close", "tilt"}
+    assert not any("horizon" in CAMERAS[k] for k in PLAIN_GROUND)
     assert bad_camera(["x"], 2) and bad_camera("nope", 2) and bad_camera("tilt", 1) and not bad_camera("tilt", 2)
     assert bad_camera("close", 2, FULL_BODY) and framing(None) == [] and CAMERAS["low"] in framing("low")[0]
     table = (Path(__file__).resolve().parents[1] / "SKILL.md").read_text()

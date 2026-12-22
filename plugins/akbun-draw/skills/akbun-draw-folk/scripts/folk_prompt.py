@@ -13,7 +13,7 @@ REF = Path(__file__).resolve().parent.parent / "references"
 CANVASES = {"16:9": "landscape 16:9", "3:4": "portrait 3:4"}
 
 # 모델이 쓴 글에 나오면 안 되는 말. 사람(이 스타일에 인물 없음), 스타일을 깨는 표현, 그림 안 글자.
-BANNED_PEOPLE = (r"\b(humans?|person|people|man|men|woman|women|boys?|girls?|child(ren)?|kids?|faces?|"
+BANNED_PEOPLE = (r"\b(humans?|person|people|man|men|woman|women|boys?|girls?|child(ren)?|kids?|faces?(?! (the|a|an|toward|towards|onto|out)\b)|"
                  r"portraits?|hands?|silhouettes?|crowds?)\b")
 BANNED_STYLE = (r"\b(photo(graph)?s?|photorealistic|realistic|3d|cgi|render(ed)?|anime|vector|neon|hdr|4k|8k|"
                 r"ultra|glossy|glow(ing)?|gradients?|perspective|cyberpunk)\b")
@@ -21,8 +21,8 @@ BANNED_TEXT = (r"\b(text|letters?|lettering|words?|titles?|captions?|signs?|sign
                r"signatures?|watermarks?)\b")
 DONT = ("DO NOT: no people, faces, hands or human silhouettes anywhere; no photograph, 3D, CGI, anime or vector "
         "look; no smooth airbrushed gradients; no thin or missing outlines; no vanishing-point perspective; no neon "
-        "colors; no readable text, letters, signature, titles, logos, captions, frames, borders or watermark "
-        "anywhere in the image.")
+        "colors; no readable text, letters, signature, titles, logos, captions or watermark anywhere in the image, "
+        "and no frame or border around it.")
 
 
 def load(name):
@@ -48,13 +48,13 @@ def check(spec):
         ("subjects", 1 <= len(subjects) == len({x.strip().lower() for x in subjects}) <= 5,
          f"소재 {len(subjects)}개, 1~5개(경계 포함), 대소문자·앞뒤 공백 무시하고 중복 없이"),
         ("english", text.isascii(), "모델이 쓴 영어 글은 ASCII만"),
-        ("no people", not re.search(BANNED_PEOPLE, text, re.I),
-         "human·person·people·man·woman·boy·girl·child·kid·face·portrait·hand·silhouette·crowd 금지"),
-        ("no banned style", not re.search(BANNED_STYLE, text, re.I),
-         "photo·photorealistic·realistic·3d·cgi·render·anime·vector·neon·hdr·4k·8k·ultra·glossy·glow·gradient·"
+        ("no people", not (bad := re.search(BANNED_PEOPLE, text, re.I)),
+         f"걸린 말 {bad[0] if bad else '없음'}. human·person·people·man·woman·boy·girl·child·kid·face·portrait·hand·silhouette·crowd 금지"),
+        ("no banned style", not (bad := re.search(BANNED_STYLE, text, re.I)),
+         f"걸린 말 {bad[0] if bad else '없음'}. photo·photorealistic·realistic·3d·cgi·render·anime·vector·neon·hdr·4k·8k·ultra·glossy·glow·gradient·"
          "perspective·cyberpunk 금지"),
-        ("no text", not re.search(BANNED_TEXT, text, re.I),
-         "text·letter·lettering·word·title·caption·sign·signboard·label·logo·signature·watermark 금지"),
+        ("no text", not (bad := re.search(BANNED_TEXT, text, re.I)),
+         f"걸린 말 {bad[0] if bad else '없음'}. text·letter·lettering·word·title·caption·sign·signboard·label·logo·signature·watermark 금지"),
     ]
 
 

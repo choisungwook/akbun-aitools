@@ -12,8 +12,8 @@ from pathlib import Path
 REF = Path(__file__).resolve().parent.parent / "references"
 sys.path.insert(0, str(REF.parent.parent / "akbun-draw-template-cartoon" / "scripts"))
 sys.path.insert(0, str(REF.parent.parent / "akbun-draw-camera" / "scripts"))
-from camera_prompt import bad_camera, framing  # noqa: E402
-from cartoon_prompt import NO_FACE_TICKS, composition  # noqa: E402
+from camera_prompt import PLAIN_GROUND, bad_camera, framing  # noqa: E402
+from cartoon_prompt import ARTICLE, NO_FACE_TICKS, color_word, composition  # noqa: E402
 BANNED_STYLE = r"\b(3d|photorealistic|realistic|anime|gradients?|neon|shading|glossy|watercolou?r|font|typeface)\b"
 NO_TEXT = "No written words, letters, numbers or speech bubbles anywhere in the image."
 
@@ -37,6 +37,11 @@ def check(spec):
     text = free_text(spec)
     accent = spec.get("accent_on", "").lower()
     named = [c.get("what", "").lower() for c in chars] + [p.lower() for p in props]
+    item = next((n for n in named if accent and re.search(rf"\b{re.escape(accent)}\b", n)), "")
+    near = item if item in [p.lower() for p in props] else accent  # 캐릭터 what에는 다른 옷의 색이 있을 수 있어 강조할 말만 본다
+    before = re.search(rf"(\w+) {re.escape(ARTICLE.sub('', accent))}\b", item)
+    hue = color_word(near) or (before and color_word(before[1]))
+    cam = bad_camera(spec["camera"], len(chars), PLAIN_GROUND) if "camera" in spec else None
     return [
         ("palette", spec.get("palette") in pal, f"palettes.jsonl id: {sorted(pal)}"),
         ("canvas", spec.get("canvas") in can, f"canvases.jsonl id: {sorted(can)}"),
@@ -47,9 +52,10 @@ def check(spec):
         ("moment length", 6 <= words <= 30, f"moment {words}단어, 6~30단어"),
         ("accent target", accent not in ("", "a", "an", "the") and any(re.search(rf"\b{re.escape(accent)}\b", n) for n in named),
          "accent_on은 characters.what 또는 props 한 항목에 낱말 단위로 들어 있는 말(관사만은 안 됨)"),
-        ("camera", "camera" not in spec or not bad_camera(spec["camera"], len(chars)), str(bad_camera(spec.get("camera"), len(chars)))),
+        ("accent color", not hue, f"accent_on이 가리키는 항목에 색 이름을 쓰지 않는다: {hue or '없음'}"),
+        ("camera", not cam, str(cam)),
         ("english", text.isascii(), "모델이 쓴 글은 영어(ASCII)만"),
-        ("no banned style", not re.search(BANNED_STYLE, text, re.I), "3d·realistic·anime·gradient·neon·shading·glossy·watercolor·font 금지"),
+        ("no banned style", not (bad := re.search(BANNED_STYLE, text, re.I)), f"걸린 말 {bad[0] if bad else '없음'}. 3d·realistic·anime·gradient·neon·shading·glossy·watercolor·font 금지"),
     ]
 
 
@@ -70,7 +76,7 @@ def build(spec):
         f"MOMENT: {spec['moment']}",
         f"CHARACTERS ({len(spec['characters'])}): {chars}",
         props,
-        f"ACCENT: only {spec['accent_on']} is colored {c['accent']}.",
+        f"ACCENT: only the {ARTICLE.sub('', spec['accent_on'])} is colored {c['accent']}.",
         f"COLOR PALETTE: build the picture from these colors: {colors}. Any other color stays soft and pastel.",
         f"STYLE: {rules}",
         composition("bubble"),
@@ -87,6 +93,9 @@ def report(rows):
 
 
 def selftest():
+    for f in sorted((REF / "example").glob("*.json")):
+        spec = json.loads(f.read_text())
+        assert score(check(spec)) == 100 and f.with_suffix(".txt").read_text().strip() == build(spec), f"{f.name}: 예시 txt를 다시 build 하세요"
     good = {
         "palette": "dotori", "canvas": "portrait",
         "moment": "A kid waits by the microwave, counting the last seconds with both hands on the door.",
@@ -105,6 +114,12 @@ def selftest():
     assert not dict((n, ok) for n, ok, _ in check(dict(good, moment="전자레인지 앞에서 마지막 초를 세는 아이 한 장면")))["english"]
     assert NO_FACE_TICKS in build(good) and "motion strokes" not in build(good)
     assert "FRAMING" in build(dict(good, camera="close")) and score(check(dict(good, camera=["x"]))) < 100
+    assert score(check(dict(good, camera="wide"))) < 100 and "only the striped sweater is" in build(good)
+    red = dict(good, characters=[{"what": "a small kid in a red sweater", "doing": "presses both mittens"}], accent_on="red sweater")
+    for bad in (red, dict(red, accent_on="sweater"), dict(good, props=["a red microwave"], accent_on="microwave")):
+        assert not dict((n, ok) for n, ok, _ in check(bad))["accent color"], bad
+    mixed = dict(good, characters=[{"what": "a small kid in a red cap and a striped sweater", "doing": "presses both mittens"}])
+    assert score(check(mixed)) == 100, check(mixed)
     assert score(check(dict(good, camera="tilt", characters=good["characters"][:1]))) < 100
     print("selftest ok")
 

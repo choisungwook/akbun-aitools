@@ -40,7 +40,7 @@ disable-model-invocation: true
 | 처음으로 돌아가는 흐름 | `loop` |
 | 같은 참여자가 시간순으로 메시지를 주고받음 | `sequence` |
 
-후보가 관계를 정확히 표현하면 그 배치로 spec을 쓴다. 맞는 배치·도형·팔레트가 없으면 비슷한 것을 빌려 관계를 틀리게 그리지 않는다. 무엇이 부족한지 사용자에게 밝히고, 도형·팔레트는 작업 폴더(spec과 같은 폴더)의 `shapes.jsonl`·`palettes.jsonl`에 새 `id`로 한 줄씩 정의한다(필드는 라이브러리 줄과 같다. 스크립트가 build·check 때 더한다) SVG는 `box`·`cylinder`·`circle`·`table`만 모양대로 그리고 새 도형은 `box`로 그리며 확인 필요로 알린다). 배치가 없으면 지금 배치로 그리지 말고 `layouts.jsonl`에 더할 줄을 제안한다. 입력이 다이어그램(mermaid 등)이면 노드는 도형, subgraph는 `groups`, edge는 화살표로 1:1 옮기고, 합치거나 뺀 노드·edge는 결과 보고에 적는다. 입력 설명이 실제 동작과 다르면(예: 응답이 중간 서버를 건너뜀) 실제 동작대로 그리고 결과 보고에 적는다. 화살표·글자·경계는 개체로 세지 않는다. 배치가 허용하는 수보다 많으면 그림을 나누고, 나눌 수 없을 때만 합친다. 그림마다 `<id>`(영어 소문자·하이픈 짧은 이름, 예: `login-flow`)를 붙인다.
+후보가 관계를 정확히 표현하면 그 배치로 spec을 쓴다. 맞는 배치·도형·팔레트가 없으면 비슷한 것을 빌려 관계를 틀리게 그리지 않는다. 무엇이 부족한지 사용자에게 밝히고, 도형·팔레트는 작업 폴더(spec과 같은 폴더)의 `shapes.jsonl`·`palettes.jsonl`에 새 `id`로 한 줄씩 정의한다(필드는 라이브러리 줄과 같다. 스크립트가 build·check 때 더한다. SVG는 `box`·`cylinder`·`circle`·`table`만 모양대로 그리고 새 도형은 `box`로 그리며 확인 필요로 알린다). 배치가 없으면 지금 배치로 그리지 말고 `layouts.jsonl`에 더할 줄을 제안한다. 입력이 다이어그램(mermaid 등)이면 노드는 도형, subgraph는 `groups`, edge는 화살표로 1:1 옮기고, 합치거나 뺀 노드·edge는 결과 보고에 적는다. 입력 설명이 실제 동작과 다르면(예: 응답이 중간 서버를 건너뜀) 실제 동작대로 그리고 결과 보고에 적는다. 화살표·글자·경계는 개체로 세지 않는다. 배치가 허용하는 수보다 많으면 그림을 나누고, 나눌 수 없을 때만 합친다. 그림마다 `<id>`(영어 소문자·하이픈 짧은 이름, 예: `login-flow`)를 붙인다.
 
 ### 2. spec 쓰기
 
@@ -53,7 +53,7 @@ disable-model-invocation: true
 | `titles` | 배치 줄에 `title`이 있을 때만(`split`은 `{"left", "right"}`, `stack`은 `{"top", "bottom"}`, `zones`는 쓴 구역 번호 글자 `{"1", "2", ...}`), 도형이 쓰는 칸마다 쓴다. 판마다 왼쪽 위에 적히는 제목으로 각 1~20자(공백 포함, 경계 포함). 그 판이 어떤 상황인지(예: `Before`·`After`) 적고, 제목·도형 이름으로 알 수 있는 내용을 `label`·`notes`에 되풀이하지 않는다 |
 | `nodes` | `[{"id", "label", "shape", <배치 key>?, "same"?, "role"?, "muted"?, "cols"?, "rows"?}]`. 개수는 배치의 `nodes` 범위(경계 포함), `groups`가 있으면 상한 +3. `id`는 spec 안에서만 쓰는 영어 짧은 이름, 중복 없이. `label`은 1~2줄 목록, 줄마다 1~12자(공백 포함). `role`(1~24자)은 이름 아래 작은 회색 줄로 그 도형이 무엇인지(`HTTP endpoint`·`Database table`) 적고, 이름을 두 줄로 나눠 역할을 적지 않는다. `muted: true`는 회색 외곽선·이름으로 택하지 않은 경로·끝난 것을 보인다(`table`에는 쓰지 않는다). `table`은 이름 1줄에 `cols`(2~4개, 각 1~14자)와 `rows`(2~5행, `{"cells", "state"}`, 칸 수 = `cols` 수, 칸마다 1~18자)를 쓰고, 처리 대기 행은 `state: "live"`(한 잉크 테두리로 묶임), 끝나거나 버린 행은 `"done"`(회색 글자)이다. 배치 줄에 `key`가 있으면(`split`의 `half`, `stack`의 `panel`, `layers`의 `tier`, `columns`의 `col`, `zones`의 `zone`) 모든 도형에 그 줄 `values` 중 하나를 붙여 2칸 이상으로 나누고, 다른 배치에서는 쓰지 않는다. 판에는 그 흐름에 참여하는 도형만 넣고, 역할이 같은 도형은 두 판에서 같은 `shape`·`label`을 쓴다. 같은 저장소를 두 판에 그리면 뒤 도형에 `same`(앞 도형 `id`)을 붙여 같은 것임을 표시한다(배치 줄에 `same`이 있을 때만). `sequence`에서는 참여자 2~4개를 왼쪽부터 놓을 순서대로 쓴다 |
 | `groups` | `[{"id", "label", "members"}]` 0~4개. 점선 경계 사각형이 `members`(도형 `id` 또는 다른 묶음 `id`)를 감싼다. `id`는 도형 `id`와 겹치지 않게, `label`은 1줄 목록 1~20자. 멤버는 한 묶음에만 속하고, 순환 없이 3단계까지 중첩된다. 경계는 소속을 설명할 때만 쓰고, 판이 있는 배치에서는 한 판 안의 도형만 감싼다 |
-| `edges` | `[{"from", "to", "kind", "label"?, "chip"?, "step"?, "wait"?}]` 1~12개. `from`·`to`는 서로 다른 도형·묶음 `id`(묶음이면 경계선에서 나가거나 들어온다). `label`은 1~14자, 그림 전체에서 5개까지이므로 화살표만 보고 뜻을 알 수 없는 곳에 먼저 붙인다. 점선(`sync`·`sync-pair`·`blocked`)은 실선과 다른 뜻(읽기·응답·차단 등)이 있을 때만 쓰고 그 뜻을 반드시 `label`로 적는다. 뜻 없이 섞을 거면 모두 `call` 실선으로 통일한다. `chip`은 비교해 보여 줄 때만 이름 붙은 화살표에 팔레트 `chips`의 색 이름(`pastel`은 `blue`·`yellow`·`pink`·`green`)을 비교 대상마다 하나씩 쓰고, 쓰면 서로 다른 색이 2개 이상이어야 한다. `step`은 화살표가 순서대로 일어나는 흐름일 때 그 순서대로 1부터 빠짐없이 붙이는 정수로, 흰 바탕 검은 원 안 검은 번호로 그려진다. 판이 있는 배치에서 두 판이 하나의 흐름이면 번호를 이어 가고, 독립된 두 사례면 판마다(`from` 도형의 판 기준) 1부터 다시 붙인다. 순서와 무관한 화살표(저장소 동기화 등)에는 붙이지 않고, 2개 미만이면(판마다 다시 붙이면 판마다 2개 미만이면) 쓰지 않는다. 같은 두 도형 사이 왕복은 화살표 두 개로 쓰면 평행한 두 직선으로 그려진다. `sequence`는 화살표를 시간 순서대로 쓰면 위에서 아래로 한 줄씩 그려지므로 `step`·`groups`·`sync-pair`를 쓰지 않고, 앞 화살표와 사이에 기다림이 있으면 그 화살표에 `wait`(1~14자, 위에 여백과 작은 글)를 붙인다. 모든 도형에 화살표가 하나 이상 닿아야 한다(도형이 속한 묶음이나 그 바깥 묶음에 닿아도 된다) |
+| `edges` | `[{"from", "to", "kind", "label"?, "chip"?, "step"?, "wait"?}]` 1~12개. `from`·`to`는 서로 다른 도형·묶음 `id`(묶음이면 경계선에서 나가거나 들어온다). `label`은 1~14자, 그림 전체에서 5개까지(`sequence`는 12개까지)이므로 화살표만 보고 뜻을 알 수 없는 곳에 먼저 붙인다. 점선(`sync`·`sync-pair`·`blocked`)은 실선과 다른 뜻(읽기·응답·차단 등)이 있을 때만 쓰고 그 뜻을 반드시 `label`로 적는다. 뜻 없이 섞을 거면 모두 `call` 실선으로 통일한다. `chip`은 비교해 보여 줄 때만 이름 붙은 화살표에 팔레트 `chips`의 색 이름(`pastel`은 `blue`·`yellow`·`pink`·`green`)을 비교 대상마다 하나씩 쓰고, 쓰면 서로 다른 색이 2개 이상이어야 한다. `step`은 화살표가 순서대로 일어나는 흐름일 때 그 순서대로 1부터 빠짐없이 붙이는 정수로, 흰 바탕 검은 원 안 검은 번호로 그려진다. 판이 있는 배치에서 두 판이 하나의 흐름이면 번호를 이어 가고, 독립된 두 사례면 판마다(`from` 도형의 판 기준) 1부터 다시 붙인다. 순서와 무관한 화살표(저장소 동기화 등)에는 붙이지 않고, 2개 미만이면(판마다 다시 붙이면 판마다 2개 미만이면) 쓰지 않는다. 같은 두 도형 사이 왕복은 화살표 두 개로 쓰면 평행한 두 직선으로 그려진다. `sequence`는 화살표를 시간 순서대로 쓰면 위에서 아래로 한 줄씩 그려지므로 `step`·`groups`·`sync-pair`를 쓰지 않고, 앞 화살표와 사이에 기다림이 있으면 그 화살표에 `wait`(1~14자, 위에 여백과 작은 글)를 붙인다. 모든 도형에 화살표가 하나 이상 닿아야 한다(도형이 속한 묶음이나 그 바깥 묶음에 닿아도 된다) |
 | `notes` | `[{"node" 또는 "edge", "text"}]` 0~2개. 작은 검은 메모 1~32자, `node`면 도형 아래(화살표가 쓰는 쪽이면 위, 오른쪽 순), `edge`(`sequence`의 화살표 번호, 1부터)면 그 화살표 높이 오른쪽 대괄호 바깥. `sequence`에서는 `edge` 메모만 쓴다. 이름과 화살표로 안 보이는 사실(담는 것·수치·조건·순서의 이유)이 있을 때만 |
 | `spans` | `sequence`에서만 `[{"first", "last", "label"}]` 0~2개. 화살표 `first`~`last`번(1부터, first<last, 두 범위는 겹치지 않게)을 오른쪽 대괄호로 묶어 하나의 단위(예: 한 HTTP 응답)임을 보인다. `label`은 1~2줄 목록, 줄마다 1~14자 |
 
@@ -64,16 +64,16 @@ disable-model-invocation: true
 `<skill>`은 이 `SKILL.md`가 있는 디렉터리다. spec을 채점하고(아래 4의 `check`와 같은 채점) 100점이면 SVG를 쓰는 명령이다. 100점이 아니면 FAIL 항목만 출력하고 그리지 않는다.
 
 ```bash
-uv run --python 3.12 <skill>/scripts/haru_svg.py haru-output/<작업명>/01_<id>.json haru-output/<작업명>/01_<id>.svg --png haru-output/<작업명>/01_<id>.png
+uv run --no-project --python 3.12 <skill>/scripts/haru_svg.py haru-output/<작업명>/01_<id>.json haru-output/<작업명>/01_<id>.svg --png haru-output/<작업명>/01_<id>.png
 ```
 
 - 좌표는 배치별 규칙으로 스크립트가 정한다. `row`·`column`은 nodes 순서, `columns`·`zones`·`layers`·`split`·`stack`은 key 값과 nodes 순서(`columns`·`zones`는 열마다 첫 도형을 같은 윗줄에 맞추고, 키가 다른 원·원통은 그 줄 가운데에), `hub`는 화살표가 가장 많이 닿는 도형이 가운데, `loop`는 step 순서로 둥글게, step에 없는 도형은 이웃 도형 바깥, `sequence`는 화살표 순서대로 위에서 아래로 놓인다. 화살표 이름·번호는 보내는 쪽이 보이게 출발점에서 30% 자리에 놓이고(도형·다른 이름·경계에 걸리거나 평행선·`sequence`면 가운데), 구역을 건너는 화살표는 틈이 아닌 출발 구역 면 안에 놓인다. 배치를 바꾸려면 spec의 `layout`·key 값·nodes 순서를 바꾼다. SVG를 손으로 고치지 않는다.
-- viewBox는 그림 덩어리에 8% 여백을 둔 16:9이므로 가운데 정렬은 따로 하지 않는다. PNG는 chromium이 있을 때만 1920×1080으로 만든다.
-- `확인 필요:` 줄(화살표가 다른 도형을 가로지름, 경계가 멤버 아닌 도형과 겹침)이 나오면 spec의 배치를 바꿔 다시 그린다.
-- 글꼴은 Pretendard(SIL OFL)다. 없으면 다른 글꼴로 바뀌어 글자 폭이 어긋나므로 `fc-list | grep -i pretendard`로 확인하고, 없으면 사용자에게 설치를 묻는다(github.com/orioncactus/pretendard).
-- 결과 PNG를 한 번 보고 5의 확인 목록 중 글자·화살표·경계·판 항목을 본다(가운데 정렬·생성 오류 항목은 SVG에 해당하지 않는다).
+- viewBox는 그림 덩어리에 8% 여백을 둔 16:9이므로 가운데 정렬은 따로 하지 않는다. PNG는 Chrome·Chromium이 있을 때만 1920×1080으로 만든다(못 찾으면 `CHROME` 환경변수로 실행 파일을 지정).
+- `확인 필요:` 줄(화살표가 다른 도형을 가로지름, 화살표 이름이 다른 선과 겹침, 경계가 멤버 아닌 도형과 겹침)이 나오면 spec의 배치를 바꿔 다시 그린다.
+- 글꼴은 Pretendard(SIL OFL)다. `uv run --no-project --python 3.12 <doodle>/scripts/render_doodle.py --fonts "Pretendard"`(`<doodle>`은 akbun-draw-motion-doodle 디렉터리)로 확인하고, `missing`이면 대체 글꼴로 그대로 그린 뒤 결과 보고에 적는다(설치는 github.com/orioncactus/pretendard).
+- 결과 PNG를 원본 크기로 열어 5의 확인 목록 중 글자·화살표·경계·판 항목을 본다(가운데 정렬·생성 오류 항목은 SVG에 해당하지 않는다).
 
-스크립트를 고쳤으면 `uv run --python 3.12 <skill>/scripts/haru_svg.py --selftest`가 `selftest ok`를 내는지 본다(예시 spec을 모두 그린다).
+스크립트를 고쳤으면 `uv run --no-project --python 3.12 <skill>/scripts/haru_svg.py --selftest`가 `selftest ok`를 내는지 본다(예시 spec을 모두 그린다).
 
 ### 4. 이미지 생성 프롬프트 조립(요청 시)
 
@@ -82,7 +82,7 @@ uv run --python 3.12 <skill>/scripts/haru_svg.py haru-output/<작업명>/01_<id>
 spec을 채점하고 프롬프트 파일을 쓰는 명령이다.
 
 ```bash
-uv run --python 3.12 python -I <skill>/scripts/haru_prompt.py build haru-output/<작업명>/01_<id>.json -o haru-output/<작업명>/01_<id>.txt
+uv run --no-project --python 3.12 python -I <skill>/scripts/haru_prompt.py build haru-output/<작업명>/01_<id>.json -o haru-output/<작업명>/01_<id>.txt
 ```
 
 프롬프트를 쓰지 않고 채점표만 보려면 `build` 대신 `check`를 쓴다. 채점은 위 표의 수치 외에 금지 낱말(logo·trademark·mascot·3d·isometric·photorealistic·realistic·gradient·neon·shadow)이 모델이 쓴 글에 없는지도 본다.
@@ -90,7 +90,7 @@ uv run --python 3.12 python -I <skill>/scripts/haru_prompt.py build haru-output/
 스크립트나 jsonl을 고쳤으면 자체 검사가 `selftest ok`를 내는지 먼저 본다.
 
 ```bash
-uv run --python 3.12 python -I <skill>/scripts/haru_prompt.py --selftest
+uv run --no-project --python 3.12 python -I <skill>/scripts/haru_prompt.py --selftest
 ```
 
 ### 5. 이미지 생성과 확인(요청 시)
@@ -100,10 +100,10 @@ uv run --python 3.12 python -I <skill>/scripts/haru_prompt.py --selftest
 이미지 모델은 프롬프트만으로 가운데 정렬을 지키지 못하므로, 생성한 장마다 그림 덩어리를 캔버스 가운데로 옮긴다(가운데가 어긋났다고 다시 생성하지 않는다). 아래 명령은 PNG를 제자리에서 고치고(`-o`로 다른 파일), 전후 왼·오른·위·아래 여백과 좌우·상하 차이를 출력한다.
 
 ```bash
-uv run --python 3.12 --with pillow python -I <skill>/scripts/haru_prompt.py center haru-output/<작업명>/01_<id>.png
+uv run --no-project --python 3.12 --with pillow python -I <skill>/scripts/haru_prompt.py center haru-output/<작업명>/01_<id>.png
 ```
 
-center를 마친 뒤, 여러 장이면 결과를 한 장으로 붙여 한 번만 보고 아래를 확인한다. 어긋난 장은 같은 프롬프트로 다시 생성한다. 글자가 두 번 연속 틀리면 그 `label`·`text`를 더 짧은 영어(한글 메모면 짧은 영어 오류 메시지나 핵심 낱말, 예: `permission denied`)로 바꿔 build부터 다시 한다.
+center를 마친 뒤 결과를 열어 아래를 확인한다. 여러 장이면 한 장으로 붙여 먼저 보고, 선 결·글자·눈처럼 그 크기에서 판정할 수 없는 항목은 그 장을 원본 크기로 열어 본다. 어긋난 장은 같은 프롬프트로 다시 생성하되 장마다 처음을 포함해 최대 3번까지 한다. 같은 항목이 두 번 연속 어긋나면 spec에서 원인이 되는 말을 고쳐 build부터 하고, 그래도 남은 문제는 결과 보고에 적는다. 글자가 두 번 연속 틀리면 그 `label`·`text`를 더 짧은 영어(한글 메모면 짧은 영어 오류 메시지나 핵심 낱말, 예: `permission denied`)로 바꿔 build부터 다시 한다.
 
 - 도형 안이 비어 있고(흰색) 색 면·그림자·3D가 없다. 회색 면은 `table`·`zones` 바탕뿐이고, `table` 행이 spec 순서·철자대로 있으며 `live` 행만 한 테두리 안에 있다.
 - 화살표 머리가 속 빈 삼각형이고, 선·머리·글자(도형 이름·라벨·메모·판 제목·번호)가 검정이고, 역할 줄·표 머리·끝난 행·`muted` 도형·구역 제목만 회색이다. 비교 그림이 아니면 색이 전혀 없고, 비교 그림이면 색은 `chip`을 준 라벨 뒤 칩에만 있으며 같은 `chip`은 같은 색이다. `blocked`의 X는 그린 획이고 글자 X가 아니다. 선은 직선이고, 휜 화살표는 직선으로 이으면 다른 도형을 가로지르는 곳에만 있다. 점선마다 뜻을 말하는 라벨이 있고, 라벨·번호는 출발 도형 쪽에 있다. `zones`면 구역 면이 캔버스 가장자리와 떨어져 있고, 구역 제목이 면 위 가장자리와 떨어져 있으며, 구역의 첫 도형들 윗변이 한 줄이고, 라벨이 구역 사이 흰 틈에 걸치지 않는다.

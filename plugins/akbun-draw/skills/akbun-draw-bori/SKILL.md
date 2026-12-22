@@ -19,7 +19,7 @@ disable-model-invocation: true
 | 그림체(선·채색·질감·배경·빛·캐릭터·분위기) | [references/style.jsonl](references/style.jsonl) | 고르지 않는다. 스크립트가 전부 넣는다. 읽고 장면이 이 규칙과 어긋나지 않게만 한다 |
 | 색 | [references/palettes.jsonl](references/palettes.jsonl) | 각 줄의 `use`가 장면의 시간·날씨·장소와 맞는 `id` 하나. 둘 이상 맞으면 광원이 장면을 지배하는 쪽(실내 조명이면 `lamp-interior`). 맞는 것이 없으면 가장 가까운 것을 고르고 결과 보고에 적는다 |
 | 구도(카메라) | [references/compositions.jsonl](references/compositions.jsonl) | 장면이 가장 잘 읽히는 `id` 하나. 여러 장이면 같은 구도를 연달아 3장 넘게 쓰지 않는다 |
-| 캐릭터 | [references/characters.jsonl](references/characters.jsonl) | 구도가 허용하는 수(`chars`, 경계 포함)만큼 `id`를 고른다. 사람이 나오는 요청(팀·손님·봉사자)도 사람 대신 이 캐릭터들이 그 역할을 맡는다. 여러 장이면 같은 캐릭터를 다시 써서 이어지게 한다 |
+| 캐릭터 | [references/characters.jsonl](references/characters.jsonl) | 구도가 허용하는 수(`chars`, 경계 포함)만큼 `id`를 고른다. 사람이나 개·고양이·햄스터가 나오는 요청도 이 캐릭터들이 그 역할을 맡고, 무엇을 무엇으로 바꿨는지 결과 보고에 적는다. 여러 장이면 같은 캐릭터를 다시 써서 이어지게 한다 |
 | spec 형식 예시 | [references/example/](references/example/) | 형식만 본다. 소재를 그대로 쓰지 않는다 |
 
 라이브러리에 없는 캐릭터·팔레트·구도가 필요하면 spec에 지어내지 말고, jsonl에 한 줄을 더하는 변경으로 사용자에게 제안한다.
@@ -43,7 +43,7 @@ disable-model-invocation: true
 | `characters` | `[{"id": 캐릭터 id, "action": 영어 3단어 이상}]`. 라이브러리의 대표 소품(안경·목도리·비니 등)은 늘 붙으므로 `action`에서 되풀이하거나 빼지 않는다. 역할에 필요한 소품(앞치마·집게·우산)은 캐릭터마다 하나까지 `action`에 더해도 된다 |
 | `props` | 장면에 놓을 사물 영어 구절(전경의 노점, 서 있거나 달리는 탈것 포함), 구도의 `props_min`개 이상 16개 이하, 중복 없이. 화면·칠판·책에는 글자가 들어가지 않는다 |
 | `lights` | 광원 1~4개. 램프·화면·창문·해·노을빛처럼 빛을 내는 것은 모두 센다. `props`에 있는 사물을 다시 적어도 된다 |
-| `signs` | 그림 속 간판·현수막 글자 0~2개, 각 1~14자(공백·문장부호 포함), 영어 또는 한글. 장소나 행사를 알려 주는 간판·현수막이 자연스러울 때만 넣고, 없으면 `[]` |
+| `signs` | 그림 속 간판·현수막 글자 0~2개, 각 1~14자(공백·문장부호 포함), 영어 또는 한글, 큰따옴표 없이. 장소나 행사를 알려 주는 간판·현수막이 자연스러울 때만 넣고, 없으면 `[]` |
 
 ### 3. 프롬프트 조립
 
@@ -52,7 +52,7 @@ disable-model-invocation: true
 장면 spec을 채점하고 프롬프트 파일을 쓰는 명령이다.
 
 ```bash
-uv run --python 3.12 python -I <skill>/scripts/bori_prompt.py build bori-output/<작업명>/01_<id>.json -o bori-output/<작업명>/01_<id>.txt
+uv run --no-project --python 3.12 python -I <skill>/scripts/bori_prompt.py build bori-output/<작업명>/01_<id>.json -o bori-output/<작업명>/01_<id>.txt
 ```
 
 프롬프트를 쓰지 않고 채점표만 보려면 `build` 대신 `check`를 쓴다. 채점은 위 표의 수치 외에 이것도 본다: 캐릭터 `id` 중복 없음, `signs` 밖 글은 영어(ASCII)만, 금지 낱말(dog·puppy·cat·kitten·hamster·human·person·people·man·woman·boy·girl·child, black outline·3d·photorealistic·realistic·anime·gradient·neon) 없음. 사람 역할은 `neighbors`·`volunteers`·`teammates`처럼 쓴다.
@@ -60,14 +60,14 @@ uv run --python 3.12 python -I <skill>/scripts/bori_prompt.py build bori-output/
 스크립트나 jsonl을 고쳤으면 자체 검사가 `selftest ok`를 내는지 먼저 본다.
 
 ```bash
-uv run --python 3.12 python -I <skill>/scripts/bori_prompt.py --selftest
+uv run --no-project --python 3.12 python -I <skill>/scripts/bori_prompt.py --selftest
 ```
 
 ### 4. 이미지 생성과 확인
 
 사용자가 이미지까지 요청했을 때만, 사용자가 쓰는 이미지 생성 도구와 기본 모델에 `bori-output/<작업명>/01_<id>.txt` 전문을 그대로 넣어 16:9 가로로 만들고 같은 폴더에 `01_<id>.png`로 저장한다. 여러 장은 장마다 따로 만든다.
 
-여러 장이면 결과를 한 장으로 붙여 한 번만 보고 아래를 확인한다. 어긋난 장은 같은 프롬프트로 다시 생성한다. 알려진 캐릭터·마스코트와 닮았으면 그 캐릭터 `id`를 다른 것으로 바꿔 build부터 다시 한다.
+결과를 열어 아래를 확인한다. 여러 장이면 한 장으로 붙여 먼저 보고, 선 결·글자·눈처럼 그 크기에서 판정할 수 없는 항목은 그 장을 원본 크기로 열어 본다. 어긋난 장은 같은 프롬프트로 다시 생성하되 장마다 처음을 포함해 최대 3번까지 한다. 같은 항목이 두 번 연속 어긋나면 spec에서 원인이 되는 말을 고쳐 build부터 하고, 그래도 남은 문제는 결과 보고에 적는다. 알려진 캐릭터·마스코트와 닮았으면 그 캐릭터 `id`를 다른 것으로 바꿔 build부터 다시 한다.
 
 - 외곽선이 순검정이 아니라 짙은 청록 잉크이고, 배경까지 같은 선으로 둘러져 있다.
 - 벽·바닥·하늘 같은 큰 면이 갈색이 아니라 팔레트 색이다.
@@ -77,7 +77,7 @@ uv run --python 3.12 python -I <skill>/scripts/bori_prompt.py --selftest
 
 ## 결과 보고
 
-장면마다 spec 파일, 프롬프트 파일, 채점 점수, 고른 팔레트·구도·캐릭터를 적는다. 이미지를 만들었으면 경로와 위 확인 결과를, 만들지 않았으면 "이미지 생성하지 않음"을 적는다. 프롬프트는 한 개의 `text` 코드블록으로도 보여 준다.
+장면마다 spec 파일, 프롬프트 파일, 채점 점수, 고른 팔레트·구도·캐릭터를 적는다. 이미지를 만들었으면 경로와 위 확인 결과를, 만들지 않았으면 "이미지 생성하지 않음"을 적는다. 이미지를 만들지 않은 한 장짜리 요청이면 프롬프트를 `text` 코드블록으로도 보여 준다.
 
 ## 하지 말 것
 

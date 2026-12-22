@@ -4,9 +4,9 @@
 """akbun-draw-chalkboard가 만든 SVG를 styles/<style>.json 토큰으로 숫자 검수한다.
 
 사용법:
-  uv run --python 3.12 check_style_svg.py --style chalkboard [--caption-left 30] out.svg
-  uv run --python 3.12 check_style_svg.py --style path/to/custom.json out.svg
-  uv run --python 3.12 check_style_svg.py --selftest
+  uv run --no-project --python 3.12 check_style_svg.py --style chalkboard [--caption-left 30] out.svg
+  uv run --no-project --python 3.12 check_style_svg.py --style path/to/custom.json out.svg
+  uv run --no-project --python 3.12 check_style_svg.py --selftest
 
 검사 항목(토큰 키): viewBox(canvas.viewBox), 금지 요소(checks.forbidElements), 팔레트 밖 색(colors·effects의 hex 전부),
 글꼴(typography.fonts 첫 글꼴), stroke-width 범위(checks.strokeWidthRange), 자막 영역 비움과 여유(canvas.captionMarginPx),

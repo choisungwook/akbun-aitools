@@ -20,7 +20,7 @@
     {
       "shot": "object",
       "place": "a small desk in jun's bedroom",
-      "scene": "A big laptop on the desk shows a video call grid; jun sits small beside it with a satisfied face, one finger on the trackpad.",
+      "scene": "A big laptop on the desk shows a video call window with blank tiles; jun sits small beside it with a satisfied face, one finger on the trackpad.",
       "caption": "재택 첫날,\n첫 화상회의",
       "lines": [
         {
@@ -32,7 +32,7 @@
     {
       "shot": "closeup",
       "place": "a small desk in jun's bedroom",
-      "scene": "Close-up of jun leaning back proudly with arms crossed, a tiny sparkle beside his head.",
+      "scene": "Close-up of jun leaning back proudly with arms crossed and a small satisfied smile.",
       "lines": [
         {
           "who": "jun",
@@ -72,7 +72,7 @@
     {
       "shot": "reaction",
       "place": "a small desk in jun's bedroom",
-      "scene": "Jun jolts upright in the chair, staring at the laptop, burst lines around him.",
+      "scene": "Jun jolts upright in the chair, staring at the laptop with one sweat drop.",
       "lines": [
         {
           "who": "boss",

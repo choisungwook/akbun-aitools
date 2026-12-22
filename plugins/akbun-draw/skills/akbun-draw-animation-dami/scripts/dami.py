@@ -18,8 +18,11 @@ import sys
 from pathlib import Path
 
 REF = Path(__file__).resolve().parent.parent / "references"
+sys.path.insert(0, str(REF.parent.parent / "akbun-draw-template-cartoon" / "scripts"))
+from cartoon_prompt import color_word  # noqa: E402
 BANNED_STYLE = r"\b(outlines?|line ?art|3d|photorealistic|realistic|anime|chibi|neon|cel[- ]shaded)\b"
 BANNED_TEXT_PROPS = r"\b(signs?|signboards?|labels?|posters?|banners?|menus?|newspapers?|texts?|letters?|words?|numbers?|captions?)\b"
+RED = r"(?i)\b(red|crimson|scarlet)\b"
 CAPTION_CHARS = re.compile(r"^[가-힣 ,.!?…·0-9]+$")
 PICKED = ("gender", "age", "height", "build", "face", "skin")  # 참고 배역과 비교하는 고르는 특징
 W, H, FPS, FADE = 1080, 1920, 30, 3
@@ -45,8 +48,8 @@ def cast_rows(c, traits, refs):
          "traits.jsonl의 gender·age·height·build·face·skin·color 값만: " + str({k: c.get(k) for k in traits})),
         ("hair", 2 <= words(c.get("hair", "")) <= 12, "hair 영어 2~12단어"),
         ("outfit", 3 <= words(c.get("outfit", "")) <= 14, "outfit 영어 3~14단어"),
-        ("no red", not re.search(r"\b(red|crimson|scarlet)\b", free, re.I) and free.isascii(), "hair·outfit은 영어, 붉은색 금지(붉은색은 accent 전용)"),
-        ("no banned style", not re.search(BANNED_STYLE, free, re.I), "hair·outfit에 outline·line art·3d·realistic·anime·chibi·neon 금지"),
+        ("no red", not re.search(RED, free) and free.isascii(), "hair·outfit은 영어, 붉은색 금지(붉은색은 accent 전용)"),
+        ("no banned style", not (bad := re.search(BANNED_STYLE, free, re.I)), f"걸린 말 {bad[0] if bad else '없음'}. hair·outfit에 outline·line art·3d·realistic·anime·chibi·neon 금지"),
         ("new face", not same, f"참고 배역과 gender·age·height·build·face·skin 중 2개 이상 달라야 함: {same}"),
     ]
 
@@ -61,6 +64,8 @@ def shot_rows(s, pal, cam, cast_ids, names):
     poses = s.get("poses", [])
     text = " ".join([s.get("scene", ""), s.get("setting", ""), s.get("accent", "")] + poses
                     + [x.get("action", "") for x in cs] + s.get("props", []))
+    dull = re.sub(RED, "", s.get("accent", ""))
+    hue = color_word(dull) or next(iter(re.findall(r"(?i)\b(?:black|white|gr[ae]y)\b(?! (?:board|tea))", dull)), None)
     return [
         ("palette", s.get("palette") in pal, f"palettes.jsonl id: {sorted(pal)}"),
         ("camera", c is not None, f"cameras.jsonl id: {sorted(cam)}"),
@@ -72,7 +77,11 @@ def shot_rows(s, pal, cam, cast_ids, names):
         ("props", 2 <= len(set(s.get("props", []))) == len(s.get("props", [])) <= 10, "소품 2~10개, 중복 없이"),
         ("no text props", not re.search(BANNED_TEXT_PROPS, " ".join(s.get("props", []) + [s.get("accent", "")]), re.I),
          "글자가 보이는 소품(sign·label·poster·banner·menu·newspaper·text·letter·word·number·caption) 금지"),
-        ("accent", 1 <= words(s.get("accent", "")) <= 6, "붉은 물체 하나, 영어 1~6단어"),
+        ("accent", 1 <= words(s.get("accent", "")) <= 6 and not hue,
+         f"붉은 물체 하나, 영어 1~6단어, red 말고 다른 색 이름 없이: {hue or '없음'}"),
+        ("one red object", not re.search(RED, " ".join(s.get("props", [])))
+         and s.get("accent", "").lower() not in [x.lower() for x in s.get("props", [])],
+         "붉은 물체는 accent 하나뿐: props에 붉은색을 쓰거나 accent를 되풀이하지 않는다"),
         ("seconds", 2.5 <= s.get("seconds", 0) <= 4.5, f"{s.get('seconds')}초, 2.5~4.5(경계 포함)"),
         ("caption", 1 <= len(cap) <= 2 and all(2 <= len(x) <= 16 and CAPTION_CHARS.match(x) for x in cap),
          f"자막 1~2줄, 줄마다 2~16자(공백·문장부호 포함), 한글·숫자·공백·, . ! ? … ·만(따옴표 금지): {cap}"),
@@ -80,7 +89,7 @@ def shot_rows(s, pal, cam, cast_ids, names):
         ("english", text.isascii(), "모델이 쓴 영어 칸은 ASCII만"),
         ("no ids in english", not re.search(r"(?<![\w-])(" + "|".join(map(re.escape, names)) + r")(?![\w-])", text, re.I),
          "scene·action·poses·accent에 id 대신 생김새나 역할(the woman in the mustard cardigan)"),
-        ("no banned style", not re.search(BANNED_STYLE, text, re.I), "outline·line art·3d·realistic·anime·chibi·neon 금지"),
+        ("no banned style", not (bad := re.search(BANNED_STYLE, text, re.I)), f"걸린 말 {bad[0] if bad else '없음'}. outline·line art·3d·realistic·anime·chibi·neon 금지"),
     ]
 
 
@@ -121,6 +130,12 @@ def describe(c):
             f"{c['hair']}, wearing {c['outfit']} mainly in {t['color']}")
 
 
+def hands(c):
+    """손만 나오는 컷의 묘사. 얼굴·머리·체형을 적으면 이미지 모델이 얼굴까지 그린다."""
+    t = {k: v["options"][c[k]] for k, v in load("traits.jsonl").items()}
+    return f"the hands of a {t['gender']} with {t['skin']} skin, the sleeves of {c['outfit']} mainly in {t['color']}"
+
+
 def sheet_prompt(c):
     style = load("style.jsonl")
     rules = " ".join(style[k]["prompt"] for k in STYLE_SHEET)
@@ -142,18 +157,20 @@ def prompt(s, cast):
     style, pal, cam = (load(n) for n in ("style.jsonl", "palettes.jsonl", "cameras.jsonl"))
     p, c = pal[s["palette"]], cam[s["camera"]]
     near = {"passing-foreground": ", standing closest to the camera and cut off by the frame edge",
-            "close-detail": ", seen only as hands and sleeves"}.get(s["camera"], "")
-    who = " ".join(f"{i}. {describe(cast[x['id']])}{near if i == 1 else ''}, {x['action']}."
+            "close-detail": ", no face or head in frame"}.get(s["camera"], "")
+    show = hands if s["camera"] == "close-detail" else describe
+    who = " ".join(f"{i}. {show(cast[x['id']])}{near if i == 1 else ''}, {x['action'].rstrip('. ')}."
                    for i, x in enumerate(s["characters"], 1))
     rules = " ".join(style[k]["prompt"].format(ambient=p["ambient"], warm=p["warm"], accent=s["accent"])
-                     for k in style if k != "medium")
+                     for k in style if k != "medium" and not (s["camera"] == "close-detail" and k in ("figures", "depth")))
     colors = "; ".join(f"{k} {v}" for k, v in p["colors"].items())
     return "\n\n".join([
         style["medium"]["prompt"],
         f"CAMERA: {c['prompt']}",
-        f"SCENE: {s['scene']} Setting: {s['setting'].rstrip('.')}.",
+        f"SCENE: {s['scene'].rstrip('. ')}. Setting: {s['setting'].rstrip('. ')}.",
         f"CHARACTERS ({len(s['characters'])}): {who} The attached character sheet images show these people in the same "
-        "order; match each one's face, hair, body shape and clothes exactly.",
+        "order; " + ("match the skin tone and the sleeves exactly." if s["camera"] == "close-detail"
+                      else "match each one's face, hair, body shape and clothes exactly."),
         f"PROPS: {', '.join(s['props'])}.",
         f"COLOR PALETTE: build the whole image mainly from these colors: {colors}.",
         f"STYLE: {rules}",
@@ -164,9 +181,9 @@ def prompt(s, cast):
 
 def caption_prompt(s):
     """자막도 폰트로 얹지 않고 이미지 모델이 흰 종이 위에 손으로 쓴 글씨로 그린다."""
-    lines = " / ".join(s["caption"])
+    lines = " and ".join(f'line {i} "{x}"' for i, x in enumerate(s["caption"], 1))
     return ("A plain pure white background, landscape 16:9, with only a short Korean narration hand-lettered in the center: "
-            f'"{lines}" (a " / " marks a line break; write each part on its own centered line). '
+            f"{lines}, each line centered on its own row. "
             "Lettering: quiet, thin, even handwritten strokes in soft charcoal #1A1A1A, modest size so the text block spans "
             "about half the image width, generous line spacing. Spell every character exactly as given inside the quotes. "
             "DO NOT: no other words, no drawings, no frame, no texture, no shadow, no watermark.")
@@ -175,7 +192,7 @@ def caption_prompt(s):
 def pose_prompt(name, pose):
     return (f"Edit the first attached image ({name}.png). Keep everything identical: painting style, colors, lighting, "
             "camera framing, background, props and every character's face, body and clothes (the other attached images are "
-            f"their character sheets). Change only the pose to this: {pose} Square 1:1, no written words.")
+            f"their character sheets). Change only the pose to this: {pose.rstrip('. ')}. Square 1:1, no written words.")
 
 
 def keys(name, s):
@@ -247,6 +264,9 @@ def render(story, root, out):
     from PIL import Image
     if not shutil.which("ffmpeg"):
         sys.exit("ffmpeg가 없습니다. 설치한 뒤 다시 실행하세요(macOS: brew install ffmpeg).")
+    want_png = [f"{k}.png" for name, s in zip(shot_names(story), story["shots"]) for k in keys(name, s) + [f"{name}_caption"]]
+    if lost := [n for n in want_png if not (root / n).is_file()]:
+        sys.exit(f"그림이 없습니다. order.txt 순서로 먼저 만드세요: {', '.join(lost)}")
     out.parent.mkdir(parents=True, exist_ok=True)
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
                             "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", str(out)],
@@ -300,7 +320,10 @@ def selftest():
     two = {"p-commuter": lead, "p-friend": dict(lead, id="p-friend")}
     fg = prompt(dict(shot, camera="passing-foreground", characters=[{"id": "p-friend", "action": "walks past slowly"}, shot["characters"][0]]), two)
     assert fg.count("cut off by the frame edge") == 2
-    assert "hands and sleeves" in prompt(dict(shot, camera="close-detail"), cast)
+    close = prompt(dict(shot, camera="close-detail"), cast)
+    assert "the hands of a man" in close and "messy fringe" not in close and "match each one's face" not in close and "no face or head" in close
+    assert {"one red object", "accent"} <= fails(dict(good, shots=[dict(shot, props=["a red bicycle", "street lamp"], accent="a blue umbrella"), walk]))
+    assert "accent" in fails(dict(good, shots=[dict(shot, accent="a red mug with a long bent handle"), walk])) and "accent" in fails(dict(good, shots=[dict(shot, accent="a black umbrella"), walk]))
     assert ".." not in prompt(dict(shot, setting="a stop at 5 a.m."), cast)
     assert "plain pale haze background" in sheet_prompt(lead) and "COLOR PALETTE" not in sheet_prompt(lead)
     assert keys("02_walk", walk) == ["02_walk", "02_walk_2", "02_walk_3"]
@@ -314,7 +337,7 @@ def selftest():
     assert sh.index("cast_p-commuter.txt") < sh.index("01_late-bus.txt") < sh.index("02_walk_2.txt")
     assert "02_walk_2.txt -> 02_walk_2.png | 1:1 | 편집: 02_walk.png | 참조: cast_p-commuter.png" in sh and sh.count("## ") == 3
     assert sh.index("01_late-bus_caption.txt") < sh.index("01_late-bus.txt") and "01_late-bus_caption.png | 16:9\n" in sh
-    assert '"막차는 이미 / 떠난 뒤였습니다…"' in caption_prompt(shot) and "#1A1A1A" in caption_prompt(shot)
+    assert 'line 1 "막차는 이미" and line 2 "떠난 뒤였습니다…"' in caption_prompt(shot) and "#1A1A1A" in caption_prompt(shot)
     assert "Change only the pose to this: The tall man" in pose_prompt("02_walk", walk["poses"][0])
     # 실패해야 하는 것
     assert "new face" in fails(dict(good, cast=[dict(lead, gender="woman", age="twenties", height="tall", build="thin", face="heart", skin="light")]))

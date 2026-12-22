@@ -7,9 +7,9 @@
 코드 줄(문법 색·좌표)은 akbun-draw-code-window-lilac의 code_svg.py(night 테마)가 만든다. 이 스크립트는 창 틀, 강조 블록,
 아키텍처 패널(노드·묶음·연결선), 포인터 화살표를 그리고 spec을 검사한다. 좌표는 모두 code_svg.py가 낸 줄 좌표로 계산한다.
 
-  uv run --python 3.12 codeblock_svg.py spec.json out.svg
-  uv run --python 3.12 codeblock_svg.py spec.json out.svg --png out.png   # chromium이 있으면 PNG도
-  uv run --python 3.12 codeblock_svg.py --selftest
+  uv run --no-project --python 3.12 codeblock_svg.py spec.json out.svg
+  uv run --no-project --python 3.12 codeblock_svg.py spec.json out.svg --png out.png   # chromium이 있으면 PNG도
+  uv run --no-project --python 3.12 codeblock_svg.py --selftest
 """
 import argparse
 import importlib.util
@@ -116,6 +116,12 @@ def check(spec, lines):
     if any("to" in f for f in focus):
       errs.append("focus to는 diagram이 있을 때만 쓴다(코드만 그릴 때는 lines만)")
     return errs
+  for i, n in enumerate(d["nodes"], 1):
+    need = ("id", "x", "y", "w") + (() if n.get("kind") == "cube" else ("h",))
+    if lost := [k for k in need if k not in n]:
+      errs.append(f"{i}번째 노드 {n.get('id', '')}: {', '.join(lost)}가 없다")
+  if errs:
+    return errs
   W, H = d["width"], d["height"]
   ids = [n["id"] for n in d["nodes"]]
   if len(ids) != len(set(ids)):
@@ -170,7 +176,7 @@ def render(spec, code):
   size = spec["code"].get("size") or (24 if len(code.rstrip("\n").split("\n")) > 18 else 28)
   d = spec.get("diagram")
   if d:
-    d.setdefault("height", max(bottom(n) for n in d["nodes"]) + 40)
+    d.setdefault("height", max(n.get("y", 0) + n.get("w" if n.get("kind") == "cube" else "h", 0) for n in d["nodes"]) + 40)
   focus = spec.get("focus", [])
   # 패널이 없으면 여백·제목을 줄여 코드 창이 그림의 주인공이 되게 한다
   pad, tsize = (PAD, TITLE) if d else (PAD_SOLO, TITLE_SOLO)
@@ -328,9 +334,10 @@ def render(spec, code):
 
 def to_png(svg_path, png_path, size):
   chrome = os.environ.get("CHROME") or next((p for p in ("/opt/pw-browsers/chromium/chrome-linux/chrome", shutil.which("chromium"),
-                                                         shutil.which("google-chrome"), shutil.which("chromium-browser")) if p and Path(p).exists()), None)
+                                                         shutil.which("google-chrome"), shutil.which("chromium-browser"),
+                                                         "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome") if p and Path(p).exists()), None)
   if not chrome:
-    print("PNG 건너뜀: chromium을 못 찾음(CHROME 환경변수로 경로 지정)")
+    print("PNG 건너뜀: Chrome·Chromium을 못 찾음(CHROME 환경변수로 경로 지정)")
     return
   with tempfile.TemporaryDirectory() as tmp:
     html = Path(tmp) / "page.html"
@@ -417,7 +424,10 @@ if __name__ == "__main__":
     parser.error("spec.json과 출력 svg 경로가 필요함")
   spec_path = Path(args.spec)
   spec = json.loads(spec_path.read_text())
-  code = (spec_path.parent / spec["code"]["file"]).read_text()
+  code_path = spec_path.parent / spec["code"]["file"]
+  if not code_path.is_file():
+    sys.exit(f"spec 오류:\ncode.file을 찾을 수 없다: {code_path}")
+  code = code_path.read_text()
   if args.code_only:
     spec.pop("diagram", None)
     spec["focus"] = [{k: v for k, v in f.items() if k in ("lines",)} for f in spec.get("focus", [])]

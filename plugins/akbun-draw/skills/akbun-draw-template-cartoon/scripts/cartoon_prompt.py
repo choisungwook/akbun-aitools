@@ -26,7 +26,19 @@ TEMPLATES = {  # 컷 수 → 한 장의 비율과 배치. per_panel이면 컷마
     "youtube": {n: ("square 1:1", None) for n in range(2, 11)},
 }
 MAX_CHARS, MAX_LINES, MAX_SFX = 12, 2, 6  # 대사 한 줄 글자 수(공백·문장부호 포함), 말풍선 줄 수, 효과음 글자 수
-BANNED = re.compile(r"(?i)\b(font|typeface|typography)\b")  # 글씨체는 폰트 이름이 아니라 획 모양으로 묘사한다
+BANNED = re.compile(r"(?i)\b(fonts?|typefaces?|typography)\b")  # 글씨체는 폰트 이름이 아니라 획 모양으로 묘사한다
+ARTICLE = re.compile(r"(?i)^(an?|the)\s+")
+# 팔레트가 색을 정하는 그림체에서 spec이 다른 색을 부르지 못하게 막는 말. 흰색·검정·회색은 종이와 잉크로 그리므로 뺀다.
+COLOR_WORDS = re.compile(r"(?i)\b(red|orange|yellow|green|blue|navy|purple|violet|pink|teal|turquoise|brown|beige|golden|crimson|scarlet|maroon|mustard|burgundy|mint|indigo|lavender)\b(?!-)")
+# 색이 아니라 사물 이름인 말
+COLOR_NOUNS = re.compile(r"(?i)\b(red beans?|green (teas?|onions?|beans?)|brown rice|blue cheese|mint (leaf|leaves|tea)|mustard (jar|seeds?)|orange (juice|slices?|peels?|trees?)|"
+                         r"(an|peeled|ripe|sliced|half an) oranges?(?=$|[,.]| (on|with|in|and|that|beside)\b))")
+
+
+def color_word(text):
+    """글에 든 색 이름 하나. 없으면 None. 사물 이름(red bean, a peeled orange)은 세지 않는다."""
+    m = COLOR_WORDS.search(COLOR_NOUNS.sub("", text))
+    return m and m[0]
 ASPECT = re.compile(r"(?i)\s*(single[- ]panel\s*|,?\s*(landscape|portrait|square)\s+\d+:\d+)")
 NO_FACE_TICKS = "no short straight tick, motion, surprise or emphasis lines around a face or head, even if the art style allows comic marks; marks drawn on the cheeks stay."
 LETTERING = ("LETTERING: every letter is hand-lettered as part of the artwork, drawn with the same pen and medium as the lines "
@@ -35,10 +47,16 @@ LETTERING = ("LETTERING: every letter is hand-lettered as part of the artwork, d
              "Do not add any other words, letters, captions, signatures or watermarks anywhere.")
 
 
-def composition(*skip):
-    """구도 규칙 문장. 말풍선이 없는 그림은 composition("bubble")로 뺀다."""
+def quote(text):
+    """그림에 쓸 글자. 줄바꿈을 기호로 넘기면 그 기호까지 그리므로 줄마다 따로 인용한다."""
+    rows = text.split("\n")
+    return f'"{text}"' if len(rows) == 1 else "two lines, " + ", ".join(f'line {i} "{r}"' for i, r in enumerate(rows, 1))
+
+
+def composition(*skip, scope=""):
+    """구도 규칙 문장. 말풍선이 없는 그림은 composition("bubble")로 뺀다. 여러 컷이 한 장이면 scope로 적용 단위를 밝힌다."""
     rows = [json.loads(ln) for ln in (Path(__file__).resolve().parents[1] / "references" / "composition.jsonl").read_text().splitlines() if ln.strip()]
-    return "COMPOSITION: " + " ".join(r["prompt"] for r in rows if r["id"] not in skip)
+    return f"COMPOSITION{scope}: " + " ".join(r["prompt"] for r in rows if r["id"] not in skip)
 
 
 def style_parts(spec):
@@ -100,25 +118,33 @@ def check(spec):
             out.append(f"{i}번 컷 sfx는 한 줄 {MAX_SFX}자 이하")
     cams = [p.get("camera") for p in panels]
     cam_errs = [f"{i}번 컷 {e}" for i, p in enumerate(panels, 1) if (e := bad_camera(p.get("camera"), sum(
-        bool(re.search(rf"\b{re.escape(str(n))}\b", p.get("scene", ""))) or any(ln.get("who") == n for ln in p.get("lines", [])) for n in names)))]
+        bool(re.search(rf"(?i)\b{re.escape(str(n))}\b", p.get("scene", ""))) or any(ln.get("who") == n for ln in p.get("lines", [])) for n in names)))]
     out += cam_errs
     if not cam_errs and any(cams[i] == cams[i + 1] == cams[i + 2] for i in range(len(cams) - 2)):
         out.append("같은 camera를 3컷 연달아 쓰지 않는다")
     if not cam_errs and len(cams) >= 4 and len(set(cams)) < 3:
         out.append("4컷 이상이면 camera를 3종류 이상 쓴다")
     english = " ".join([style] + [c.get("look", "") for c in cast] + [p.get("scene", "") for p in panels])
+    if not english.isascii():
+        out.append("style_text·cast.look·scene은 영어(ASCII)만")
     if BANNED.search(english):
         out.append("폰트 이름·font·typeface를 쓰지 않는다. 글씨는 LETTERING 문장이 획 모양으로 정한다")
     return out
 
 
+def seen(p, cast):
+    """이 컷에 나오는 캐릭터 이름: scene에 이름이 있거나 대사를 말하는 캐릭터."""
+    text = p["scene"] + " " + " ".join(ln["who"] for ln in p.get("lines", []))
+    return [c["name"] for c in cast if re.search(rf"(?i)\b{re.escape(c['name'])}\b", text)]
+
+
 def panel_text(i, p, cast, camera=True):
     look = {c["name"]: c["look"] for c in cast}
     bubbles = " ".join(f'A hand-drawn speech bubble near the top of the panel with its tail pointing to the {ln["who"]}, '
-                       f'containing exactly: "{ln["text"].replace(chr(10), " / ")}"' + (" (two lines, break at /)." if "\n" in ln["text"] else ".")
+                       f"containing exactly: {quote(ln['text'])}."
                        for ln in p.get("lines", []))
     sfx = f' A sound effect written large without a bubble: "{p["sfx"]}".' if p.get("sfx") else ""
-    who = " ".join(f"The {n} is {look[n]}." for n in look if re.search(rf"\b{re.escape(n)}\b", p["scene"] + " ".join(ln["who"] for ln in p.get("lines", []))))
+    who = " ".join(f"The {n} is {look[n]}." for n in seen(p, cast))
     return f"PANEL {i}: small hand-drawn number \"{i}\" in a circle at the top-left corner. {CAMERAS[p['camera']] + ' ' if camera else ''}{p['scene']} {who} {bubbles or 'No speech bubble.'}{sfx}"
 
 
@@ -127,14 +153,18 @@ def prompts(spec):
     style, _ = style_parts(spec)
     cast = "CHARACTERS (identical in every panel, same species, colors, outfit and proportions): " + " ".join(
         f"The {c['name']} is {c['look']}." for c in spec["cast"])
-    head = [f"STYLE: {style}", cast]
-    tail = [composition(), LETTERING, "Leave the top quarter of each panel calm so the speech bubbles do not cover faces.", f"DO NOT: {NO_FACE_TICKS}"]
+    style = f"STYLE: {style}"
+    scope = " (apply to each panel separately; every panel keeps the camera given in its own Camera line)" if t[1] else ""
+    calm = "Leave the top quarter of each panel calm so the speech bubbles do not cover faces, except where a close camera fills the panel."
+    tail = [composition(scope=scope), LETTERING, calm, f"DO NOT: {NO_FACE_TICKS}"]
     if t[1]:
         frame = f"FORMAT: one comic page, {t[0]}, with {t[1]}. Thin hand-drawn panel borders with even white gutters."
-        return [("cartoon", "\n\n".join([frame] + head + [panel_text(i, p, spec["cast"]) for i, p in enumerate(spec["panels"], 1)] + tail))]
+        return [("cartoon", "\n\n".join([frame, style, cast] + [panel_text(i, p, spec["cast"]) for i, p in enumerate(spec["panels"], 1)] + tail))]
     n = len(spec["panels"])
     return [(f"cartoon_{i:02}", "\n\n".join(
-        [f"FORMAT: comic panel {i} of {n}, {t[0]}, one panel filling the image with a thin hand-drawn border."] + framing(p["camera"]) + head
+        [f"FORMAT: comic panel {i} of {n}, {t[0]}, one panel filling the image with a thin hand-drawn border."] + framing(p["camera"])
+        + [style, "CHARACTERS: draw only " + (" and ".join(f"the {x}" for x in seen(p, spec["cast"])) or "what the panel describes, no characters")
+           + ", nobody else; each looks identical in every panel of the comic."]
         + [panel_text(i, p, spec["cast"], camera=False)] + tail)) for i, p in enumerate(spec["panels"], 1)]
 
 
@@ -148,10 +178,15 @@ def selftest():
     assert check(good) == [], check(good)
     (name, p), = prompts(good)
     assert name == "cartoon" and "portrait 2:3" in p and "16:9" not in p and "Single-panel" not in p and "{" not in p
-    assert p.count("mustard knit vest") >= 2 and '"아직... / 10분 남았대"' in p and 'number "4"' in p
+    assert p.count("mustard knit vest") >= 2 and 'line 1 "아직...", line 2 "10분 남았대"' in p and 'number "4"' in p
     ig = prompts(dict(good, template="instagram"))
     assert [n for n, _ in ig] == [f"cartoon_0{i}" for i in range(1, 5)] and "portrait 4:5" in ig[0][1]
-    assert "COMPOSITION:" in p and "Camera: low angle" in p and "bubble" not in composition("bubble").lower() and "bird's-eye" in framing("top")[0] and framing(None) == []
+    solo = json.loads(json.dumps(dict(good, template="instagram")))
+    solo["panels"][1] = {"scene": "Otter checks a wristwatch with a blank face.", "camera": "close", "lines": []}
+    one = prompts(solo)[1][1]
+    assert "draw only the otter, nobody else" in one and "denim" not in one and "mustard" in one
+    assert "영어" in " ".join(check(dict(good, panels=[dict(q, scene="수달이 버스 정류장에서 버스를 한참 기다리고 있다") for q in good["panels"]])))
+    assert "COMPOSITION (apply to each panel" in p and "COMPOSITION:" in ig[0][1] and "Camera: low angle" in p and "bubble" not in composition("bubble").lower() and "bird's-eye" in framing("top")[0] and framing(None) == []
     agent = (SKILLS.parent / "agents" / "akbun-draw-review-loupe.md").read_text()
     assert all(f"`{json.loads(ln)['id']}`" in agent for ln in (SKILLS / "akbun-draw-template-cartoon/references/composition.jsonl").read_text().splitlines()), "리뷰 agent가 구도 규칙을 모두 판정"
     assert NO_FACE_TICKS in p and all(NO_FACE_TICKS in t for _, t in ig)

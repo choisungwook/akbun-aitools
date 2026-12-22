@@ -212,12 +212,14 @@ def render(spec_path, out, stills=None):
   base = spec_path.parent
   size = spec.get("size", [1920, 1080])
   fps = spec.get("fps", 24)
-  dps = spec.get("drawings_per_second", 12)
+  dps = spec.get("drawings_per_second") or (15 if fps == 30 else 12)
   background = "transparent" if out.suffix == ".mov" else spec.get("background", "#FEFEFE")
   font_dirs = [str(base / Path(d).expanduser()) for d in spec.get("font_dirs", [])]
   grain = grain_map(size, spec["grain"]) if spec.get("grain") else None
   if fps % dps:
-    raise ValueError(f"fps({fps})는 drawings_per_second({dps})의 배수여야 그림 한 장이 같은 프레임 수로 유지됨")
+    sys.exit(f"fps({fps})는 drawings_per_second({dps})의 배수여야 한다. 24fps로 렌더하거나 drawings_per_second를 바꾼다")
+  if lost := [p["svg"] for s in spec["scenes"] for p in s["poses"] if not (base / p["svg"]).is_file()]:
+    sys.exit(f"SVG 파일이 없습니다: {', '.join(lost)}")
   hold = fps // dps
 
   encoder = subprocess.Popen(encoder_args(Path(out), size, fps), stdin=subprocess.PIPE)

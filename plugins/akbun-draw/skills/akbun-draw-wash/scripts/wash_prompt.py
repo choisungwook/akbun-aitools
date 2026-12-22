@@ -12,12 +12,13 @@ from pathlib import Path
 REF = Path(__file__).resolve().parent.parent / "references"
 sys.path.insert(0, str(REF.parent.parent / "akbun-draw-template-cartoon" / "scripts"))
 sys.path.insert(0, str(REF.parent.parent / "akbun-draw-camera" / "scripts"))
-from camera_prompt import bad_camera, framing  # noqa: E402
+from camera_prompt import PLAIN_GROUND, bad_camera, framing  # noqa: E402
 from cartoon_prompt import composition  # noqa: E402
 
+CAMERAS = PLAIN_GROUND - {"extreme-close"}  # 화면을 채우는 샷은 종이 60% 여백과 부딪혀 뺀다
 # 모델이 쓴 글에 나오면 안 되는 말. 알려진 캐릭터와 닮을 수 있는 종·털 묘사, 사람, 스타일을 깨는 표현.
 BANNED_BEINGS = (r"\b(dogs?|pupp(y|ies)|poodles?|sheepdogs?|cats?|kittens?|humans?|person|people|man|men|"
-                 r"woman|women|boys?|girls?|child(ren)?|fluffy|white fur)\b")
+                 r"woman|women|boys?|girls?|child(ren)?|passengers?|customers?|fluffy|white fur)\b")
 BANNED_STYLE = r"\b(3d|photorealistic|realistic|anime|chibi|gradients?|neon|vector|cel[- ]shad\w*)\b"
 DONT = ("DO NOT: no photorealism, no 3D, no anime or chibi proportions, no clean vector lines, no hard cel shading, "
         "no filled background, no humans, no dogs, no cats, no white fluffy animals, no existing mascots or known "
@@ -52,10 +53,10 @@ def common_rows(spec, cast, text):
          f"characters.jsonl id만, 중복 없이: {ids}"),
         ("actions", bool(cast) and all(len(x.get("action", "").split()) >= 3 for x in cast), "캐릭터마다 action 3단어 이상"),
         ("english", text.isascii(), "모델이 쓴 영어 글은 ASCII만"),
-        ("no banned beings", not re.search(BANNED_BEINGS, text, re.I),
-         "dog·puppy·poodle·sheepdog·cat·kitten·human·person·people·man·woman·boy·girl·child·fluffy·white fur 금지"),
-        ("no banned style", not re.search(BANNED_STYLE, text, re.I),
-         "3d·photorealistic·realistic·anime·chibi·gradient·neon·vector·cel shading 금지"),
+        ("no banned beings", not (bad := re.search(BANNED_BEINGS, text, re.I)),
+         f"걸린 말 {bad[0] if bad else '없음'}. dog·puppy·poodle·sheepdog·cat·kitten·human·person·people·man·woman·boy·girl·child·passenger·customer·fluffy·white fur 금지"),
+        ("no banned style", not (bad := re.search(BANNED_STYLE, text, re.I)),
+         f"걸린 말 {bad[0] if bad else '없음'}. 3d·photorealistic·realistic·anime·chibi·gradient·neon·vector·cel shading 금지"),
     ]
 
 
@@ -64,9 +65,10 @@ def check(spec):
     cast, props = spec.get("characters", []), spec.get("props", [])
     text = " ".join([spec.get("scene", ""), spec.get("setting", "")] + [c.get("action", "") for c in cast] + props)
     words = len(spec.get("scene", "").split())
+    cam = bad_camera(spec["camera"], len(cast), CAMERAS) if "camera" in spec else None
     return common_rows(spec, cast, text) + [
         ("character count", 1 <= len(cast) <= 4, f"{len(cast)}명, 1~4명(경계 포함)"),
-        ("camera", "camera" not in spec or not bad_camera(spec["camera"], len(cast)), str(bad_camera(spec.get("camera"), len(cast)))),
+        ("camera", not cam, str(cam)),
         ("scene length", 6 <= words <= 40, f"scene {words}단어, 6~40단어(공백으로 나눈 수)"),
         ("props", len(set(props)) == len(props) <= 6, f"소품 {len(props)}개, 0~6개, 중복 없이"),
     ]
@@ -119,6 +121,9 @@ def run(argv, check, build, selftest):
 
 
 def selftest():
+    for f in sorted((REF / "example").glob("*.json")):
+        spec = json.loads(f.read_text())
+        assert score(check(spec)) == 100 and f.with_suffix(".txt").read_text().strip() == build(spec), f"{f.name}: 예시 txt를 다시 build 하세요"
     good = {"palette": "paper-wash", "scene": "A tortoise waters balcony plants at dawn while a crow waits for the watering can.",
             "setting": "a narrow apartment balcony", "props": ["a dented watering can", "three clay pots"],
             "characters": [{"id": "tortoise", "action": "tips a watering can slowly"},
@@ -133,6 +138,7 @@ def selftest():
     assert score(check(dict(good, scene=good["scene"] + " Drawn photorealistic."))) < 100
     assert score(check(dict(good, scene="A catalog of category mistakes is read aloud by the otter."))) == 100
     assert "FRAMING" in build(dict(good, camera="close")) and score(check(dict(good, camera=["x"]))) < 100
+    assert score(check(dict(good, camera="wide"))) < 100 and score(check(dict(good, camera="extreme-close"))) < 100
     assert score(check(dict(good, camera="tilt", characters=good["characters"][:1]))) < 100
     print("selftest ok")
 

@@ -50,22 +50,22 @@ disable-model-invocation: true
 spec을 채점하고 프롬프트 파일을 쓰는 명령이다. `<skill>`은 이 `SKILL.md`가 있는 디렉터리다. 100점이 아니면 프롬프트를 쓰지 않고 FAIL 항목을 보여 준다. 고쳐서 다시 돌린다.
 
 ```bash
-uv run --python 3.12 python -I <skill>/scripts/gaon_prompt.py build gaon-output/<작업명>/01_<id>.json -o gaon-output/<작업명>/01_<id>.txt
+uv run --no-project --python 3.12 python -I <skill>/scripts/gaon_prompt.py build gaon-output/<작업명>/01_<id>.json -o gaon-output/<작업명>/01_<id>.txt
 ```
 
-채점표만 보려면 `build` 대신 `check`를 쓴다. 채점은 위 표의 수치 외에 이것도 본다: 키마다 형식(문자열·문자열 목록·객체 목록)이 맞을 것(틀리면 0점), 모델이 쓴 글은 영어(ASCII)만, 금지 낱말이 없을 것. 금지 낱말의 전체 목록은 스크립트 위쪽 `BANNED_FACE`(얼굴: face·eyes·nose·mouth·lips·smile·grin·frown·expression), `BANNED_STYLE`(스타일을 깨는 말: 3d·photo·realistic·anime·cartoon·gradient·neon·shading·shadow·glossy·watercolor·bold·thick·hatch·crosshatch·perspective·isometric·vanishing), `BANNED_TEXT`(글자를 부르는 말: text·letter·lettering·word·written·logo·says·number·digit·caption·label, 큰따옴표, 낱말 밖의 작은따옴표), `BANNED_LAYOUT`(배치: left·right·foreground·background·center·middle·corner·top·bottom)이다. 낱말 단위로 찾고 하이픈으로 이은 말은 한 낱말이라 signal·top-down·baker's는 걸리지 않는다. 간판·포스터는 글자 없이 비워 둔다.
+채점표만 보려면 `build` 대신 `check`를 쓴다. 채점은 위 표의 수치 외에 이것도 본다: 키마다 형식(문자열·문자열 목록·객체 목록)이 맞을 것(틀리면 0점), 모델이 쓴 글은 영어(ASCII)만, 금지 낱말이 없을 것. 금지 낱말의 전체 목록은 스크립트 위쪽 `BANNED_FACE`(얼굴: face·eyes·nose·mouth·lips·smile·grin·frown·expression), `BANNED_STYLE`(스타일을 깨는 말: 3d·photo·realistic·anime·cartoon·gradient·neon·shading·shadow·glossy·watercolor·bold·thick·hatch·crosshatch·perspective·isometric·vanishing), `BANNED_TEXT`(글자를 부르는 말: text·letter·lettering·word·written·logo·says·number·digit·caption·label, 큰따옴표, 낱말 밖의 작은따옴표), `BANNED_LAYOUT`(배치 구절: foreground·background, on the left·in the corner·at the top. top hat·corner shop 같은 사물 이름은 된다)이다. 낱말 단위로 찾고 하이픈으로 이은 말은 한 낱말이라 signal·top-down·baker's는 걸리지 않는다. 간판·포스터는 글자 없이 비워 둔다.
 
 스크립트나 jsonl을 고쳤으면 자체 검사가 `selftest ok`를 내는지 먼저 본다.
 
 ```bash
-uv run --python 3.12 python -I <skill>/scripts/gaon_prompt.py --selftest
+uv run --no-project --python 3.12 python -I <skill>/scripts/gaon_prompt.py --selftest
 ```
 
 ### 3. 이미지 생성과 확인
 
 사용자가 이미지까지 요청했을 때만, 사용자가 쓰는 이미지 생성 도구와 기본 모델에 `gaon-output/<작업명>/01_<id>.txt` 전문을 그대로 넣어 캔버스 `aspect` 비율로 만들고 같은 폴더에 `01_<id>.png`로 저장한다. 여러 장은 장마다 따로 만든다.
 
-결과마다(여러 장이면 한 장으로 붙여 한 번만 보고) 아래를 확인한다. 어긋난 장은 같은 프롬프트로 다시 생성한다.
+결과를 열어 아래를 확인한다. 여러 장이면 한 장으로 붙여 먼저 보고, 선 결·글자·눈처럼 그 크기에서 판정할 수 없는 항목은 그 장을 원본 크기로 열어 본다. 어긋난 장은 같은 프롬프트로 다시 생성하되 장마다 처음을 포함해 최대 3번까지 한다. 같은 항목이 두 번 연속 어긋나면 spec에서 원인이 되는 말을 고쳐 build부터 하고, 그래도 남은 문제는 결과 보고에 적는다.
 
 - 선이 굵기 하나로 가늘고, 굵은 외곽선·빗금 그늘이 없다.
 - 하늘·땅·물의 빈 종이가 화면의 큰 부분을 차지한다(눈대중, 측정하지 않음).
@@ -78,7 +78,7 @@ uv run --python 3.12 python -I <skill>/scripts/gaon_prompt.py --selftest
 
 ## 결과 보고
 
-장마다 spec 파일, 프롬프트 파일, 채점 점수, 고른 시간대·날씨·강조색·캔버스·펜을 적는다. 이미지를 만들었으면 경로와 위 확인 결과를, 만들지 않았으면 "이미지 생성하지 않음"을 적는다. 프롬프트는 한 개의 `text` 코드블록으로도 보여 준다.
+장마다 spec 파일, 프롬프트 파일, 채점 점수, 고른 시간대·날씨·강조색·캔버스·펜을 적는다. 이미지를 만들었으면 경로와 위 확인 결과를, 만들지 않았으면 "이미지 생성하지 않음"을 적는다. 이미지를 만들지 않은 한 장짜리 요청이면 프롬프트를 `text` 코드블록으로도 보여 준다.
 
 ## 하지 말 것
 

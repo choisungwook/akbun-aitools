@@ -13,7 +13,7 @@ REF = Path(__file__).resolve().parent.parent / "references"
 BACKDROP = "a fully transparent background (PNG with an alpha channel, no backdrop color at all)"
 ASPECTS = {"3:4": "3:4 portrait", "1:1": "1:1 square", "16:9": "16:9 landscape"}
 # 인물 칸마다 (최소, 최대) 단어 수. 공백으로 나눈 수, 하이픈으로 이은 말은 한 단어, 경계 포함.
-WORDS = {"who": (2, 10), "eye_color": (1, 4), "hair": (3, 15), "outfit": (3, 20), "expression": (2, 10), "pose": (3, 20)}
+WORDS = {"who": (2, 15), "face": (0, 10), "skin": (0, 4), "eye_color": (1, 4), "hair": (3, 15), "outfit": (3, 20), "expression": (2, 10), "pose": (3, 20)}
 BANNED_STYLE = r"\b(3d|cgi|photo-?realistic|photographic|realistic|chibi|moe|gradients?|neon|glossy|sparkl\w*|watercolou?r)\b"
 BANNED_SCENE = r"\b(background|backdrop|scenery|landscape|sky|street|room|walls?|floor|ground|windows?|counters?|tables?|desks?|buildings?|sea|river|city|harbou?r|shelf|shelves|chairs?|stools?|bench(es)?|sofas?|beds?|stairs?)\b"
 BANNED_COPY = r"(in the style of|fan ?art|cosplay|parody|\blogo|\bbrand)"
@@ -39,6 +39,7 @@ def check(spec):
     pal, fr, ey = load("palettes.jsonl"), load("framings.jsonl"), load("eyes.jsonl")
     ch = spec.get("character", {})
     text = free_text(spec)
+    place = text.replace(ch.get("who", ""), "", 1)  # 직업 이름(sea captain)은 장소로 세지 않는다
     rows = [
         ("palette", spec.get("palette") in pal, f"palettes.jsonl id: {sorted(pal)}"),
         ("framing", spec.get("framing") in fr, f"framings.jsonl id: {sorted(fr)}"),
@@ -54,11 +55,11 @@ def check(spec):
         ("light", 3 <= words(spec.get("light", "")) <= 15, f"{words(spec.get('light', ''))}단어, 3~15단어"),
         ("english", text.isascii(), "모델이 쓴 글은 영어(ASCII)만"),
         ("no quotes", '"' not in text, "큰따옴표 금지(그림 속 글자를 만들지 않음)"),
-        ("no banned style", not re.search(BANNED_STYLE, text, re.I),
-         "3d·cgi·photorealistic·photographic·realistic·chibi·moe·gradient·neon·glossy·sparkle·watercolor 금지"),
-        ("no scene words", not re.search(BANNED_SCENE, text, re.I),
-         "배경·장소·가구 낱말(background·sky·street·room·wall·floor·window·counter·table·desk·sea·city 등) 금지"),
-        ("no copying", not re.search(BANNED_COPY, text, re.I), "in the style of·fan art·cosplay·parody·logo·brand 금지"),
+        ("no banned style", not (bad := re.search(BANNED_STYLE, text, re.I)),
+         f"걸린 말 {bad[0] if bad else '없음'}. 3d·cgi·photorealistic·photographic·realistic·chibi·moe·gradient·neon·glossy·sparkle·watercolor 금지"),
+        ("no scene words", not (bad := re.search(BANNED_SCENE, place, re.I)),
+         f"걸린 말 {bad[0] if bad else '없음'}. 배경·장소·가구 낱말(background·sky·street·room·wall·floor·window·counter·table·desk·sea·city 등) 금지"),
+        ("no copying", not (bad := re.search(BANNED_COPY, text, re.I)), f"걸린 말 {bad[0] if bad else '없음'}. in the style of·fan art·cosplay·parody·logo·brand 금지"),
     ]
     return rows
 
@@ -71,15 +72,18 @@ def build(spec):
     style, pal, fr, ey = load("style.jsonl"), load("palettes.jsonl"), load("framings.jsonl"), load("eyes.jsonl")
     p, ch = pal[spec["palette"]], spec["character"]
     fill = {"aspect": ASPECTS[spec["aspect"]], "ink": p["colors"]["ink"], "paper": p["colors"]["paper"], "backdrop": BACKDROP}
-    colors = "; ".join(f"{k} {v}" for k, v in p["colors"].items())
+    skin = ch.get("skin", "").strip()
+    colors = "; ".join(f"{k} {v}" for k, v in p["colors"].items() if not (skin and "skin" in k))
+    colors += f"; skin {skin}, with its shadow one step darker" if skin else ""
+    face = f"; face: {ch['face'].strip()}" if ch.get("face", "").strip() else ""
     rules = " ".join(style[k]["prompt"].format(**fill) for k in style if k != "medium")
     return "\n\n".join([
         style["medium"]["prompt"].format(**fill),
         f"FRAMING: {fr[spec['framing']]['prompt']}",
-        f"CHARACTER: {ch['who']}; hair: {ch['hair']}; wearing {ch['outfit']}; expression: {ch['expression']}; pose: {ch['pose']}.",
+        f"CHARACTER: {ch['who']}{face}; hair: {ch['hair']}; wearing {ch['outfit']}; expression: {ch['expression']}; pose: {ch['pose']}.",
         f"EYES: {ey[ch['eyes']]['prompt']}, iris color {ch['eye_color']}.",
         f"LIGHT on the character: {spec['light']}.",
-        f"COLOR PALETTE ({p['prompt']}): paint the character mainly with these colors; the backdrop stays empty: {colors}.",
+        f"COLOR PALETTE ({p['prompt']}): paint the character with these colors; clothing and hair colors named in CHARACTER stay, muted toward this palette; the backdrop stays empty: {colors}.",
         f"STYLE: {rules}",
         f"TEXT: {NO_TEXT}",
         "DO NOT: no 3D render, no photorealism, no modern glossy digital anime shading, no soft gradients on the character, "

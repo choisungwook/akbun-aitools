@@ -12,8 +12,8 @@ from pathlib import Path
 REF = Path(__file__).resolve().parent.parent / "references"
 
 # 모델이 쓴 글에 나오면 안 되는 말. 사람(얼굴·인물 컷은 이 스타일에 없음), 스타일을 깨는 표현.
-BANNED_PEOPLE = (r"\b(humans?|person|people|man|men|woman|women|boys?|girls?|child(ren)?|faces?|portraits?|"
-                 r"customers?|passengers?|crowds?|pedestrians?|couples?|driver|hands?|silhouettes?)\b")
+BANNED_PEOPLE = (r"\b(humans?|person|people|man|men|woman|women|boys?|girls?|child(ren)?|kids?|faces?(?! (the|a|an|toward|towards|onto|out)\b)|portraits?|"
+                 r"customers?|passengers?|crowds?|pedestrians?|couples?|drivers?|hands?(?![- ](mirrors?|painted|made|written|carts?|saws?|cranks?))|silhouettes?)\b")
 BANNED_STYLE = (r"\b(3d|cgi|render(ed)?|illustration|cartoon|anime|vector|neon|hdr|4k|8k|ultra|sharp|"
                 r"smartphones?|cyberpunk)\b")
 DONT = ("DO NOT: no people, faces, hands or silhouettes of people anywhere; no illustration, cartoon, anime, 3D or "
@@ -37,10 +37,10 @@ def check(spec):
         ("setting", bool(spec.get("setting", "").strip()), "setting은 빈칸 불가, 장소 한 구절"),
         ("props", 1 <= len(props) == len(set(props)) <= 6, f"소품 {len(props)}개, 1~6개(경계 포함), 중복 없이"),
         ("english", text.isascii(), "모델이 쓴 영어 글은 ASCII만"),
-        ("no people", not re.search(BANNED_PEOPLE, text, re.I),
-         "human·person·people·man·woman·boy·girl·child·face·portrait·customer·passenger·crowd·pedestrian·couple·driver·hand·silhouette 금지"),
-        ("no banned style", not re.search(BANNED_STYLE, text, re.I),
-         "3d·cgi·render·illustration·cartoon·anime·vector·neon·hdr·4k·8k·ultra·sharp·smartphone·cyberpunk 금지"),
+        ("no people", not (bad := re.search(BANNED_PEOPLE, text, re.I)),
+         f"걸린 말 {bad[0] if bad else '없음'}. human·person·people·man·woman·boy·girl·child·face·portrait·customer·passenger·crowd·pedestrian·couple·driver·hand·silhouette 금지"),
+        ("no banned style", not (bad := re.search(BANNED_STYLE, text, re.I)),
+         f"걸린 말 {bad[0] if bad else '없음'}. 3d·cgi·render·illustration·cartoon·anime·vector·neon·hdr·4k·8k·ultra·sharp·smartphone·cyberpunk 금지"),
     ]
 
 

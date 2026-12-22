@@ -78,7 +78,7 @@ description: >
 
 ### 서체
 
-서체의 제약은 저작권 하나다. 프롬프트에 기존 서체 이름·디자이너·파운드리를 쓰지 않고 글자 모양으로만 묘사하며, "original custom lettering, not any existing typeface"를 붙인다. 그 밖에는 메인 글자와 글의 분위기에 맞춰 자유롭게 정한다. 아래 표는 레트로 디스플레이 글자를 묘사하는 말의 예시다.
+서체의 제약은 저작권 하나다. 프롬프트에 기존 서체 이름·디자이너·파운드리를 쓰지 않고 글자 모양으로만 묘사하며, "original custom lettering drawn only for this image"를 붙인다. 그 밖에는 메인 글자와 글의 분위기에 맞춰 자유롭게 정한다. 아래 표는 레트로 디스플레이 글자를 묘사하는 말의 예시다.
 
 | 예시 | 글자 모양(프롬프트에 쓸 말) |
 |---|---|
@@ -94,7 +94,7 @@ description: >
 
 | 요소 | 16:9 | 1:1 |
 |---|---|---|
-| 메인 글자 높이 | 18~28% | 12~22% |
+| 메인 글자 높이 | 18~28%(위 제목 구도에 작은 글 2개면 18~20%) | 12~22% |
 | 메인 글자 너비 | 중앙 띠·위 제목·반복 70~85%, 측면 40~50% | 75~90% |
 | 작은 글 높이 | 4~6% | 4~6% |
 | 안전 여백(모든 글자) | 각 변에서 6% 이상. 이미지 모델이 글자를 가장자리로 붙이는 경향이 있어 프롬프트에는 10%로 쓴다 | 같음 |
@@ -110,7 +110,7 @@ description: >
 
 ## 저작권
 
-- **사진**은 생성 모델이 새로 만든다. 프롬프트에 사진가·영화·감독·미술 작품·유명인 이름, 유명한 사진·영화 장면 묘사를 쓰지 않는다. 물건에 실제 상표·로고·간판을 넣지 않고 "unbranded"로 쓴다. 실제 제품 모양이 뚜렷한 탈것·기기는 "generic 1970s ..."로 쓴다.
+- **사진**은 생성 모델이 새로 만든다. 프롬프트에 사진가·영화·감독·미술 작품·유명인 이름, 유명한 사진·영화 장면 묘사를 쓰지 않는다. 물건에 실제 상표·로고·간판을 넣지 않고 "unbranded"로 쓴다. 종이·표·계기판처럼 글자가 있을 물건은 "blank"로 쓴다(템플릿의 "No other text"와 부딪힌다). 실제 제품 모양이 뚜렷한 탈것·기기는 "generic 1970s ..."로 쓴다.
 - **서체**는 위 서체 절대로 모양만 묘사한다.
 - 글자는 한글이든 라틴이든 이미지 모델이 그림 안에 직접 그린다. 폰트 파일로 얹지 않는다. 한글이 깨지면 같은 프롬프트에 철자 강조를 더해 다시 생성한다.
 
@@ -128,12 +128,12 @@ is muted and faded. Warm faded film color, lifted blacks, soft contrast, slight 
 highlights. <people only as faceless partial figures, or "No people.">
 
 LAYOUT: <composition, positions of the text block and the hero>. The text sits over
-<low-detail zone>, a mid-to-dark tone so the light lettering reads clearly. Keep at least 10% empty margin between all text and every edge.
+<low-detail zone>, a clearly darker shade of the background color so the light lettering reads easily. Keep at least 10% empty margin between all text and every edge.
 <16:9 only: Keep the bottom-right corner, 22% of the width and 15% of the height, free of text
 and of the hero.>
 
-DISPLAY WORD: "<keyword>" in <letterform traits from the type table>, original custom lettering,
-not any existing typeface. Letter height <n>% of the image height, spanning <n>% of the image
+DISPLAY WORD: "<keyword>" in <letterform traits from the type table>, original custom lettering drawn
+only for this image. Letter height <n>% of the image height, spanning <n>% of the image
 width, <one line | two tightly stacked lines>. Color <cream #FFF3D6 | butter yellow #FCE38A>.
 SMALL TEXT: <"<kicker>" directly above the display word, centered | left-aligned> <and "<label>"
 directly below, aligned to the right edge of the display word>, clean geometric sans-serif,
@@ -146,7 +146,7 @@ FINISH: fine film grain, a few dust specks and hairline scratches over the entir
 including the lettering, so the text looks printed into the photo. Flat lettering with no
 outline, no drop shadow, no glow and no 3D effect.
 
-DO NOT: no logos, brand names or trademarks on any object, no real signage, no watermarks,
+DO NOT: no logos, brand names or trademarks on any object, no real signage, no watermarks other than the signature,
 no recognizable real people or celebrities, no recreation of film stills or famous photographs,
 no extra text, no UI elements, no borders or frames.
 ```
@@ -174,7 +174,7 @@ A retro film-poster style thumbnail, 16:9 landscape. The whole image is a single
 1970s 35mm film photograph with bold display lettering printed over it.
 
 PHOTO: a tomato-red unbranded 1970s ticket dispenser on a short pole stands at the lower
-center-left, seen slightly from below; a long ribbon of paper number tickets pours out of
+center-left, seen slightly from below; a long ribbon of blank paper tickets pours out of
 its slot and piles up in loose curls on a tiled floor. The dispenser is cut off by the bottom
 edge. The background is a plain sage-teal tiled wall (#6E9A8B), the hero is tomato red
 (#E0572A); every other color is muted and faded. Warm faded film color, lifted blacks, soft
@@ -182,13 +182,13 @@ contrast, slight halation on highlights. No people.
 
 LAYOUT: top title. The kicker, the display word and the label fill the upper 45% of the frame,
 and the dispenser rises from the bottom with its top just below the label. The text sits over
-the plain tiled wall, a mid-to-dark tone so the light lettering reads clearly. Keep at least
+the plain tiled wall, a clearly darker shade of the background color so the light lettering reads easily. Keep at least
 10% empty margin between all text and every edge. Keep the bottom-right corner, 22% of the
 width and 15% of the height, free of text and of the hero.
 
 DISPLAY WORD: "REDIS" in 70s psychedelic display letters, stroke weight flows softly, swollen
-rounded terminals, legs of R and G curl like waves, original custom lettering, not any existing typeface. Letter height 24% of the image height,
-spanning 72% of the image width, one line. Color cream #FFF3D6.
+rounded terminals, legs of R and G curl like waves, original custom lettering drawn only for this image. Letter height 19% of the image height,
+spanning 70% of the image width, one line. Color cream #FFF3D6.
 SMALL TEXT: "CACHE STAMPEDE" directly above the display word, centered, and "만료가 몰릴 때"
 directly below, aligned to the right edge of the display word, clean geometric sans-serif,
 letter height 5% of the image height, same color as the display word.
@@ -200,7 +200,7 @@ FINISH: fine film grain, a few dust specks and hairline scratches over the entir
 including the lettering, so the text looks printed into the photo. Flat lettering with no
 outline, no drop shadow, no glow and no 3D effect.
 
-DO NOT: no logos, brand names or trademarks on any object, no real signage, no watermarks,
+DO NOT: no logos, brand names or trademarks on any object, no real signage, no watermarks other than the signature,
 no recognizable real people or celebrities, no recreation of film stills or famous photographs,
 no extra text, no UI elements, no borders or frames.
 ```
@@ -209,7 +209,7 @@ no extra text, no UI elements, no borders or frames.
 
 1. 1단계 구조 결정 표(한국어).
 2. 플랫폼마다 완성 영어 프롬프트 한 개씩, 각각 `text` 코드 블록.
-3. 이미지를 생성하지 않았으면 `프롬프트 작성까지만 완료`로 보고한다. 생성했다면 결과를 두 단계로 확인한다. 이미지 모델은 글자 크기 수치를 정확히 따르지 않으므로 글자 높이·너비는 프롬프트의 목표값이고, 벗어나면 측정값만 보고한다. 반면 철자 오류, 각 변 6% 여백 침범, 유튜브 오른쪽 아래 영역 침범, 폭 200px에서 메인 글자나 원인 요소가 안 보이는 경우는 실패이므로 같은 프롬프트에 그 항목을 강조해 다시 생성한다.
+3. 이미지를 생성하지 않았으면 `프롬프트 작성까지만 완료`로 보고한다. 생성했다면 사용자가 정한 곳, 없으면 `$HOME/Downloads/thumbnail-retro-<메인 글자 소문자>-<16x9|1x1>.png`에 덮어쓰지 않고 저장하고, 원본 크기로 열어 두 단계로 확인한다. 이미지 모델은 글자 크기 수치를 정확히 따르지 않으므로 글자 높이·너비는 프롬프트의 목표값이고, 벗어나면 측정값만 보고한다. 반면 철자 오류, 각 변 6% 여백 침범, 유튜브 오른쪽 아래 영역 침범, 폭 200px에서 메인 글자나 원인 요소가 안 보이는 경우는 실패이므로 같은 프롬프트에 그 항목을 강조해 다시 생성하고(처음을 포함해 최대 3번), 그래도 남으면 무엇이 틀렸는지 보고한다.
 
 ## 완료 전 확인
 

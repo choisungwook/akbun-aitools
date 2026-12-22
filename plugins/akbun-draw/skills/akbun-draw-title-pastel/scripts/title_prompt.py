@@ -17,7 +17,7 @@ from pathlib import Path
 REF = Path(__file__).resolve().parent.parent / "references"
 # 폰트·브랜드를 가리키는 말. 글씨체는 획 모양으로만 묘사한다.
 BANNED = (r"\b(fonts?|typefaces?|garamond|helvetica|arial|times new roman|baskerville|bodoni|futura|didot|comic sans|"
-          r"nanum|pretendard|gaegu|logos?|trademarks?)\b|폰트|글꼴|서체|로고|™|®|©")
+          r"nanum|pretendard|gaegu|logos?|trademarks?)\b|폰트|글꼴|(?<!문)서체|(?<!새)로고|™|®|©")
 ORDER = ("title", "texture", "subtitle", "underline", "finish", "placement", "keep")
 
 
@@ -64,7 +64,7 @@ def check(spec, base=Path(".")):
         ("underline flag", isinstance(spec.get("underline", False), bool), "underline은 true/false, 없으면 false"),
         ("one line each", "\n" not in title + sub, "제목·부제는 각각 한 줄"),
         ("no quotes", '"' not in title + sub, "큰따옴표 금지(프롬프트의 인용 표시와 겹침)"),
-        ("no font or brand", not re.search(BANNED, title + " " + sub, re.I), "폰트·브랜드·로고를 가리키는 말 금지"),
+        ("no font or brand", not (bad := re.search(BANNED, title + " " + sub, re.I)), f"걸린 말 {bad[0] if bad else '없음'}. 폰트·브랜드·로고를 가리키는 말 금지"),
     ]
     if rows[0][1] and rows[1][1]:
         try:

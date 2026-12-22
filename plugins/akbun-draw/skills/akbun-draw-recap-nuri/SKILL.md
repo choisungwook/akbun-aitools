@@ -16,7 +16,7 @@ description: >
 ## 출력
 
 - 카드 한 장마다 영어 프롬프트 `text` 코드 블록 하나. 그림 속 글자는 번역하지 않고 한국어로 줄여 쓰며, 인용문·수치·고유명사는 원문 그대로 둔다.
-- 이미지는 사용자가 쓰는 이미지 생성 도구에 프롬프트 전문을 그대로 넣어 만든다.
+- 사용자가 이미지를 요청했으면 사용자가 쓰는 이미지 생성 도구에 프롬프트 전문을 그대로 넣어 만들고, 사용자가 정한 곳, 없으면 작업 디렉터리 아래 `recap-output/<작업명>/01.png`부터 저장한다. 프롬프트만 요청했으면 코드 블록까지만 낸다.
 - 비율은 사용자가 정한 값을 쓰고, 없으면 그림 속 글자 합(공백·구역 번호·표 머리·따옴표까지 CONTENT의 표시 글자 전부)으로 정한다. 250자 이상이면 세로 5:7, 150자 이상 250자 미만이면 4:5, 150자 미만이면 1:1이다. 450자를 넘거나 구역이 4개를 넘으면 장을 나누고(450자·4개까지 한 장), 모든 장에 같은 색 가족·모양 세트와 READABILITY·STYLE·LETTERING 문장을 쓰되 없는 부품의 말은 장마다 뺀다.
 
 ## 내용 고르기
@@ -115,6 +115,7 @@ Bullets: [bullet phrase of the chosen set] in accent, text directly on white wit
 Table: [table phrase of the chosen set], mid-fill header row, left-aligned labels, right-aligned numbers kept away from the cell edge. [if used: total row in pale fill, final row in note fill, labels aligned with the rows above] [if used: one small flat two-tone (accent and deep ink) icon before each row label on one vertical line]
 Speech bubble: note-fill rounded rectangle only as wide as its text needs, starting at the left edge, one small triangular tail pointing outside below.
 Tip box: [tip phrase of the chosen set], left-aligned text.
+Photo fragment: the attached image unchanged, corners rounded by about 7% of its short side, no border, no shadow.
 
 LETTERING
 Letters are drawn as part of the image: plain, even-width upright sans strokes with only slightly softened ends and normal spacing, like clear printed notes; not chubby, not rounded-bubbly. Deep ink for bold text, near-black for regular text.
@@ -133,7 +134,7 @@ No extra text, no misspelled or invented characters, no oversized lettering, no 
 - 색 가족을 주제로, 모양 세트를 제목 글자 수로 골랐는가? STYLE의 세트 구절이 표와 한 글자도 다르지 않은가? CONTENT에 없는 부품의 말이 STYLE·READABILITY에 남지 않았는가?
 - 폰트 이름, 로고, 사람 얼굴이 없는가? 알려진 서비스 화면과 닮지 않았는가?
 
-이미지를 만든 뒤, 하나라도 어긋나면 같은 프롬프트로 다시 생성한다. 한글이 계속 틀리면 문구를 줄인다.
+이미지를 만든 뒤 원본 크기로 열어 본다. 하나라도 어긋나면 같은 프롬프트로 다시 생성하되 처음을 포함해 최대 3번까지 하고, 한글이 두 번 연속 틀리면 그 문구를 줄인다. 그래도 남은 문제는 보고한다.
 
 - 본문이 제목 높이의 절반보다 작고, 본문과 굵은 글자가 한눈에 구분되는가?
 - 머리줄과 팁 상자가 고른 세트의 모양인가?

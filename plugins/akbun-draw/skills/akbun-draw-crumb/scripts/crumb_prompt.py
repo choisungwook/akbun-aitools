@@ -13,10 +13,9 @@ sys.dont_write_bytecode = True
 REF = Path(__file__).resolve().parent.parent / "references"
 for name in ("akbun-draw-template-cartoon", "akbun-draw-camera"):
     sys.path.insert(0, str(REF.parent.parent / name / "scripts"))
-from camera_prompt import bad_camera, framing  # noqa: E402
+from camera_prompt import PLAIN_GROUND, bad_camera, framing  # noqa: E402
 from cartoon_prompt import LETTERING  # noqa: E402
 
-CAMERAS = {"medium", "close", "extreme-close", "tilt"}  # 지평선·장소를 그리게 하는 값은 흰 배경과 부딪혀 뺀다
 CHAR_KEYS = {"what", "doing", "expression", "look_at"}
 KEYS = {"canvas", "moment", "characters", "props", "caption", "camera"}
 BANNED = (r"\b(3d|photos?|photographs?|photorealistic|realistic|anime|gradients?|neon|glossy|watercolou?r|vector|font|typeface|"
@@ -24,8 +23,8 @@ BANNED = (r"\b(3d|photos?|photographs?|photorealistic|realistic|anime|gradients?
           r"sparkles?|sweat(s|ed|ing)?|happily|sadly|angrily)\b")
 # 풍경을 부르는 말. 배경이 종이 그대로라는 규칙을 프롬프트만으로는 못 막는다.
 # ponytail: 자주 쓰는 낱말만 막는다. 다른 말로 풍경이 새면 여기에 더한다.
-SCENERY = (r"\b(sunrises?|sunsets?|dawn|dusk|sky|skies|clouds?|horizon|sea|ocean|beach(es)?|pier|harbou?r|river|lake|forests?|"
-           r"mountains?|fields?|streets?|city|skyline|rooms?|rain|rainy|snow|snowy|wind|windy|wet|night|evening|morning|gym|landscapes?)\b")
+SCENERY = (r"\b(sunrises?|sunsets?|dawn|dusk|sky|skies|clouds?|horizon|sea(?! (turtles?|otters?|lions?|horses?|urchins?))|ocean|beach(es)?|pier|harbou?r|river|lake|forests?|"
+           r"mountains?(?! goats?)|fields?(?! (mouse|mice))|streets?|city|skyline|rooms?|rain|rainy|snow(?! (leopards?|goose|geese))|snowy|wind|windy|wet|night(?! guards?)|evening|morning|gym|landscapes?)\b")
 DONT = ("DO NOT: no photographic or realistic faces, no 3D, no smooth vector look, no gradients, no scenery even if the moment names a place, time or weather, no white eyeballs, "
         "no cheek blush, no existing mascots or known cartoon characters, no signature, no watermark.")
 
@@ -56,7 +55,10 @@ def check(spec):
     text = " ".join([spec.get("moment", "")] + [f"{c.get('what', '')} {c.get('doing', '')} {c.get('look_at', '')}" for c in chars] + props)
     extra = (set(spec) - KEYS) | {k for c in chars for k in set(c) - CHAR_KEYS}
     faces = load("expressions.jsonl")
-    cam = bad_camera(spec["camera"], len(chars), CAMERAS) if "camera" in spec else None
+    seen = [c.get("what", "") for c in chars] + props
+    lost = [c["look_at"] for c in chars if c.get("look_at") and not any(
+        re.search(rf"\b{re.escape(w)}\b", s, re.I) for s in seen if s != c.get("what") for w in re.findall(r"\w+", c["look_at"]) if w.lower() not in ("a", "an", "the", "of", "in", "on"))]
+    cam = bad_camera(spec["camera"], len(chars), PLAIN_GROUND) if "camera" in spec else None
     place = re.search(SCENERY, text, re.I)
     found = re.search(BANNED, text, re.I)
     return [
@@ -69,6 +71,7 @@ def check(spec):
         ("expression", bool(chars) and all(c.get("expression") in faces for c in chars), f"캐릭터마다 expressions.jsonl id: {sorted(faces)}"),
         ("look_at", all("look_at" not in c or (1 <= len(c["look_at"].split()) <= 6 and faces.get(c.get("expression"), {}).get("look")) for c in chars),
          "look_at은 영어 1~6단어(경계 포함), look이 false인 표정에는 쓰지 않음"),
+        ("look_at target", not lost, f"look_at은 props나 다른 캐릭터의 what에 있는 것만: {lost}"),
         ("props", len(props) <= 3 and len(set(props)) == len(props) and all(p.strip() for p in props), f"소품 {len(props)}개, 0~3개(경계 포함), 중복·빈 값 없이"),
         ("caption", bool(re.fullmatch(r"[^\n\"{}]{0,12}", cap)) and (not cap or bool(cap.strip())), f"caption {len(cap)}자, 0~12자(공백 포함), 줄바꿈·큰따옴표·중괄호 없이, 공백만은 안 됨"),
         ("camera", not cam, str(cam)),
@@ -110,15 +113,15 @@ def selftest():
         assert score(check(spec)) == 100, (f.name, check(spec))
         assert f.with_suffix(".txt").read_text().strip() == build(spec), f"{f.name}: 예시 txt를 다시 build 하세요"
     good = {"canvas": "square", "moment": "A heron waits for a slow elevator with groceries.",
-            "characters": [{"what": "a grey heron", "doing": "holds a bag", "expression": "tired", "look_at": "the elevator door"}], "props": [], "caption": "또 만원"}
+            "characters": [{"what": "a grey heron", "doing": "holds a bag", "expression": "tired", "look_at": "the elevator door"}], "props": ["an elevator door"], "caption": "또 만원"}
     out = build(good)
     assert score(check(good)) == 100 and '"또 만원"' in out and "#3A2C24" in out and "{" not in out
     assert "EXPRESSION tired:" in out and "Looking at the elevator door." in out
     for e in load("expressions.jsonl"):
         assert f"EXPRESSION {load('expressions.jsonl')[e]['prompt']}" in build(dict(good, characters=[dict(good["characters"][0], expression=e)]))
-    assert "no words" in build(dict(good, caption="")) and "PROPS (nothing else): none" in out
+    assert "no words" in build(dict(good, caption="")) and "PROPS (nothing else): an elevator door" in out
     assert build(dict(good, camera="close")).startswith("FRAMING")
-    bad = dict(good, canvas="x", moment="Smiling heron at sunset.", characters=[{"what": "heron", "doing": "x", "expression": "nope", "look_at": ""}], props=list("abcd"),
+    bad = dict(good, canvas="x", moment="Smiling heron at sunset.", characters=[{"what": "heron", "doing": "x", "expression": "nope", "look_at": "a flying pizza"}], props=list("abcd"),
                caption="열세 글자를 넘는 긴 문구", camera="tilt", palette="white")
     failed = {n for n, ok, _ in check(bad) if not ok}
     assert failed == {n for n, _, _ in check(bad)} - {"character count", "english"}, failed
@@ -131,6 +134,7 @@ def selftest():
                   dict(good, characters=[dict(one, expression="happy")]), dict(good, characters=[dict(one, look_at="the sunset")]),
                   dict(good, moment="A heron laughed and cried at everyone nearby.")):
         assert score(check(wrong)) < 100, wrong
+    assert score(check(dict(good, characters=[dict(one, what="a sea turtle in a vest")]))) == 100
     assert score(check(dict(good, characters=[dict(one, what="an office worker", doing="carefully holds a kitchen knife")]))) == 100
     print("selftest ok")
 

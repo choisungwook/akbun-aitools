@@ -59,7 +59,7 @@ disable-model-invocation: true
 spec을 검사하고 spec 옆에 같은 이름의 `.txt` 프롬프트를 쓰는 명령이다.
 
 ```bash
-uv run --python 3.12 python -I <skill>/scripts/comedy_prompt.py build comedy-output/<작업명>/01_<id>.json
+uv run --no-project --python 3.12 python -I <skill>/scripts/comedy_prompt.py build comedy-output/<작업명>/01_<id>.json
 ```
 
 검사만 하려면 `build` 대신 `check`를 쓴다. 검사는 위 표의 수치, 영어(ASCII), 폰트 낱말을 본다. 스타일 skill 고유의 금지 낱말 검사는 하지 않으므로 `look`·`action`은 그 skill의 금지 목록을 직접 지킨다. 그림체 문장은 [akbun-draw-template-cartoon](../akbun-draw-template-cartoon/SKILL.md)의 `cartoon_prompt.py`와 같은 함수로 읽는다.
@@ -67,14 +67,14 @@ uv run --python 3.12 python -I <skill>/scripts/comedy_prompt.py build comedy-out
 스크립트나 jsonl을 고쳤으면 자체 검사가 `selftest ok`를 내는지 먼저 본다.
 
 ```bash
-uv run --python 3.12 python -I <skill>/scripts/comedy_prompt.py --selftest
+uv run --no-project --python 3.12 python -I <skill>/scripts/comedy_prompt.py --selftest
 ```
 
 ### 4. 이미지 생성과 확인
 
-사용자가 이미지까지 요청했을 때만 만든다. 명령은 template-cartoon의 4단계와 같고, 프롬프트 파일은 `01_<id>.txt`, 비율은 landscape 16:9다.
+사용자가 이미지까지 요청했을 때만 만든다. 만드는 법은 template-cartoon의 4단계와 같고, 프롬프트 파일은 `01_<id>.txt`, 비율은 landscape 16:9다.
 
-여러 장이면 결과를 한 장으로 붙여 한 번만 보고 아래를 확인한다. 어긋난 장은 같은 프롬프트로 다시 생성한다.
+결과를 열어 아래를 확인한다. 여러 장이면 한 장으로 붙여 먼저 보고, 선 결·글자·눈처럼 그 크기에서 판정할 수 없는 항목은 그 장을 원본 크기로 열어 본다. 어긋난 장은 같은 프롬프트로 다시 생성하되 장마다 처음을 포함해 최대 3번까지 한다. 같은 항목이 두 번 연속 어긋나면 spec에서 원인이 되는 말을 고쳐 build부터 하고, 그래도 남은 문제는 결과 보고에 적는다.
 
 - 구도는 `akbun-draw-review-loupe` agent(없으면 그 파일의 판정표를 직접 적용)로 판정한다. 종합이 `다시 생성`이면 같은 프롬프트로, `spec 수정`이면 수정 문구대로 spec을 고쳐 3단계부터 다시 한다.
 - 참는 쪽 얼굴이 무표정이고(땀방울 하나 정도), 몸 동작만 과장돼 있다.

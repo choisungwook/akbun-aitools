@@ -60,7 +60,7 @@ SVG, PPTX, 골든 이미지, 중간 분석, 초안 프롬프트는 요청받지 
 ## 시각 스타일
 
 - **캔버스**: 16:9, 흰 배경 `#FFFFFF`. 질감, 그라데이션, 배경 이미지 없음.
-- **여백**: 바깥 안전 여백 5~7%. 상단 텍스트 영역과 아래 그림 영역 사이를 크게 띄운다.
+- **여백**: 바깥 안전 여백 5~7%. 이미지 모델이 가장자리로 붙이는 경향이 있어 프롬프트에는 10%로 쓴다. 상단 텍스트 영역과 아래 그림 영역 사이를 크게 띄운다.
 - **제목**: 좌상단, 큰 검정 `#111111` 산세리프 한 줄. 밑줄이나 장식 없음.
 - **본문**: 진회색 `#333333`, 짧은 문장이나 불릿.
 - **보조 설명**: 중간 회색 `#767676`. 라벨, 주석, 캡션에 쓴다.
@@ -70,7 +70,7 @@ SVG, PPTX, 골든 이미지, 중간 분석, 초안 프롬프트는 요청받지 
 - **강조색**: 원본 Figure나 차트를 이해하는 데 꼭 필요한 곳에만 쓴다. 색이 정보를 나르지 않으면 회색으로 둔다.
   기본 강조는 빨강 `#D93025` 하나이며, 원본이 색으로 계열을 구분하고 있을 때만 파랑 `#1A73E8`을 두 번째로 더한다.
   강조색 면적은 화면의 5% 미만.
-- **출처**: 슬라이드 하단에 작은 중간 회색 글씨로 원본 페이지·Figure 번호·출처를 표시한다. 여러 장이면
+- **출처**: 슬라이드 하단에 작은 중간 회색 글씨로 원본 페이지·Figure 번호·출처를 표시한다(원본이 없으면 뺀다). 여러 장이면
   우하단에 `n / N` 페이지 번호를 같은 위치에 둔다.
 - **금지**: 그라데이션, 장식용 아이콘, 화려한 도형, 배경 이미지, 로고, 제품 아이콘, 사진, 캐릭터, 워터마크,
   네온, 그림자, 범례.
@@ -96,7 +96,7 @@ SVG, PPTX, 골든 이미지, 중간 분석, 초안 프롬프트는 요청받지 
 
 ## 프롬프트 조립
 
-이미지 한 장마다 아래 항목을 구체적으로 채운 영어 프롬프트를 하나 만든다. `<...>` 토큰이나 선택지 표기를 남기지 않는다.
+이미지 한 장마다 아래 항목을 구체적으로 채운 영어 프롬프트를 하나 만든다. `<...>` 토큰이나 선택지 표기를 남기지 않는다. 한 장이면 Page number 줄과 TEXT의 `and page number`를 지운다. 출처가 없는 개념 설명이면 Source note 줄과 TEXT의 `source note`를 지우고 출처를 지어내지 않는다.
 
 ```text
 Create a clean 16:9 educational explainer figure for study material, on a pure white background.
@@ -109,10 +109,12 @@ CONTENT
 - Directed relationships with exact short labels: ...
 - Emphasis that is required to understand the original figure, if any: ...
 - Source note at the bottom, shown exactly: "..."
+- Page number at the bottom right, shown exactly: "n / N"
 
 COMPOSITION
 Title at the upper left, supporting lines directly under it, then a generous gap before the main
-figure, which occupies the largest area of the canvas. Choose the reading direction and arrangement
+figure, which occupies the largest area of the canvas. Keep at least 10% empty margin on all four sides; title
+letters are about 5% of the image height, body text 3%, labels and annotations 2.5%. Choose the reading direction and arrangement
 that keeps arrows short and non-crossing rather than defaulting to left-to-right. Keep every box,
 label, and arrow separate and legible. Balance the figure against the text so the figure never
 becomes small.
@@ -127,8 +129,8 @@ figure: red (#D93025) as the single accent, adding blue (#1A73E8) only when the 
 two series by color. Keep accent color under 5% of the canvas. Minimal, precise, calm, textbook-clear.
 
 TEXT
-Render only the exact title, supporting lines, element names, relationship labels, annotations, and
-source note listed above. Preserve their spelling exactly.
+Render only the exact title, supporting lines, element names, relationship labels, annotations,
+source note, and page number listed above. Preserve their spelling exactly.
 
 DO NOT
 No gradients, decorative icons, ornamental shapes, background imagery, logos, product icons, photos,
@@ -140,7 +142,8 @@ crossing arrows.
 
 ```text
 Draw the stacked structure as a flat black-and-white isometric line drawing with unfilled or
-light-gray faces, no shading, no texture, no perspective distortion.
+light-gray faces, no shading, no texture, no perspective distortion. The stacked layers may overlap
+each other; everything else stays separate.
 ```
 
 ## 결과물 형식
@@ -154,12 +157,14 @@ light-gray faces, no shading, no texture, no perspective distortion.
 
 ## 완료 전 확인
 
+이미지를 생성했으면 원본 크기로 열어 글자 철자, 화살표 교차, 여백을 아래 항목과 함께 본다. 어긋나면 틀린 항목을 프롬프트 맨 앞에 한 문장으로 적어 다시 생성하고(처음을 포함해 최대 3번), 그래도 남은 문제는 보고한다.
+
 - 주제 단위로 나눴는가? 한 장에 묶은 것들은 실제로 연관관계(과정 또는 비교)가 있는가?
 - 레이아웃을 내용에 맞게 골랐는가? 여러 장이 같은 틀을 반복하고 있지 않은가?
 - 화살표와 라벨이 겹치지 않고, 화살표가 교차하지 않는가?
 - 흰 배경·검정/진회색·중간 회색을 지켰고, 강조색은 이해에 필요한 곳에만 5% 미만으로 썼는가?
 - Figure가 충분히 크고, 설명문과 균형이 맞는가?
 - 그림 속 글자는 짧은 영어이고, 긴 설명은 한국어 대본으로 뺐는가?
-- 하단에 출처를 표시했고, 여러 장이면 페이지 번호 위치가 모든 장에서 같은가?
+- 원본이 있으면 하단에 출처를 표시했고, 여러 장이면 페이지 번호 위치가 모든 장에서 같은가?
 - 3D를 썼다면 깊이 축이 실제 설명 대상이었는가?
 - 이미지 생성 가능 여부에 따라 직접 생성 또는 프롬프트 출력 중 하나만 했는가?
