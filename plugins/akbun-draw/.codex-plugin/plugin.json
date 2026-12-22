@@ -1,6 +1,6 @@
 {
   "name": "akbun-draw",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "Image drawing skills by akbun — image-generation prompts and editable SVGs in fixed akbun styles",
   "author": {
     "name": "akbun",
@@ -58,6 +58,7 @@
       "Draw a cozy rainy-evening laundromat scene with round chibi animals as a bori-style image prompt (akbun-draw-bori)",
       "Draw a deadpan houseplant watching the washing machine spin as a moss-style image prompt with one moss-green accent (akbun-draw-moss)",
       "Turn this short story into a 10-second painterly vertical animated short with a new cast and narration captions (akbun-draw-animation-dami)",
+      "Animate this idea as a wax-crayon motion graphic on cream paper with long teal shadows and boiling lines (akbun-draw-motion-wax)",
       "Draw this request flow as a centered, icon-free hand-drawn white-canvas diagram image prompt with accent-colored hollow-head arrows and handwritten labels (akbun-draw-diagram-haru)",
       "Draw a quiet balcony morning with deadpan animals in pen ink and pale watercolor on mostly white paper (akbun-draw-wash)",
       "Turn this topic into a gentle Korean title plus a one-panel deadpan gag in the moss style where one character quietly endures the other (akbun-draw-template-comedy)",
