@@ -1,0 +1,219 @@
+import { atom, read, update } from 'claude-code'
+import type { EngineInterface, Register } from 'claude-code'
+
+import type { MenuMode, SessionRow } from '../types'
+import { detachPane, detectMux, muxKind, splitRun } from './mux'
+import type { Direction, MuxResult } from './mux'
+import { SESSION_ID, cleanTitle, formatAge, scanSessions, sessionDir, transcriptOf } from './sessions'
+import type { Labels } from './sessions'
+
+const PANE = 'session-list'
+const PANE_OPTIONS = { id: PANE, title: 'Sessions', rows: 24, columns: 48 } as const
+const REFRESH_MS = 15_000
+const LABELS_KEY = 'labels'
+
+const sessions = atom({ plugin: 'akbun-session-list', key: 'sessions' } as const, [], { shape: 'sessions-1' })
+const view = atom({ plugin: 'akbun-session-list', key: 'view' } as const, { selectedId: null, menu: null }, { shape: 'view-1' })
+const mux = atom({ plugin: 'akbun-session-list', key: 'mux' } as const, 'none', { shape: 'mux-1' })
+
+async function readLabels($: EngineInterface): Promise<Labels> {
+  const stored = await $.store.get(LABELS_KEY).catch(() => undefined)
+  if (typeof stored !== 'object' || stored === null || Array.isArray(stored)) return {}
+  return Object.fromEntries(Object.entries(stored).filter((entry): entry is [string, string] => typeof entry[1] === 'string'))
+}
+
+async function refresh($: EngineInterface) {
+  const rows = await scanSessions($, await readLabels($))
+  const previous = await read($, sessions)
+  if (JSON.stringify(previous) !== JSON.stringify(rows)) await update($, sessions, () => rows)
+  const kind = muxKind(await detectMux($))
+  if ((await read($, mux)) !== kind) await update($, mux, () => kind)
+}
+
+const refreshInBackground = ($: EngineInterface) => void refresh($).catch(() => undefined)
+
+const setView = ($: EngineInterface, selectedId: string | null, menu: MenuMode | null) => update($, view, () => ({ selectedId, menu }))
+
+async function selected($: EngineInterface): Promise<SessionRow | undefined> {
+  const { selectedId } = await read($, view)
+  return (await read($, sessions)).find(row => row.id === selectedId)
+}
+
+function report($: EngineInterface, result: MuxResult, done: string) {
+  $.ui.toast(result.isDone ? done : `실패: ${result.reason}`)
+}
+
+async function openHere($: EngineInterface, row: SessionRow) {
+  const loaded = await $.session.load({ id: row.id })
+  if (loaded.skip !== undefined) $.ui.toast(`열지 못함: ${loaded.skip}`)
+  await setView($, row.id, null)
+  await refresh($)
+}
+
+async function openInSplit($: EngineInterface, row: SessionRow | null, direction: Direction) {
+  const command = row ? ['claude', '--resume', row.id] : ['claude']
+  const detected = await detectMux($)
+  if (detected.kind === 'none') {
+    const copied = await $.ui.copy({ text: command.join(' ') })
+    $.ui.toast(`herdr·tmux 밖이라 패널을 나눌 수 없습니다.${copied.isCopied ? ' 실행 명령을 복사했습니다' : ''}`)
+    return
+  }
+  report($, await splitRun($, detected, direction, command, await $.session.cwd()), row ? `새 패널에서 열었습니다: ${row.title}` : '새 패널에서 새 세션을 열었습니다')
+}
+
+async function rename($: EngineInterface, row: SessionRow, name: string) {
+  const labels = await readLabels($)
+  const title = cleanTitle(name)
+  if (title === '') delete labels[row.id]
+  else labels[row.id] = title
+  await $.store.set(LABELS_KEY, labels)
+  await setView($, row.id, null)
+  await refresh($)
+}
+
+async function remove($: EngineInterface, row: SessionRow) {
+  const dir = sessionDir((await $.session.info()).transcriptPath)
+  // 현재 세션과 ID 모양이 아닌 이름은 지우지 않는다
+  if (dir === null || row.isCurrent || !SESSION_ID.test(row.id) || row.id === (await $.session.id())) {
+    $.ui.toast('이 세션은 삭제할 수 없습니다')
+    return
+  }
+  try {
+    await $.fs.remove(transcriptOf(dir, row.id))
+    const labels = await readLabels($)
+    if (row.id in labels) {
+      delete labels[row.id]
+      await $.store.set(LABELS_KEY, labels)
+    }
+    $.ui.toast(`삭제했습니다: ${row.title}`)
+  } catch (error) {
+    $.ui.toast(`삭제 실패: ${error instanceof Error ? error.message.slice(0, 120) : String(error)}`)
+  }
+  await setView($, null, null)
+  await refresh($)
+}
+
+async function move($: EngineInterface, step: number) {
+  const rows = await read($, sessions)
+  const { selectedId } = await read($, view)
+  const index = rows.findIndex(row => row.id === selectedId)
+  const next = rows[Math.min(rows.length - 1, Math.max(0, index + step))]
+  if (next) await setView($, next.id, null)
+}
+
+export const register: Register = on => {
+  on('session.start', async ($, e, next) => {
+    const result = await next(e)
+    if (!e.isInteractive) return result
+
+    await $.command.register({ name: 'session-list', description: '세션 목록 pane 열기. 세션을 오른쪽 클릭하면 메뉴가 열립니다' })
+    refreshInBackground($)
+    $.clock.every(REFRESH_MS, () => refreshInBackground($))
+    void $.ui.open(PANE_OPTIONS).catch(() => undefined)
+
+    return result
+  })
+
+  on('command.run', { command: 'session-list' }, async $ => {
+    await refresh($)
+    await $.ui.open(PANE_OPTIONS)
+
+    return { text: 'Sessions pane opened.' }
+  })
+
+  // 터미널 목록(rows.tsx)이 보낸 클릭·키: 왼쪽 클릭은 선택, 오른쪽 클릭은 메뉴
+  on('ui.message', async ($, e, next) => {
+    const data = e.data as { kind?: unknown; id?: unknown } | null
+    const rows = await read($, sessions)
+    const row = rows.find(one => one.id === data?.id)
+    if (row && (data?.kind === 'select' || data?.kind === 'menu')) await setView($, row.id, data.kind === 'menu' ? 'actions' : null)
+
+    return next(e)
+  })
+
+  on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
+    const elements = $.ui.resolve(e)
+    const { Box, Button, Input, Text } = elements
+    const rows = await read($, sessions)
+    const { selectedId, menu } = await read($, view)
+    const kind = await read($, mux)
+    const chosen = rows.find(row => row.id === selectedId)
+    const now = Date.now()
+    const act = (run: (row: SessionRow) => unknown) => async () => {
+      const row = await selected($)
+      if (row) await run(row)
+    }
+    const close = () => void setView($, selectedId, null)
+
+    return (
+      <Box flexDirection="column">
+        <Box flexDirection="row" gap={1}>
+          <Text bold>세션 {rows.length}개</Text>
+          <Button key="refresh" hotkey="r" onPress={() => refreshInBackground($)}>새로고침</Button>
+          <Button key="new-split" hotkey="n" onPress={() => openInSplit($, null, 'right')}>새 세션 패널</Button>
+        </Box>
+        {rows.length === 0 && <Text dimColor>저장된 세션 없음</Text>}
+        {'Client' in elements && e.surface === 'terminal' ? (
+          rows.length > 0 && (
+            <elements.Client
+              key="rows"
+              module="./rows.tsx"
+              width="100%"
+              height={rows.length}
+              props={{ rows: rows.map(row => ({ id: row.id, title: row.title, age: formatAge(row.mtimeMs, now), isCurrent: row.isCurrent })), selectedId }}
+            />
+          )
+        ) : (
+          rows.map(row => (
+            <Button key={`row:${row.id}`} onPress={() => void setView($, row.id, 'actions')}>
+              {row.isCurrent ? '● ' : ''}{row.title} <Text dimColor>{formatAge(row.mtimeMs, now)}</Text>
+            </Button>
+          ))
+        )}
+        {e.surface === 'terminal' && rows.length > 0 && menu === null && (
+          <Box flexDirection="row" gap={1}>
+            <Button key="up" hotkey="k" onPress={() => move($, -1)}>↑</Button>
+            <Button key="down" hotkey="j" onPress={() => move($, 1)}>↓</Button>
+            <Button key="menu" hotkey="m" onPress={act(row => setView($, row.id, 'actions'))}>메뉴</Button>
+            <Text dimColor>오른쪽 클릭: 메뉴</Text>
+          </Box>
+        )}
+        {chosen && menu === 'actions' && (
+          <Box flexDirection="column" borderStyle="round" paddingX={1}>
+            <Text bold wrap="truncate-end">{chosen.title}</Text>
+            <Text dimColor>{chosen.id}</Text>
+            {!chosen.isCurrent && <Button key="act:open" hotkey="o" onPress={act(row => openHere($, row))}>이 창에서 열기</Button>}
+            {!chosen.isCurrent && <Button key="act:split-right" hotkey="s" onPress={act(row => openInSplit($, row, 'right'))}>오른쪽 패널에서 열기</Button>}
+            {!chosen.isCurrent && <Button key="act:split-down" hotkey="v" onPress={act(row => openInSplit($, row, 'down'))}>아래 패널에서 열기</Button>}
+            {chosen.isCurrent && kind !== 'none' && (
+              <Button key="act:detach" hotkey="t" onPress={async () => report($, await detachPane($, await detectMux($)), '현재 패널을 새 탭으로 분리했습니다')}>
+                이 패널을 새 탭으로 분리
+              </Button>
+            )}
+            <Button key="act:rename" hotkey="e" onPress={act(row => setView($, row.id, 'rename'))}>이름 변경</Button>
+            <Button key="act:copy" hotkey="c" onPress={act(async row => $.ui.toast((await $.ui.copy({ text: `claude --resume ${row.id}` })).isCopied ? '실행 명령을 복사했습니다' : '복사하지 못했습니다'))}>
+              실행 명령 복사
+            </Button>
+            {!chosen.isCurrent && <Button key="act:delete" hotkey="x" onPress={act(row => setView($, row.id, 'delete'))}>삭제</Button>}
+            <Button key="act:close" hotkey="q" onPress={close}>닫기</Button>
+          </Box>
+        )}
+        {chosen && menu === 'rename' && (
+          <Box flexDirection="column" borderStyle="round" paddingX={1}>
+            <Text dimColor>비워서 저장하면 원래 제목으로 돌아갑니다</Text>
+            <Input key="rename" label="이름" value={chosen.title} submitLabel="저장" autoFocus onSubmit={value => void rename($, chosen, value)} />
+            <Button key="act:cancel" hotkey="q" onPress={close}>취소</Button>
+          </Box>
+        )}
+        {chosen && menu === 'delete' && (
+          <Box flexDirection="column" borderStyle="round" paddingX={1}>
+            <Text color="red" wrap="truncate-end">삭제: {chosen.title}</Text>
+            <Text dimColor>대화 기록 파일을 지우며 되돌릴 수 없습니다</Text>
+            <Button key="act:delete-confirm" hotkey="y" onPress={act(row => remove($, row))}>삭제 확정</Button>
+            <Button key="act:cancel" hotkey="q" onPress={close}>취소</Button>
+          </Box>
+        )}
+      </Box>
+    )
+  })
+}

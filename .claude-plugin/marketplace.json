@@ -91,6 +91,12 @@
       "source": "./mods/akbun-message-queue",
       "description": "Claude Code mod — holds messages typed while Claude works in a queue above the prompt with clickable Send now, Edit and Cancel buttons",
       "strict": true
+    },
+    {
+      "name": "akbun-session-list",
+      "source": "./mods/akbun-session-list",
+      "description": "Claude Code mod — lists this project's sessions in a pane with a right-click menu to open, rename, copy or delete a session and to split or detach panels in herdr and tmux",
+      "strict": true
     }
   ]
 }

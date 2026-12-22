@@ -1,0 +1,12 @@
+{
+  "name": "akbun-session-list",
+  "version": "0.1.0",
+  "description": "Claude Code mod that lists this project's sessions in a pane, with a right-click menu to open, rename, copy or delete a session and to split or detach panels in herdr and tmux",
+  "author": {
+    "name": "akbun"
+  },
+  "repository": "https://github.com/choisungwook/akbun-aitools",
+  "license": "MIT",
+  "keywords": ["mod", "sessions", "resume", "split", "herdr", "tmux"],
+  "types": "./types/index.d.ts"
+}
