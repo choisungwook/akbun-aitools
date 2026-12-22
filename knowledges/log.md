@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-22
+
+* **Created**: [akbun-session-list](plugins/akbun-session-list.md) mod 0.1.0 lists the project's saved sessions (newest 30, titles from the transcript tail) in a `Sessions` pane; a right-click on a terminal row (a `Client` surface module) or a press on desktop opens a menu to resume in place (`$.session.load`), open in a split panel (`herdr pane split` + `pane run`, or `tmux split-window`), detach the current panel to a new tab, rename (label kept in `$.store`), copy the resume command, or delete the transcript after a confirm. herdr commands follow the 0.9.5 CLI docs and were not run against herdr. 결정 없음: 기존 mod와 같은 구조의 새 mod 추가라 되돌리기 쉽다.
+
 ## 2026-12-20
 
 * **Created**: akbun-analysis-review-cognitive-load lists places in a document, screen or implemented UI that show too much at once, each with location, rule id, current fact, suggestion and what removal loses, then asks the user which to remove and changes only those; for games it sorts each guidance into feedforward (before the action) and feedback (after), prefers feedforward, and where feedback is kept checks it is immediate, says why, hints next and allows cheap retry. Rules live as natural-language JSONL (`references/load-rules.jsonl`, `references/game-guidance-rules.jsonl`) and any measuring code is written ad hoc per run, not kept; akbun-analysis 1.2.14. 결정 없음: 새 skill 추가뿐이고 삭제로 되돌릴 수 있음.
