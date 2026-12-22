@@ -151,12 +151,21 @@ def main():
     for c in clips:
         if c["node"] is None:
             continue
-        if not a.dry_run:  # 앞 실행의 보충분과 이 스크립트의 롤오프 LUT를 빼고 잰다
+        if a.dry_run:  # 적용할 때와 같은 기준(이전 보충분을 뺀 화면)으로 잰다. 노드를 잠깐 껐다 켜고 값은 바꾸지 않는다
             g = c["item"].GetNodeGraph()
-            ok = c["item"].SetCDL(dict(X.IDENTITY, NodeIndex=c["node"]))
-            if "akbun_lumsat_" in (g.GetLUT(c["node"]) or ""):
-                ok = g.SetLUT(c["node"], "") and ok
-            c["failed"] = not ok
+            off = g.SetNodeEnabled(c["node"], False)
+            try:
+                measure(c)
+            finally:
+                on = g.SetNodeEnabled(c["node"], True)
+            c["failed"] = not (off and on)
+            continue
+        # 앞 실행의 보충분과 이 스크립트의 롤오프 LUT를 빼고 잰다
+        g = c["item"].GetNodeGraph()
+        ok = c["item"].SetCDL(dict(X.IDENTITY, NodeIndex=c["node"]))
+        if "akbun_lumsat_" in (g.GetLUT(c["node"]) or ""):
+            ok = g.SetLUT(c["node"], "") and ok
+        c["failed"] = not ok
         measure(c)
     rel = rolloff_name(a.rolloff_lo, a.rolloff_hi, a.rolloff_floor)
     if a.rolloff and not a.dry_run:
@@ -167,7 +176,7 @@ def main():
         mid = (c["start"] + c["end"]) // 2
         (lo, hi), gain = BANDS[c["bucket"]], c["gain"]
         if c.get("failed"):
-            c["result"] = "확인 필요: SetCDL 또는 SetLUT 실패"
+            c["result"] = "확인 필요: SetCDL·SetLUT·SetNodeEnabled 실패"
             continue
         if c["node"] is None and gain > 1.0:
             c["result"] = "확인 필요: SAT 노드 없음(필요한 Saturation %.3f)" % gain
@@ -211,7 +220,7 @@ def main():
     if missing:
         print(NODE_HELP + "\n대상: " + ", ".join(missing))
     if broken := [c["name"] for c in clips if c.get("failed")]:
-        sys.exit("확인 필요: SetCDL 또는 SetLUT 실패: " + ", ".join(broken))
+        sys.exit("확인 필요: SetCDL·SetLUT·SetNodeEnabled 실패(dry-run이면 SAT 노드가 켜져 있는지 확인): " + ", ".join(broken))
 
 
 def selftest():

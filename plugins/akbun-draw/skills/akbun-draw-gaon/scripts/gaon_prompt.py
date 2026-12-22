@@ -131,7 +131,8 @@ def build(spec):
     parts = [
         style["medium"]["prompt"].format(**fill),
         t["prompt"].format(**fill),
-        wea[spec["weather"]]["prompt"].format(stars=", a pale thin crescent moon and a few small stars" if spec["time"] == "night" else ""),
+        wea[spec["weather"]]["prompt"].format(stars=", a pale thin crescent moon and a few small stars" if spec["time"] == "night" else "",
+                                               night_snow=" On this dark paper the snow caps and dots are filled with the pale line color instead." if spec["time"] == "night" else ""),
         f"SCENE: {spec['scene']}",
         f"STRUCTURES ({len(spec['structures'])}): {sts}",
         f"PEOPLE ({len(spec.get('figures', []))}): {figs}",
@@ -159,6 +160,8 @@ def report(rows):
 
 
 def selftest():
+    snow = {k: v["prompt"] for k, v in load("weathers.jsonl").items()}["snow"]
+    assert "{night_snow}" in snow and "{stars}" in load("weathers.jsonl")["clear"]["prompt"]
     good = {
         "time": "day", "canvas": "wide", "pen": "steady", "weather": "clear",
         "scene": "A quiet ferry landing on a bright morning as the first passengers arrive.",
