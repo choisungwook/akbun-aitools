@@ -1,10 +1,10 @@
 ---
 type: Claude Code Plugin
 title: akbun-editvideo
-description: "Video editing skills for DaVinci Resolve — explainer and motion scenes (deck motion, page tours, quote cards, motion stamps, akbun-edit-collage narration-timed paper cuts with editable timelines by topic and separate audio, docflip official-doc page turns, newsprint official-doc newspaper clippings with match cuts, terminal-typing command scenes, year-credits recap with an ending-credits roll), subtitles and chapter markers, narration cleanup, saturation top-up on a labeled SAT node, project style guide and vertical YouTube Shorts"
+description: "Video editing skills for DaVinci Resolve — explainer and motion scenes (deck motion, page tours, quote cards, motion stamps, narration-timed paper collage, official-doc page turns and newspaper clippings, terminal typing, year recap credits), sound design and YouTube publishing, subtitles and chapter markers, narration cleanup, saturation top-up on a labeled SAT node, project style guide and vertical YouTube Shorts"
 resource: ../../plugins/akbun-editvideo/
 tags: [plugin]
-generated: { by: claude-code/claude-opus-5-6, at: "2026-12-23T00:00:00Z" }
+generated: { by: claude-code, at: 2026-12-23T00:00:00Z }
 stale_after: 2027-02-13T00:00:00Z
 sources:
   - id: manifest
@@ -17,12 +17,12 @@ sources:
     last_modified: 2026-12-13T05:54:00Z
 ---
 
-Video editing skills for DaVinci Resolve — explainer and motion scenes (deck motion, page tours, quote cards, motion stamps, akbun-edit-collage narration-timed paper cuts with editable timelines by topic and separate audio, docflip official-doc page turns, newsprint official-doc newspaper clippings with match cuts, terminal-typing command scenes, year-credits recap with an ending-credits roll), subtitles and chapter markers, narration cleanup, saturation top-up on a labeled SAT node, project style guide and vertical YouTube Shorts[^manifest]
+Video editing skills for DaVinci Resolve — explainer and motion scenes (deck motion, page tours, quote cards, motion stamps, narration-timed paper collage, official-doc page turns and newspaper clippings, terminal typing, year recap credits), sound design and YouTube publishing, subtitles and chapter markers, narration cleanup, saturation top-up on a labeled SAT node, project style guide and vertical YouTube Shorts[^readme]
 
 ## Where
 
 - Skills: [plugins/akbun-editvideo/skills/](../../plugins/akbun-editvideo/skills/)
-- Three manifests (`.claude-plugin`, `.codex-plugin`, `.antigravity-plugin`), same `version`. Rules: [plugin-versioning](../policies/plugin-versioning.md)
+- Three manifests (`.claude-plugin`, `.codex-plugin`, `.antigravity-plugin`), same `version`[^manifest]. Rules: [plugin-versioning](../policies/plugin-versioning.md)
 - Skill list and when to use each: README `## plugin 목록` → `### akbun-editvideo` table (source of truth)[^readme]
 - Deck motion: `akbun-edit-deck-motion` adds only motion and timing to a design source render folder (ADR 0010 contract); interpolation lives only in its `scripts/motion.js`, timing only in `scripts/motion.py`
 - Explainer design input: `akbun-davinciresolve-explainer` keeps only its own palettes (night, apple-orchard, fiery-ocean) and `gouache`; other designs come in as an external design file (`theme.design`), e.g. built from akbun-presentation tokens by `scene.py design-from-tokens`. `load_spec` rejects unknown layer names, missing files, text wider than its box or card, and tags on code cards before drawing; built-in palettes: `MARK` (code-line mark, tag underline) must keep 3:1 contrast on `CODE_BG` and `TAG_BG`
