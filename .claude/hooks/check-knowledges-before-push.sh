@@ -9,11 +9,18 @@ agy=0; [ "$1" = --agy ] && agy=1
 pass() { [ $agy = 1 ] && echo '{}'; exit 0; }
 
 # Codex는 command를 argv 배열로 줄 수 있어 공백으로 잇는다.
-cmd=$(jq -r '(.tool_input.command // .toolCall.args.CommandLine // "") | if type == "array" then join(" ") else . end')
+input=$(cat)
+cmd=$(printf '%s' "$input" | jq -r '(.tool_input.command // .toolCall.args.CommandLine // "") | if type == "array" then join(" ") else . end')
 # 따옴표 안의 글(커밋 메시지 등)은 빼고 본다. git·gh 뒤의 전역 옵션(-C x, -c k=v, -R o/r)과 gh pr new 별칭도 잡는다.
 bare=$(printf '%s' "$cmd" | sed -E "s/\"[^\"]*\"//g; s/'[^']*'//g")
 printf '%s' "$bare" | grep -Eq '(^|[;&|(){}[:space:]])(git([[:space:]]+-[cC][[:space:]]+[^[:space:]]+|[[:space:]]+--[^[:space:]]+)*[[:space:]]+push|gh([[:space:]]+-R[[:space:]]+[^[:space:]]+)*[[:space:]]+pr[[:space:]]+(create|new))([;&|(){}[:space:]]|$)' || pass
-cd "${CLAUDE_PROJECT_DIR:-.}" && cd "$(git rev-parse --show-toplevel)" || pass
+# 명령이 실행될 checkout을 본다. 세션 도중 worktree로 들어가면 CLAUDE_PROJECT_DIR은 원본에 남고 stdin의 cwd만 따라간다.
+# cwd가 없거나 다른 저장소면(그 저장소의 검사를 실행하지 않도록) CLAUDE_PROJECT_DIR을 쓴다.
+common() { git -C "$1" rev-parse --path-format=absolute --git-common-dir 2>/dev/null; }
+root="${CLAUDE_PROJECT_DIR:-.}"
+cwd=$(printf '%s' "$input" | jq -r '.cwd // ""')
+[ -n "$cwd" ] && [ "$(common "$cwd")" = "$(common "$root")" ] && root="$cwd"
+cd "$root" && cd "$(git rev-parse --show-toplevel)" || pass
 
 range="${KNOW_RANGE:-origin/main...HEAD}"
 changed=$(git diff --name-only "$range" 2>/dev/null) || pass
