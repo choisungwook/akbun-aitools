@@ -5,6 +5,7 @@ One line per change: what changed, why, and what was rejected or left unverified
 ## 2026-12-24
 
 * **Updated**: repo-only commands moved from `.claude/commands/*.md` to `.agents/skills/<name>/SKILL.md` so Claude Code, Codex and Antigravity call the same skill; `.claude/skills` and `.codex/skills` are symlinks to it. `sample_palette.py` moved from `.claude/scripts/` into its skill and now runs with `--no-project`. Rule: [plugin versioning](policies/plugin-versioning.md). `.agent/` (singular) was rejected: Codex does not read it. 결정 없음: 파일 이동과 symlink라 되돌리기 쉬움.
+* **Updated**: the push and commit hooks check the checkout named by the hook input's `cwd`, not always `CLAUDE_PROJECT_DIR`, which stays on the original checkout after a session enters a worktree ([verification](policies/verification.md)). Codex and Antigravity `cwd` follows their docs and was not observed live. Known gap: from a clean worktree, `git -C <original> push` now checks the worktree, not the original. 결정 없음: hook 몇 줄이라 되돌리기 쉬움.
 
 ## 2026-12-23
 

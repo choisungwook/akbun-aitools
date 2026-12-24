@@ -39,10 +39,13 @@ class PushHookTests(unittest.TestCase):
     git(self.repo, "add", "-A")
     git(self.repo, "commit", "-q", "-m", "change")
 
-  def run_hook(self, command: str, template: str = CLAUDE, check: str = "0") -> subprocess.CompletedProcess[str]:
+  def run_hook(self, command: str, template: str = CLAUDE, check: str = "0", cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
     env = {**os.environ, "CLAUDE_PROJECT_DIR": str(self.repo), "KNOW_RANGE": "base...HEAD", "CHECK_BEFORE_PUSH": check}
     arguments = ["bash", str(PUSH_HOOK), *(["--agy"] if template is ANTIGRAVITY else [])]
-    return subprocess.run(arguments, input=template % json.dumps(command), capture_output=True, text=True, env=env)
+    payload = json.loads(template % json.dumps(command))
+    if cwd:
+      payload["cwd"] = str(cwd)
+    return subprocess.run(arguments, input=json.dumps(payload), capture_output=True, text=True, env=env)
 
   def test_missing_log_blocks_every_push_spelling(self) -> None:
     self.commit({"plugins/p/skills/s/SKILL.md": "a"})
@@ -97,6 +100,37 @@ class PushHookTests(unittest.TestCase):
     result = self.run_hook("git push", check="1")
     self.assertEqual(result.returncode, 2)
     self.assertNotIn("검사 출력", result.stderr)
+
+  def assert_blocked(self, result: subprocess.CompletedProcess[str], template: str, blocked: bool) -> None:
+    if template is ANTIGRAVITY:
+      self.assertEqual((result.returncode, json.loads(result.stdout).get("decision")), (0, "deny" if blocked else None))
+    else:
+      self.assertEqual(result.returncode, 2 if blocked else 0, result.stderr)
+
+  def test_checks_the_checkout_the_command_runs_in(self) -> None:
+    """CLAUDE_PROJECT_DIR은 늘 원본이다. 검사 결과는 cwd의 checkout을 따라야 한다."""
+    worktree = self.repo / "wt"
+    git(self.repo, "worktree", "add", "-q", str(worktree), "-b", "wt")
+    for original, linked in ((1, 0), (0, 1)):
+      for repo, code in ((self.repo, original), (worktree, linked)):
+        for rel, content in {"scripts/check.sh": f"#!/bin/bash\nexit {code}\n", "knowledges/log.md": f"{code} 결정 없음: 시험\n"}.items():
+          (repo / rel).parent.mkdir(exist_ok=True)
+          (repo / rel).write_text(content)
+          (repo / rel).chmod(0o755)
+        git(repo, "add", "scripts", "knowledges")
+        git(repo, "commit", "-q", "-m", "change")
+      for template in (CLAUDE, CODEX, ANTIGRAVITY):
+        for cwd, code in ((worktree, linked), (worktree / "scripts", linked), (self.repo, original), (None, original)):
+          with self.subTest(original=original, template=template, cwd=cwd):
+            self.assert_blocked(self.run_hook("git push", template, "1", cwd), template, code == 1)
+
+  def test_other_repository_or_missing_cwd_falls_back_to_the_project(self) -> None:
+    self.commit({"plugins/p/x.md": "a"})
+    with tempfile.TemporaryDirectory() as other:
+      self.assertEqual(self.run_hook("git push", cwd=Path(other)).returncode, 2)
+      git(Path(other), "init", "-q")
+      self.assertEqual(self.run_hook("git push", cwd=Path(other)).returncode, 2)
+    self.assertEqual(self.run_hook("git push", cwd=self.repo / "gone").returncode, 2)
 
 
 class CommitHookTests(unittest.TestCase):
