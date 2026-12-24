@@ -1,4 +1,5 @@
 ---
+name: repo-make-titleskillfromassets
 description: 사진·영상 같은 참고 자료(assets)에서 제목 글자 스타일을 뽑아, 폰트 없이 이미지 생성 모델이 그림 위에 title을 직접 그리게 하는 akbun-draw skill(akbun-draw-title-<고유명사>)을 추가하고, 루트 index.md에 전|후 비교를 남기는 이 저장소 전용 절차.
 argument-hint: <사진 경로 | 영상 파일 | 유튜브 URL> ... [제목을 얹을 이미지] [요청]
 disable-model-invocation: true
@@ -6,9 +7,9 @@ disable-model-invocation: true
 
 # repo-make-titleskillfromassets
 
-입력: $ARGUMENTS
+입력: 이 skill을 부를 때 함께 준 assets와 요청. 없으면 사용자에게 묻는다.
 
-참고 자료(assets)를 받아 그 **제목 글자 스타일**을 재사용 가능한 skill로 만든다. skill은 이미 있는 이미지와 제목·부제를 받아, 이미지 생성 모델이 그 그림 위에 title을 그림의 일부로 직접 그리게 하는 편집 프롬프트를 만든다. **폰트 파일은 쓰지 않는다.** 글씨체는 프롬프트의 묘사로만 정한다. 원본의 글자를 흉내 내는 skill이 아니다. 받기·스타일 뽑기·시험·PR 절차는 [repo-make-skillfromassets](repo-make-skillfromassets.md)와 같고, 아래는 그와 다른 점만 적는다. 겹치는 규칙은 AGENTS.md가 원본이다.
+참고 자료(assets)를 받아 그 **제목 글자 스타일**을 재사용 가능한 skill로 만든다. skill은 이미 있는 이미지와 제목·부제를 받아, 이미지 생성 모델이 그 그림 위에 title을 그림의 일부로 직접 그리게 하는 편집 프롬프트를 만든다. **폰트 파일은 쓰지 않는다.** 글씨체는 프롬프트의 묘사로만 정한다. 원본의 글자를 흉내 내는 skill이 아니다. 받기·스타일 뽑기·시험·PR 절차는 [repo-make-skillfromassets](../repo-make-skillfromassets/SKILL.md)와 같고, 아래는 그와 다른 점만 적는다. 겹치는 규칙은 AGENTS.md가 원본이다.
 
 ## 사용자가 정한 규칙
 
@@ -19,13 +20,13 @@ disable-model-invocation: true
    - title 설명: skill 문서·예시·description·프롬프트에 특정 브랜드·로고·작품·책·출판사·폰트를 가리키는 말을 쓰지 않는다. "옛 그림책 표지 같은 손글씨 세리프 제목"처럼 일반 말로 쓴다.
    - 문구: 예시 title 문구는 원본 문구와 다른, 지어낸 문구로 한다. 원본 로고·레터링 모양을 그대로 그리게 하는 묘사(특정 글자의 장식, 특정 배치 조합)를 쓰지 않는다.
 4. **스타일만 묘사**: 획(세리프 유무·획 대비·끝 모양), 굵기, 대소문자, 자간, 제목과 부제의 크기 비율, 색(hex), 질감(그림과 같은 붓질·번짐), 효과(없음이면 "테두리·그림자·배경 박스 없음")를 규칙으로 쓴다. 제목 위치는 고정하지 않고 "주 소재를 가리지 않는 가장 비고 고른 곳"으로 모델에 맡긴다. 프롬프트에는 "철자를 주어진 그대로, 다른 글자 없이"와 "그림 자체는 구도·색·화풍을 그대로"를 늘 넣는다.
-5. **출처를 남기지 않음**: [repo-make-skillfromassets](repo-make-skillfromassets.md) 규칙 5와 같다. 참고 assets는 스타일을 뽑을 때만 보고, 그 내용(인물·앱 아이콘·배경·문구)이나 존재 자체를 skill·문서·커밋·PR·Issue·Discussion에 쓰지 않는다. 새 skill은 다른 skill을 참조하지 않는다. 다른 skill 이름·경로·그림을 링크하거나 "~처럼"으로 가리키지 않고, 필요한 규칙과 스크립트는 새 skill 안에 둔다.
+5. **출처를 남기지 않음**: [repo-make-skillfromassets](../repo-make-skillfromassets/SKILL.md) 규칙 5와 같다. 참고 assets는 스타일을 뽑을 때만 보고, 그 내용(인물·앱 아이콘·배경·문구)이나 존재 자체를 skill·문서·커밋·PR·Issue·Discussion에 쓰지 않는다. 새 skill은 다른 skill을 참조하지 않는다. 다른 skill 이름·경로·그림을 링크하거나 "~처럼"으로 가리키지 않고, 필요한 규칙과 스크립트는 새 skill 안에 둔다.
 
 ## 절차
 
 ### 1~2. 받기·스타일 뽑기
 
-[repo-make-skillfromassets](repo-make-skillfromassets.md)의 1·2단계와 같다. 다만 "스타일 표"는 글자 항목만 만든다: 획 모양, 굵기, 대소문자, 자간, 제목:부제 크기 비율, 색(값과 쓰임), 질감·효과. 폰트 대응 칸은 만들지 않는다.
+[repo-make-skillfromassets](../repo-make-skillfromassets/SKILL.md)의 1·2단계와 같다. 다만 "스타일 표"는 글자 항목만 만든다: 획 모양, 굵기, 대소문자, 자간, 제목:부제 크기 비율, 색(값과 쓰임), 질감·효과. 폰트 대응 칸은 만들지 않는다.
 
 ### 3. skill 쓰기
 
@@ -58,4 +59,4 @@ codex exec --skip-git-repo-check -s workspace-write "Read <id>.txt. Edit the att
 
 ### 5. 시험·검증·PR
 
-[repo-make-skillfromassets](repo-make-skillfromassets.md)의 5단계와 같다(editvideo 검사 제외). 더해서 올리기 전 `git diff origin/main`과 새 파일에 폰트 이름·원본 title 문구·브랜드명이 없는지 본다.
+[repo-make-skillfromassets](../repo-make-skillfromassets/SKILL.md)의 5단계와 같다(editvideo 검사 제외). 더해서 올리기 전 `git diff origin/main`과 새 파일에 폰트 이름·원본 title 문구·브랜드명이 없는지 본다.

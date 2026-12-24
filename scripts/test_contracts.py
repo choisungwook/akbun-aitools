@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-from repo_model import MANIFESTS, RiskTier, plugin_dirs, read_manifest
+from repo_model import MANIFESTS, RiskTier, frontmatter, plugin_dirs, read_manifest
 
 ROOT = Path(__file__).resolve().parents[1]
 HOOK_CONFIGS = (".claude/settings.json", ".codex/hooks.json", ".agents/hooks.json")
@@ -55,6 +55,28 @@ class HookContract(unittest.TestCase):
     for rel in HOOK_CONFIGS[1:]:
       with self.subTest(config=rel):
         self.assertEqual(hook_scripts(rel), gates)
+
+
+class RepoSkillContract(unittest.TestCase):
+  def test_claude_and_codex_link_to_the_shared_skills(self) -> None:
+    for rel in (".claude/skills", ".codex/skills"):
+      with self.subTest(link=rel):
+        self.assertTrue((ROOT / rel).is_symlink())
+        self.assertEqual((ROOT / rel).resolve(), (ROOT / ".agents/skills").resolve())
+
+  def test_shared_skills_work_in_every_tool(self) -> None:
+    skills = sorted((ROOT / ".agents/skills").glob("*/SKILL.md"))
+    self.assertTrue(skills)
+    for skill in skills:
+      with self.subTest(skill=skill.parent.name):
+        content = skill.read_text()
+        meta = frontmatter(content)
+        assert not isinstance(meta, str), meta
+        self.assertEqual(meta.get("name"), skill.parent.name)
+        self.assertNotIn("$ARGUMENTS", content)
+        codex = skill.parent / "agents/openai.yaml"
+        codex_manual_only = codex.is_file() and "allow_implicit_invocation: false" in codex.read_text()
+        self.assertEqual(meta.get("disable-model-invocation") is True, codex_manual_only)
 
 
 class DocumentContract(unittest.TestCase):

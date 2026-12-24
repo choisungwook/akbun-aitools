@@ -1,0 +1,6 @@
+interface:
+  display_name: "assets로 제목 skill 만들기"
+  short_description: "사진·영상에서 제목 글자 스타일을 뽑아 akbun-draw-title skill을 추가"
+  default_prompt: "$repo-make-titleskillfromassets로 이 사진의 제목 글자 스타일로 skill을 만들어줘."
+policy:
+  allow_implicit_invocation: false

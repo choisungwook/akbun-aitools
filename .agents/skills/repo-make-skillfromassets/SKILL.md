@@ -1,4 +1,5 @@
 ---
+name: repo-make-skillfromassets
 description: 사진·유튜브 영상 링크·영상 파일 같은 참고 자료(assets)에서 스타일을 뽑아 akbun-draw 또는 akbun-editvideo 플러그인에 스타일 skill을 추가하고 README 예시·PR까지 올리는 이 저장소 전용 절차.
 argument-hint: <사진 경로 | 영상 파일 | 유튜브 URL> ... [요청]
 disable-model-invocation: true
@@ -6,7 +7,7 @@ disable-model-invocation: true
 
 # repo-make-skillfromassets
 
-입력: $ARGUMENTS
+입력: 이 skill을 부를 때 함께 준 assets와 요청. 없으면 사용자에게 묻는다.
 
 참고 자료(assets)를 받아 그 **스타일**을 재사용 가능한 skill로 만든다. assets는 사진, 로컬 영상 파일, 유튜브 영상 링크 중 하나 이상이다. 원본을 흉내 내는 skill이 아니다. 이 절차는 AGENTS.md의 "이미지 작업 규칙"·"플러그인 변경 규칙"·"검증"·"Pull Request 작성 규칙" 위에서 돈다. 겹치는 규칙은 AGENTS.md가 원본이다.
 
@@ -44,17 +45,17 @@ ffmpeg -v error -y -i "$D/video.mp4" -vf "fps=1/<간격>,scale=240:-1,tile=6x4" 
 ```
 
 - 세부(글자 획·선 두께·모션)가 더 필요하면 원본 해상도 프레임 2장 + 3초 연속 프레임(4fps)을 한 장으로 붙여 한 번 더 본다.
-- 색은 눈대중으로 정하지 않는다. 프레임 몇 장을 뽑아(사진이면 그대로) [sample_palette.py](../scripts/sample_palette.py)로 많이 쓰인 색과 채도 높은 강조색을 뽑는다.
+- 색은 눈대중으로 정하지 않는다. 프레임 몇 장을 뽑아(사진이면 그대로) [sample_palette.py](scripts/sample_palette.py)로 많이 쓰인 색과 채도 높은 강조색을 뽑는다.
 
 ```bash
-uv run --python 3.12 --with pillow python -I .claude/scripts/sample_palette.py <프레임>.png ...
+uv run --no-project --python 3.12 --with pillow python -I .agents/skills/repo-make-skillfromassets/scripts/sample_palette.py <프레임>.png ...
 ```
 
 - 뽑은 것을 "스타일 표"로 정리한다: 색(값과 의미), 글자(획 모양·굵기·대소문자·자간·색. 조판하는 skill이면 대응 SIL OFL 글꼴도), 선·모양(두께·모서리·점선), 질감, 모션(등장 방식과 길이). 배치 항목은 만들지 않는다.
 
 ### 3. skill 쓰기
 
-- 비슷한 기존 skill 하나를 골라 구조를 따른다. 모션그래픽이면 `akbun-draw-code-window-lilac`처럼 [akbun-draw-motion-doodle](../../plugins/akbun-draw/skills/akbun-draw-motion-doodle/SKILL.md)의 `render_doodle.py`를 렌더러로 재사용하고, 새 렌더러를 만들지 않는다. 기존 skill의 "화면 배치"류 절은 따라 하지 않는다.
+- 비슷한 기존 skill 하나를 골라 구조를 따른다. 모션그래픽이면 `akbun-draw-code-window-lilac`처럼 [akbun-draw-motion-doodle](../../../plugins/akbun-draw/skills/akbun-draw-motion-doodle/SKILL.md)의 `render_doodle.py`를 렌더러로 재사용하고, 새 렌더러를 만들지 않는다. 기존 skill의 "화면 배치"류 절은 따라 하지 않는다.
 - frontmatter에 `disable-model-invocation: true`.
 - 수치 규칙은 세는 법·단위·반올림까지 쓴다(AGENTS.md).
 
@@ -67,6 +68,6 @@ uv run --python 3.12 --with pillow python -I .claude/scripts/sample_palette.py <
 ### 5. 시험·검증·PR
 
 - 다른 모델 2개 이상으로 시험한다(AGENTS.md 이미지 작업 규칙). 시험 agent에게는 원본 assets를 주지 않고 skill만 준다.
-- plugin manifest 두 파일 버전을 `origin/main`에서 +1, `interface.defaultPrompt`에 한 줄 추가.
+- `uv run --locked scripts/bump_version.py`로 plugin manifest 세 파일 버전을 올리고, `interface.defaultPrompt`에 한 줄 추가.
 - `uv run --python 3.12 scripts/validate_plugins.py --base origin/main`. editvideo면 `docs/manual_editvideo.md`·`docs/terms_editvideo.md`를 같은 변경에서 갱신하고 `validate_editvideo.py`도 돌린다.
 - PR. 올리기 전 `git diff origin/main | grep -iE "youtu|<영상 ID>"`가 아무것도 출력하지 않는지 본다(규칙 5).

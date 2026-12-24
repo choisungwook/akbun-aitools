@@ -2,6 +2,10 @@
 
 One line per change: what changed, why, and what was rejected or left unverified. Behavior details live in each `SKILL.md`, not here. Entries up to 2026-12-23 were condensed on that day; the full text is in git (`git show 2c89c78:knowledges/log.md`).
 
+## 2026-12-24
+
+* **Updated**: repo-only commands moved from `.claude/commands/*.md` to `.agents/skills/<name>/SKILL.md` so Claude Code, Codex and Antigravity call the same skill; `.claude/skills` and `.codex/skills` are symlinks to it. `sample_palette.py` moved from `.claude/scripts/` into its skill and now runs with `--no-project`. Rule: [plugin versioning](policies/plugin-versioning.md). `.agent/` (singular) was rejected: Codex does not read it. 결정 없음: 파일 이동과 symlink라 되돌리기 쉬움.
+
 ## 2026-12-23
 
 * **Updated**: knowledges consolidated (dreaming): this log condensed, [akbun-youtube](plugins/akbun-youtube.md) storyboard design reduced to a link plus what the skill docs lack, stale plugin descriptions and the plugin index corrected. 결정 없음: 요약·중복 제거이고 원문은 git에 남아 되돌리기 쉬움.
