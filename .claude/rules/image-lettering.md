@@ -12,4 +12,4 @@
 - 프롬프트에 폰트 이름(상용·OFL 모두)과 `font`·`typeface` 같은 말을 쓰지 않는다. 글씨 모양은 획으로 묘사한다(예: "그림과 같은 펜으로 쓴, 굵기가 고른 둥근 손글씨 획").
 - 프롬프트에는 "주어진 글자를 철자 그대로, 다른 글자 없이"를 늘 넣는다.
 - 이미지 모델이 한글을 틀리기 쉬우므로 글자는 짧게 둔다. 틀리면 같은 프롬프트로 다시 생성하고, 계속 틀리면 문구를 줄인다.
-- 근거 예시: `.claude/commands/repo-make-titleskillfromassets.md`, `plugins/akbun-draw/skills/akbun-draw-template-cartoon/`.
+- 근거 예시: `.agents/skills/repo-make-titleskillfromassets/SKILL.md`, `plugins/akbun-draw/skills/akbun-draw-template-cartoon/`.

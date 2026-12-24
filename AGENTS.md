@@ -49,6 +49,7 @@ plugin의 버전을 올린다. 사용자에게 버전 업데이트 여부를 묻
   skill이 추가/삭제되면 해당 plugin 표에서 행을 추가/삭제한다. 표 머리줄은 `| skill | 이럴 때 쓰세요 |`이고, 행은 그 skill을 쓰면 좋은 상황을 "~할 때"로 끝나는 한 줄로 쓴다(하는 일이 아니라 상황). `akbun-draw` skill이면 `docs/manual_draw.md`의 상황 표도 같은 변경에서 갱신한다. 머리줄, 행 끝 "때", `docs/manual_draw.md` 목록은 `scripts/validate_plugins.py`가 검사한다. `docs/` 같이 `SKILL.md`가 없는 디렉터리는 목록에 넣지 않는다.
 - `akbun-editvideo` skill을 추가·수정·삭제하거나 스킬의 사용 흐름을 바꾸면 `docs/manual_editvideo.md`와 `docs/terms_editvideo.md`를 같은 변경에서 함께 갱신한다. 매뉴얼은 상황별 안내·해결하는 문제·동작 요약·스킬 링크를, 용어사전은 관련 용어와 정의를 실제 `SKILL.md`와 일치시킨다.
 - `akbun-editvideo` 변경은 `uv run --python 3.12 scripts/validate_editvideo.py`로 frontmatter·문서 목록·링크·defaultPrompt를 검사한다(manifest version은 `validate_plugins.py`가 본다). 공용 `quick_validate.py`가 `disable-model-invocation`을 거부하더라도 필수 키를 삭제하지 않는다.
+- 이 저장소에서만 쓰는 skill(`repo-` 접두사)은 plugin이 아니라 `.agents/skills/<이름>/SKILL.md`에 둔다. `.claude/skills`와 `.codex/skills`는 이 디렉터리를 가리키는 symlink이고 Antigravity는 `.agents/skills`를 직접 읽는다. `.claude/commands/`는 쓰지 않는다. 본문은 세 도구가 함께 읽으므로 `$ARGUMENTS` 같은 한 도구 전용 문법을 쓰지 않고, 직접 호출 전용이면 frontmatter `disable-model-invocation: true`와 Codex용 `agents/openai.yaml`(`allow_implicit_invocation: false`)을 함께 둔다.
 - marketplace의 description/category가 바뀐 경우에만 `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json`도 함께 수정한다.
 - 배포 절차 상세는 `docs/guide_deploy_plugins.md`를 따른다.
 

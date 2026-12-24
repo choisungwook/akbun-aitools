@@ -45,11 +45,11 @@ ignore = ["B905"]
 [tool.ruff.lint.per-file-ignores]
 # skill 스크립트는 죽은 코드와 실행 오류만 본다. 버그 패턴·문법 현대화·import 정렬은 저장소 검사 코드(scripts/)에만 건다.
 "plugins/**" = ["B", "UP", "I", "RUF100"]
-".claude/scripts/**" = ["B", "UP", "I", "RUF100"]
+".agents/skills/**" = ["B", "UP", "I", "RUF100"]
 
 [tool.ruff.format]
 # 포맷터는 scripts/에만 건다. skill 스크립트는 한 번에 1만 줄이 바뀌어 리뷰할 수 없으므로 대상에서 뺀다.
-exclude = ["plugins/**", ".claude/scripts/**"]
+exclude = ["plugins/**", ".agents/skills/**"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["repo_model", "check_pr_body", "validate_plugins", "validate_editvideo"]

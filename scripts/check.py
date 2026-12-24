@@ -101,7 +101,7 @@ def selftest_argument(path: str) -> str | None:
 
 def selftests(slow: bool) -> Callable[[], Outcome]:
   def run() -> Outcome:
-    scripts = [path for path in tracked("plugins/**/scripts/*.py", ".claude/scripts/*.py") if (path in FULL_ONLY_SELFTESTS) == slow]
+    scripts = [path for path in tracked("plugins/**/scripts/*.py", ".agents/skills/*/scripts/*.py") if (path in FULL_ONLY_SELFTESTS) == slow]
     runnable = [(path, argument) for path in scripts if (argument := selftest_argument(path)) is not None]
 
     def selftest(item: tuple[str, str]) -> Outcome:
@@ -133,7 +133,7 @@ STAGES = (
   Stage("lint", "ruff: 안 쓰는 import·변수, 버그 패턴", command(tool("ruff"), "check", ".")),
   Stage("format", "ruff format: scripts/ 포맷", command(tool("ruff"), "format", "--check", ".")),
   Stage("types", "pyright strict: scripts/ 타입", command(tool("pyright"))),
-  Stage("dead-code", "vulture: 죽은 코드", command(tool("vulture"), "scripts", "plugins", ".claude/scripts", "--min-confidence", "80", "--exclude", "*/examples/*")),
+  Stage("dead-code", "vulture: 죽은 코드", command(tool("vulture"), "scripts", "plugins", ".agents/skills", "--min-confidence", "80", "--exclude", "*/examples/*")),
   Stage("boundaries", "import 경계", command(PYTHON, "scripts/check_boundaries.py")),
   Stage("ast-rules", "ast-grep: 사용자 정의 린트와 규칙 시험", command("sh", "-c", f"'{tool('ast-grep')}' test --skip-snapshot-tests && '{tool('ast-grep')}' scan")),
   Stage("shell", "shellcheck: hook·skill 셸 스크립트", shell_scripts),
