@@ -2,6 +2,10 @@
 
 One line per change: what changed, why, and what was rejected or left unverified. Behavior details live in each `SKILL.md`, not here. Entries up to 2026-12-23 were condensed on that day; the full text is in git (`git show 2c89c78:knowledges/log.md`).
 
+## 2026-12-31
+
+* **Created**: akbun-writing-with-ruler (akbun-writing 1.1.3): explains a memorized value by laying a known quantity against it and counting. Kept separate from akbun-writing-with-question, whose sections answer first; here the answer comes after the count. 결정 없음: skill 하나 추가라 되돌리기 쉬움.
+
 ## 2026-12-24
 
 * **Updated**: repo-only commands moved from `.claude/commands/*.md` to `.agents/skills/<name>/SKILL.md` so Claude Code, Codex and Antigravity call the same skill; `.claude/skills` and `.codex/skills` are symlinks to it. `sample_palette.py` moved from `.claude/scripts/` into its skill and now runs with `--no-project`. Rule: [plugin versioning](policies/plugin-versioning.md). `.agent/` (singular) was rejected: Codex does not read it. 결정 없음: 파일 이동과 symlink라 되돌리기 쉬움.
