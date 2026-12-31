@@ -1,0 +1,951 @@
+{
+  "version": 1,
+  "aspectRatio": "16:9",
+  "coordinates": "왼쪽 위 원점. x와 width는 화면 너비 대비 %, y와 height는 화면 높이 대비 %. 겹치면 뒤 컷이 위에 온다. focus는 이미지 안에서 가로·세로로 자를 때의 CSS object-position 백분율 [x,y]다.",
+  "samples": "AI로 만든 가상 장면과 창작 예문. 사진 경로는 이 파일 기준. caption은 지면 밖의 예문이다.",
+  "photos": {
+    "boat": {
+      "src": "photos/boat.jpg",
+      "alt": "푸른 만에 떠 있는 작은 흰 배",
+      "focus": [
+        78,
+        95
+      ]
+    },
+    "door": {
+      "src": "photos/door.jpg",
+      "alt": "주황색 꽃이 핀 돌계단과 파란 문",
+      "focus": [
+        61,
+        46
+      ]
+    },
+    "rope": {
+      "src": "photos/rope.jpg",
+      "alt": "나무 바닥에 감긴 주황색 밧줄",
+      "focus": [
+        60,
+        48
+      ]
+    },
+    "coffee": {
+      "src": "photos/coffee.jpg",
+      "alt": "바다가 보이는 창가의 커피",
+      "focus": [
+        49,
+        73
+      ]
+    },
+    "orange": {
+      "src": "photos/orange.jpg",
+      "alt": "푸른 접시 위에 자른 오렌지",
+      "focus": [
+        50,
+        50
+      ]
+    },
+    "sunset": {
+      "src": "photos/sunset.jpg",
+      "alt": "방파제 너머로 해가 지는 바다",
+      "focus": [
+        80,
+        60
+      ]
+    }
+  },
+  "templates": {
+    "A": {
+      "group": "사진 한 장",
+      "guide": "하늘이나 벽이 왼쪽에 넓게 남으면 그 안에 짧은 제목을 둡니다.",
+      "media": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 100,
+          "height": 100,
+          "sample": "boat"
+        }
+      ],
+      "title": {
+        "x": 7,
+        "y": 9,
+        "width": 93,
+        "sample": "늦은 출항",
+        "overlay": true
+      },
+      "body": null,
+      "caption": null
+    },
+    "B": {
+      "group": "사진 한 장",
+      "guide": "시선이 왼쪽 위에 모이면 반대편에 한 줄만 남깁니다.",
+      "media": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 100,
+          "height": 100,
+          "sample": "door"
+        }
+      ],
+      "title": {
+        "x": 59,
+        "y": 74,
+        "width": 41,
+        "sample": "문 앞에서",
+        "overlay": true
+      },
+      "body": null,
+      "caption": null
+    },
+    "C": {
+      "group": "사진 한 장",
+      "guide": "표정이나 움직임이 중요한 순간에는 글을 다음 면으로 넘깁니다.",
+      "media": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 100,
+          "height": 100,
+          "sample": "sunset"
+        }
+      ],
+      "title": null,
+      "body": null,
+      "caption": "해가 수평선에 닿기 전"
+    },
+    "D": {
+      "group": "사진 한 장",
+      "guide": "사진을 자르기 어렵다면 바깥 여백을 두고 왼쪽 아래에 설명을 붙입니다.",
+      "media": [
+        {
+          "x": 7,
+          "y": 8,
+          "width": 86,
+          "height": 72,
+          "sample": "coffee"
+        }
+      ],
+      "title": {
+        "x": 7,
+        "y": 84,
+        "width": 93,
+        "sample": "창가 한 자리"
+      },
+      "body": null,
+      "caption": null
+    },
+    "E": {
+      "group": "사진 한 장",
+      "guide": "위쪽이 복잡한 사진은 흰 띠에 제목을 따로 씁니다.",
+      "media": [
+        {
+          "x": 0,
+          "y": 20,
+          "width": 100,
+          "height": 80,
+          "sample": "rope"
+        }
+      ],
+      "title": {
+        "x": 37,
+        "y": 5,
+        "width": 63,
+        "sample": "매듭의 결"
+      },
+      "body": null,
+      "caption": null
+    },
+    "F": {
+      "group": "글과 사진",
+      "guide": "세로 피사체를 왼쪽에 살리고 오른쪽에 짧은 문단을 둡니다.",
+      "media": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 61,
+          "height": 100,
+          "sample": "door"
+        }
+      ],
+      "title": {
+        "x": 66,
+        "y": 28,
+        "width": 34,
+        "sample": "파란 문"
+      },
+      "body": {
+        "x": 66,
+        "y": 48,
+        "width": 28,
+        "sample": "계단을 다 오르니 꽃잎 몇 장이 신발에 붙어 있었다."
+      },
+      "caption": null
+    },
+    "G": {
+      "group": "글과 사진",
+      "guide": "사진을 오른쪽에 두고 왼쪽 빈칸에는 짧은 문단을 놓습니다.",
+      "media": [
+        {
+          "x": 41,
+          "y": 0,
+          "width": 59,
+          "height": 100,
+          "sample": "coffee"
+        }
+      ],
+      "title": {
+        "x": 5,
+        "y": 16,
+        "width": 95,
+        "sample": "한 모금"
+      },
+      "body": {
+        "x": 5,
+        "y": 37,
+        "width": 31,
+        "sample": "잔을 돌릴 때마다 손등에 작은 빛이 맺혔다."
+      },
+      "caption": null
+    },
+    "H": {
+      "group": "글과 사진",
+      "guide": "넓은 풍경 아래에서 제목과 설명을 나란히 읽게 합니다.",
+      "media": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 100,
+          "height": 68,
+          "sample": "boat"
+        }
+      ],
+      "title": {
+        "x": 5,
+        "y": 76,
+        "width": 37,
+        "sample": "빈 부두"
+      },
+      "body": {
+        "x": 43,
+        "y": 74,
+        "width": 51,
+        "sample": "배 한 척이 아침 내내 같은 자리에 떠 있었다."
+      },
+      "caption": null
+    },
+    "I": {
+      "group": "글과 사진",
+      "guide": "먼저 읽어야 할 맥락을 위에 두고 아래에 현장을 보여줍니다.",
+      "media": [
+        {
+          "x": 0,
+          "y": 35,
+          "width": 100,
+          "height": 65,
+          "sample": "sunset"
+        }
+      ],
+      "title": {
+        "x": 6,
+        "y": 10,
+        "width": 35,
+        "sample": "저녁 산책"
+      },
+      "body": {
+        "x": 42,
+        "y": 7,
+        "width": 52,
+        "sample": "저녁마다 방파제 끝에서 해를 배웅했다."
+      },
+      "caption": null
+    },
+    "J": {
+      "group": "글과 사진",
+      "guide": "사진과 글의 양쪽 끝을 맞춰 여백 안에 묶습니다.",
+      "media": [
+        {
+          "x": 12,
+          "y": 6,
+          "width": 76,
+          "height": 59,
+          "sample": "orange"
+        }
+      ],
+      "title": {
+        "x": 12,
+        "y": 71,
+        "width": 35,
+        "sample": "반씩"
+      },
+      "body": {
+        "x": 48,
+        "y": 70,
+        "width": 40,
+        "sample": "한쪽은 내 몫, 한쪽은 길동무 몫."
+      },
+      "caption": null
+    },
+    "K": {
+      "group": "사진 두 장",
+      "guide": "같은 장소의 두 시간을 같은 크기로 비교하고 설명을 공유합니다.",
+      "media": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 49,
+          "height": 79,
+          "sample": "boat"
+        },
+        {
+          "x": 51,
+          "y": 0,
+          "width": 49,
+          "height": 79,
+          "sample": "sunset"
+        }
+      ],
+      "title": {
+        "x": 35,
+        "y": 84,
+        "width": 64,
+        "sample": "낮과 저녁"
+      },
+      "body": null,
+      "caption": null
+    },
+    "L": {
+      "group": "사진 두 장",
+      "guide": "왼쪽 전경에 오른쪽의 작은 단서와 캡션을 붙입니다.",
+      "media": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 63,
+          "height": 100,
+          "sample": "boat"
+        },
+        {
+          "x": 65,
+          "y": 0,
+          "width": 35,
+          "height": 57,
+          "sample": "rope"
+        }
+      ],
+      "title": {
+        "x": 68,
+        "y": 65,
+        "width": 30,
+        "sample": "정박"
+      },
+      "body": {
+        "x": 68,
+        "y": 79,
+        "width": 27,
+        "sample": "배를 잡아 두는 건 이 굵은 줄 한 가닥."
+      },
+      "caption": null
+    },
+    "M": {
+      "group": "사진 두 장",
+      "guide": "두 가로 사진을 위아래로 놓고 옆에 공통 경험을 씁니다.",
+      "media": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 46,
+          "height": 49,
+          "sample": "coffee"
+        },
+        {
+          "x": 0,
+          "y": 51,
+          "width": 46,
+          "height": 49,
+          "sample": "orange"
+        }
+      ],
+      "title": {
+        "x": 52,
+        "y": 29,
+        "width": 48,
+        "sample": "늦은 아침"
+      },
+      "body": {
+        "x": 52,
+        "y": 48,
+        "width": 40,
+        "sample": "뜨거운 커피를 식히는 동안 오렌지 한 알을 나눠 먹었다."
+      },
+      "caption": null
+    },
+    "N": {
+      "group": "사진 두 장",
+      "guide": "빈 배경에만 두 번째 사진을 겹칩니다. 중요한 부분이 가려지면 간격을 둡니다.",
+      "media": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 65,
+          "height": 70,
+          "sample": "sunset"
+        },
+        {
+          "x": 58,
+          "y": 48,
+          "width": 40,
+          "height": 50,
+          "sample": "orange"
+        }
+      ],
+      "title": {
+        "x": 5,
+        "y": 79,
+        "width": 50,
+        "sample": "같은 빛깔"
+      },
+      "body": null,
+      "caption": null
+    },
+    "O": {
+      "group": "사진 두 장",
+      "guide": "서로 마주 보는 세로 사진 사이에 짧은 글을 넣습니다.",
+      "media": [
+        {
+          "x": 3,
+          "y": 6,
+          "width": 32,
+          "height": 88,
+          "sample": "door"
+        },
+        {
+          "x": 65,
+          "y": 6,
+          "width": 32,
+          "height": 88,
+          "sample": "sunset"
+        }
+      ],
+      "title": {
+        "x": 37,
+        "y": 27,
+        "width": 26,
+        "sample": "골목 끝"
+      },
+      "body": {
+        "x": 37,
+        "y": 45,
+        "width": 26,
+        "sample": "돌계단을 내려오자 바다가 다시 보였다."
+      },
+      "caption": null
+    },
+    "P": {
+      "group": "사진 세 장",
+      "guide": "서로 다른 물건에서 비슷한 모양을 찾아 한 줄로 묶습니다.",
+      "media": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 32,
+          "height": 74,
+          "sample": "rope"
+        },
+        {
+          "x": 34,
+          "y": 0,
+          "width": 32,
+          "height": 74,
+          "sample": "coffee"
+        },
+        {
+          "x": 68,
+          "y": 0,
+          "width": 32,
+          "height": 74,
+          "sample": "orange"
+        }
+      ],
+      "title": {
+        "x": 5,
+        "y": 81,
+        "width": 95,
+        "sample": "둥근 것들"
+      },
+      "body": null,
+      "caption": null
+    },
+    "Q": {
+      "group": "사진 세 장",
+      "guide": "한 장은 장소에, 두 장은 눈에 띈 세부에 씁니다.",
+      "media": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 60,
+          "height": 80,
+          "sample": "door"
+        },
+        {
+          "x": 62,
+          "y": 0,
+          "width": 38,
+          "height": 39,
+          "sample": "orange"
+        },
+        {
+          "x": 62,
+          "y": 41,
+          "width": 38,
+          "height": 39,
+          "sample": "coffee"
+        }
+      ],
+      "title": {
+        "x": 3,
+        "y": 84,
+        "width": 97,
+        "sample": "골목의 아침"
+      },
+      "body": null,
+      "caption": null
+    },
+    "R": {
+      "group": "사진 세 장",
+      "guide": "단서 두 컷을 위에 놓고 큰 장면으로 답합니다.",
+      "media": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 49,
+          "height": 34,
+          "sample": "orange"
+        },
+        {
+          "x": 51,
+          "y": 0,
+          "width": 49,
+          "height": 34,
+          "sample": "rope"
+        },
+        {
+          "x": 0,
+          "y": 36,
+          "width": 100,
+          "height": 64,
+          "sample": "boat"
+        }
+      ],
+      "title": null,
+      "body": null,
+      "caption": "접시와 밧줄 너머의 항구"
+    },
+    "S": {
+      "group": "사진 세 장",
+      "guide": "넓은 배경 아래에 두 컷을 붙이고 오른쪽 끝에 메모를 둡니다.",
+      "media": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 100,
+          "height": 54,
+          "sample": "boat"
+        },
+        {
+          "x": 0,
+          "y": 56,
+          "width": 31,
+          "height": 44,
+          "sample": "coffee"
+        },
+        {
+          "x": 33,
+          "y": 56,
+          "width": 31,
+          "height": 44,
+          "sample": "sunset"
+        }
+      ],
+      "title": {
+        "x": 68,
+        "y": 62,
+        "width": 32,
+        "sample": "긴 하루"
+      },
+      "body": {
+        "x": 68,
+        "y": 77,
+        "width": 27,
+        "sample": "한 잔을 마시고 해 질 때까지 걸었다."
+      },
+      "caption": null
+    },
+    "T": {
+      "group": "사진 세 장",
+      "guide": "세로 사진의 반복을 살리고 첫 사진의 빈 모서리에만 제목을 얹습니다.",
+      "media": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 31,
+          "height": 100,
+          "sample": "boat"
+        },
+        {
+          "x": 33,
+          "y": 0,
+          "width": 34,
+          "height": 100,
+          "sample": "door"
+        },
+        {
+          "x": 69,
+          "y": 0,
+          "width": 31,
+          "height": 100,
+          "sample": "orange"
+        }
+      ],
+      "title": {
+        "x": 4,
+        "y": 8,
+        "width": 26,
+        "sample": "세 빛깔",
+        "overlay": true
+      },
+      "body": null,
+      "caption": null
+    },
+    "U": {
+      "group": "사진 네 장",
+      "guide": "네 순간의 무게가 같다면 간격만 두고 글은 생략합니다.",
+      "media": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 49,
+          "height": 49,
+          "sample": "door"
+        },
+        {
+          "x": 51,
+          "y": 0,
+          "width": 49,
+          "height": 49,
+          "sample": "rope"
+        },
+        {
+          "x": 0,
+          "y": 51,
+          "width": 49,
+          "height": 49,
+          "sample": "coffee"
+        },
+        {
+          "x": 51,
+          "y": 51,
+          "width": 49,
+          "height": 49,
+          "sample": "orange"
+        }
+      ],
+      "title": null,
+      "body": null,
+      "caption": "골목에서 찾은 네 가지"
+    },
+    "V": {
+      "group": "사진 네 장",
+      "guide": "도착한 곳을 크게 보여주고 옆에 지나온 길을 순서대로 놓습니다.",
+      "media": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 67,
+          "height": 100,
+          "sample": "sunset"
+        },
+        {
+          "x": 69,
+          "y": 0,
+          "width": 31,
+          "height": 32,
+          "sample": "door"
+        },
+        {
+          "x": 69,
+          "y": 34,
+          "width": 31,
+          "height": 32,
+          "sample": "coffee"
+        },
+        {
+          "x": 69,
+          "y": 68,
+          "width": 31,
+          "height": 32,
+          "sample": "boat"
+        }
+      ],
+      "title": {
+        "x": 5,
+        "y": 76,
+        "width": 95,
+        "sample": "돌아온 길",
+        "overlay": true
+      },
+      "body": null,
+      "caption": null
+    },
+    "W": {
+      "group": "사진 네 장",
+      "guide": "세 개의 작은 장면과 한 장의 결과를 위아래로 나눕니다.",
+      "media": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 32,
+          "height": 38,
+          "sample": "door"
+        },
+        {
+          "x": 34,
+          "y": 0,
+          "width": 32,
+          "height": 38,
+          "sample": "coffee"
+        },
+        {
+          "x": 68,
+          "y": 0,
+          "width": 32,
+          "height": 38,
+          "sample": "orange"
+        },
+        {
+          "x": 0,
+          "y": 40,
+          "width": 58,
+          "height": 60,
+          "sample": "sunset"
+        }
+      ],
+      "title": {
+        "x": 64,
+        "y": 49,
+        "width": 36,
+        "sample": "해 질 무렵"
+      },
+      "body": {
+        "x": 64,
+        "y": 68,
+        "width": 30,
+        "sample": "아침에 나온 길을 저녁에 다시 걸었다."
+      },
+      "caption": null
+    },
+    "X": {
+      "group": "사진 네 장",
+      "guide": "같은 주제의 사진 네 장에 설명 한 문단을 붙입니다.",
+      "media": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 31,
+          "height": 49,
+          "sample": "boat"
+        },
+        {
+          "x": 33,
+          "y": 0,
+          "width": 31,
+          "height": 49,
+          "sample": "rope"
+        },
+        {
+          "x": 0,
+          "y": 51,
+          "width": 31,
+          "height": 49,
+          "sample": "sunset"
+        },
+        {
+          "x": 33,
+          "y": 51,
+          "width": 31,
+          "height": 49,
+          "sample": "door"
+        }
+      ],
+      "title": {
+        "x": 68,
+        "y": 20,
+        "width": 32,
+        "sample": "포구 산책"
+      },
+      "body": {
+        "x": 68,
+        "y": 41,
+        "width": 27,
+        "sample": "밧줄이 놓인 쪽에서 골목으로 접어들었다."
+      },
+      "caption": null
+    },
+    "Y": {
+      "group": "사진 네 장",
+      "guide": "이동 순서대로 장면을 한 줄에 놓고 그 경로를 아래에 씁니다.",
+      "media": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 24,
+          "height": 65,
+          "sample": "boat"
+        },
+        {
+          "x": 25,
+          "y": 0,
+          "width": 24,
+          "height": 65,
+          "sample": "door"
+        },
+        {
+          "x": 50,
+          "y": 0,
+          "width": 24,
+          "height": 65,
+          "sample": "coffee"
+        },
+        {
+          "x": 75,
+          "y": 0,
+          "width": 25,
+          "height": 65,
+          "sample": "sunset"
+        }
+      ],
+      "title": {
+        "x": 4,
+        "y": 74,
+        "width": 35,
+        "sample": "걸음의 순서"
+      },
+      "body": {
+        "x": 40,
+        "y": 72,
+        "width": 55,
+        "sample": "바다에서 마을로, 다시 바다로 돌아온 하루."
+      },
+      "caption": null
+    },
+    "Z": {
+      "group": "글 중심",
+      "guide": "글 속의 소품을 작게 보여주고 읽는 흐름을 유지합니다.",
+      "media": [
+        {
+          "x": 69,
+          "y": 56,
+          "width": 27,
+          "height": 38,
+          "sample": "rope"
+        }
+      ],
+      "title": {
+        "x": 8,
+        "y": 14,
+        "width": 92,
+        "sample": "손에 남은 감촉"
+      },
+      "body": {
+        "x": 8,
+        "y": 36,
+        "width": 50,
+        "sample": "배가 떠난 뒤에도 손바닥에는 밧줄 자국이 남아 있었다. 손을 펴 보니 사선이 나란히 지나갔다."
+      },
+      "caption": null
+    },
+    "AA": {
+      "group": "글 중심",
+      "guide": "가느다란 세로 사진이 긴 글 옆에서 장면을 떠올리게 합니다.",
+      "media": [
+        {
+          "x": 4,
+          "y": 6,
+          "width": 25,
+          "height": 88,
+          "sample": "door"
+        }
+      ],
+      "title": {
+        "x": 35,
+        "y": 15,
+        "width": 55,
+        "sample": "오르막"
+      },
+      "body": {
+        "x": 35,
+        "y": 35,
+        "width": 57,
+        "sample": "계단을 오를 때는 파란 문만 보였다. 내려올 때는 작은 틈마다 자란 풀과 꽃이 눈에 들어왔다."
+      },
+      "caption": null
+    },
+    "AB": {
+      "group": "글 중심",
+      "guide": "설명을 먼저 읽은 뒤 낮고 넓은 풍경으로 시선을 내립니다.",
+      "media": [
+        {
+          "x": 6,
+          "y": 64,
+          "width": 88,
+          "height": 30,
+          "sample": "boat"
+        }
+      ],
+      "title": {
+        "x": 6,
+        "y": 13,
+        "width": 34,
+        "sample": "다음 배"
+      },
+      "body": {
+        "x": 41,
+        "y": 10,
+        "width": 53,
+        "sample": "배가 들어오려면 두 시간이 남았다. 짐을 내려놓고 물결을 세었다."
+      },
+      "caption": null
+    },
+    "AC": {
+      "group": "글 중심",
+      "guide": "장면이 바뀌는 동안 짧은 제목만 남겨 잠시 쉬어 갑니다.",
+      "media": [],
+      "title": {
+        "x": 35,
+        "y": 43,
+        "width": 63,
+        "sample": "저녁으로"
+      },
+      "body": null,
+      "caption": null
+    },
+    "AD": {
+      "group": "글 중심",
+      "guide": "한 문장을 왼쪽에 강조하고 오른쪽에 그 배경을 씁니다.",
+      "media": [],
+      "title": {
+        "x": 8,
+        "y": 20,
+        "width": 37,
+        "sample": "하루 더"
+      },
+      "body": {
+        "x": 46,
+        "y": 20,
+        "width": 45,
+        "sample": "귀가하는 배를 한 편 늦췄다. 내일 아침에도 그 돌계단을 천천히 오르고 싶었다."
+      },
+      "caption": null
+    }
+  }
+}

@@ -1,0 +1,43 @@
+:root { background:#faf9f5; color:#202e2a; font:17px/1.75 system-ui,sans-serif; word-break:keep-all; overflow-wrap:anywhere }
+body { max-width:780px; margin:auto; padding:32px 6vw 96px }
+header { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:6px; border-bottom:1px solid #aebbb4; padding-bottom:14px }
+h1,h2,h3,p,ol { margin:0 }
+h1 { font-size:21px; letter-spacing:-.04em }
+header span,footer,.meta,.audit,small { font-size:14px; color:#576761 }
+section,footer { margin-top:44px }
+h2 { font-size:15px; color:#176050; margin-bottom:10px }
+h3 { font:700 clamp(31px,4vw,42px)/1.35 "AppleMyungjo","Nanum Myeongjo",serif; letter-spacing:-.045em; text-wrap:balance }
+.AE { padding-bottom:34px; border-bottom:1px solid #cdd5cf }
+.AE>p { text-wrap:balance; font-size:19px; margin-top:18px }
+p { color:#3e4b47; margin:6px 0 12px }
+aside { color:#2f534a; margin:12px 0; font-weight:550 }
+a,summary { color:#176050; font-weight:550; text-underline-offset:4px; font-size:14px }
+summary { cursor:pointer }
+summary:hover strong,a:hover { color:#14745d }
+summary:focus-visible { outline:2px solid #176050; outline-offset:3px }
+.meta { margin-top:18px }
+.audit { display:inline-block; margin-left:22px }
+.audit:only-child,.audit[open] { display:block; margin:12px 0 0 }
+.audit[open] summary { margin-bottom:10px }
+.record { padding:16px; margin-bottom:6px; background:#eef1eb }
+.record p { font-size:16px; margin:4px 0 8px }
+b { color:#8c4429 }
+time { display:block; font-size:12px }
+.story { border-bottom:1px solid #dce1dc }
+.story>summary,.index>summary { display:flex; gap:16px; align-items:center; list-style:none; padding:16px 0; font-size:18px; color:inherit }
+.story>summary::-webkit-details-marker,.index>summary::-webkit-details-marker { display:none }
+.story>summary:after,.index>summary:after { content:"+"; margin-left:auto; color:#176050; font:22px/1 system-ui }
+.story[open]>summary:after,.index[open]>summary:after { content:"−" }
+small { min-width:3em; font-weight:500 }
+strong { font-weight:600; letter-spacing:-.02em }
+.story[open] { padding-bottom:22px }
+.angles { display:grid; grid-template-columns:1fr 1fr; gap:28px; margin:20px 0 }
+.angles div { border-top:1px solid #aebbb4; padding-top:10px }
+ol { padding:0; list-style:none }
+li { padding:14px 0; border-bottom:1px solid #dce1dc; scroll-margin:30px }
+li:target { background:#ffedbf }
+@media(max-width:580px) {
+  .angles { grid-template-columns:1fr; gap:10px }
+  .story>summary { gap:8px; font-size:17px }
+  .AE>p { font-size:17px }
+}
