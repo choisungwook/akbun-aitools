@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2560" height="1440" viewBox="0 0 1280 720" font-family="'Pretendard', 'Noto Sans KR', sans-serif">
+<rect width="1280" height="720" fill="#1D1F23"/>
+<path d="M183.3 660.3 L1122.3 660.3" stroke="#77736B" stroke-width="7.5" stroke-linecap="round"/>
+<g transform="translate(256.0 659.0) scale(1.2541 1.2541)" fill="none" stroke="#F3ECDF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="0" cy="-245" r="52" fill="#1D1F23"/><path d="M0 -193 L0 -88 M0 -88 L-31 -5 L-15 -5 M0 -88 L31 -5 L47 -5 M0 -168 L48 -160 L100 -164 M0 -168 L-30 -128 L-28 -88"/>
+<path d="M-4 -256 L-4 -255.9 M27 -256 L27 -255.9" stroke-width="13"/><path d="M2 -228 Q16 -214 32 -228" stroke-width="7"/>
+</g>
+<g transform="translate(1049.6 659.0) scale(-1.2541 1.2541)" fill="none" stroke="#F3ECDF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="0" cy="-245" r="52" fill="#1D1F23"/><path d="M0 -193 L0 -88 M0 -88 L-31 -5 L-15 -5 M0 -88 L31 -5 L47 -5 M0 -168 L46 -130 L84 -150 M0 -168 L-30 -128 L-28 -88"/>
+<path d="M-4 -256 L-4 -255.9 M27 -256 L27 -255.9" stroke-width="13"/><path d="M15 -230 C24 -230 24 -214 15 -214 C6 -214 6 -230 15 -230 Z" stroke-width="7"/>
+<path d="M-17 -30 L-13 16 L13 16 L17 -30 Z M16 -20 C36 -20 32 6 14 4" transform="translate(84 -150)" stroke="#F2A065"/>
+</g>
+<path d="M232.0 225.0 L256.0 267.0 L280.0 225.0 Z" fill="#F3ECDF"/>
+<rect x="44.0" y="61.0" width="667.0" height="166.0" rx="42.0" fill="#F3ECDF"/>
+<text x="377.5" y="179.0" font-size="100.0" font-weight="700" fill="#1D1F23" text-anchor="middle" stroke="#1D1F23" stroke-width="3.0" stroke-linejoin="round">지금 <tspan fill="#C8430F" stroke="#C8430F">배포</tspan>하자</text>
+<path d="M1025.6 225.0 L1049.6 267.0 L1073.6 225.0 Z" fill="#F2A065"/>
+<rect x="958.6" y="61.0" width="182.0" height="166.0" rx="42.0" fill="#F2A065"/>
+<text x="1049.6" y="179.0" font-size="100.0" font-weight="700" fill="#1D1F23" text-anchor="middle" stroke="#1D1F23" stroke-width="3.0" stroke-linejoin="round">네</text>
+<text x="640.3" y="566.4" font-size="93.7" font-weight="800" fill="#FFFFFF" text-anchor="middle" stroke="#FFFFFF" stroke-width="0.0" stroke-linejoin="round">금요일 <tspan fill="#FFD84A" stroke="#FFD84A">배포</tspan></text>
+</svg>

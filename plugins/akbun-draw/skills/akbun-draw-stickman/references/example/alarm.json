@@ -1,0 +1,8 @@
+{
+  "canvas": "9:16",
+  "title": {"lines": ["새벽 3시", "*알림* 폭탄"], "place": "top"},
+  "people": [
+    {"x": 0.27, "face": "right", "pose": "shrug", "mood": "sad", "say": {"lines": ["*디스크*가", "꽉 찼대요"]}},
+    {"x": 0.74, "face": "left", "mood": "flat", "prop": "laptop", "say": {"lines": ["또"], "tone": "orange"}}
+  ]
+}

@@ -2,6 +2,10 @@
 
 One line per change: what changed, why, and what was rejected or left unverified. Behavior details live in each `SKILL.md`, not here. Entries up to 2026-12-23 were condensed on that day; the full text is in git (`git show 2c89c78:knowledges/log.md`).
 
+## 2026-12-31
+
+* **Created**: `akbun-draw-stickman` in [akbun-draw](plugins/akbun-draw.md) 1.2.4: stick figures, short bubbles and a big title for thumbnails and covers, drawn as SVG from a spec. Rejected: an image-model prompt skill, because short Korean text and equal line width must come out the same every time, and a new text-width or PNG helper, because akbun-draw-codeblock already has both. It does not copy akbun-draw-chalkboard: [0008](decisions/0008-explainer-svg-reduced-to-chalkboard.md) covers explainer pictures whose SVG the model writes, while here the script draws from a spec, like akbun-draw-codeblock. 결정 없음: 새 skill 추가라 되돌리기 쉬움.
+
 ## 2026-12-24
 
 * **Updated**: repo-only commands moved from `.claude/commands/*.md` to `.agents/skills/<name>/SKILL.md` so Claude Code, Codex and Antigravity call the same skill; `.claude/skills` and `.codex/skills` are symlinks to it. `sample_palette.py` moved from `.claude/scripts/` into its skill and now runs with `--no-project`. Rule: [plugin versioning](policies/plugin-versioning.md). `.agent/` (singular) was rejected: Codex does not read it. 결정 없음: 파일 이동과 symlink라 되돌리기 쉬움.
