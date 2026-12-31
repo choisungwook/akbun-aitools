@@ -59,7 +59,7 @@
     {
       "name": "akbun-editvideo",
       "source": "./plugins/akbun-editvideo",
-      "description": "Video editing skills for DaVinci Resolve — explainer and motion scenes, subtitles, narration cleanup and vertical YouTube Shorts",
+      "description": "Video editing skills for DaVinci Resolve — explainer scenes and deck motion, subtitles, narration cleanup and vertical YouTube Shorts",
       "strict": true
     },
     {

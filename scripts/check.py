@@ -34,11 +34,6 @@ FULL_ONLY_SELFTESTS = {
   "plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/scripts/scene.py",
   # Chrome을 띄운다(홈 디렉터리에 프로필을 쓴다)
   "plugins/akbun-presentation/skills/akbun-presentation/scripts/deck.py",
-  # 처음 실행할 때 글꼴을 내려받아 ~/.cache에 둔다
-  "plugins/akbun-editvideo/skills/akbun-edit-collage/scripts/hanji.py",
-  "plugins/akbun-editvideo/skills/akbun-edit-collage/scripts/collage.py",
-  "plugins/akbun-editvideo/skills/akbun-edit-docflip/scripts/docflip.py",
-  "plugins/akbun-editvideo/skills/akbun-edit-newsprint/scripts/newsprint.py",
 }
 Status = Literal["ok", "FAIL", "SKIP"]
 

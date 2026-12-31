@@ -4,6 +4,7 @@ One line per change: what changed, why, and what was rejected or left unverified
 
 ## 2026-12-31
 
+* **Deleted**: eight single-look scene skills from [akbun-editvideo](plugins/akbun-editvideo.md) at the user's request: motion-stamp, collage, docflip, newsprint, page-tour-lilac, quote-cards-lilac, terminal-typing, year-credits. `resolve_cards.py` and `fusion-cards.md` moved to akbun-draw-code-nari, which still uses them; deleting them with page-tour was rejected because it would break that skill. Not re-run in Resolve after the move. 결정 없음: git에서 되살릴 수 있어 되돌리기 쉬움.
 * **Deleted**: akbun-davinciresolve-saturation, davinciresolve-style-project and akbun-davinciresolve-prepare from [akbun-editvideo](plugins/akbun-editvideo.md). Each is one sentence to the Resolve MCP; examples are in the manual and the video workflow keeps the setup values. Keeping them as thin skills was rejected: the text to maintain was longer than the request. 결정 없음: git에서 되살릴 수 있어 되돌리기 쉬움.
 * **Updated**: davinciresolve-youtube-shorts gains the summary kind, black bars instead of Smart Reframe as the default, a low-resolution check render and a before/after comparison; make-subtitle and publish-youtube gain rules found in use. The Shorts text was not re-run in Resolve after editing. 결정 없음: 스킬 문구 변경이라 되돌리기 쉬움.
 

@@ -12,7 +12,6 @@
 
 | 이전 이름 | 새 호출명 |
 |---|---|
-| `akbun-edit-hanji` | `$akbun-edit-collage` |
 | `davinciresolve-narration-cleanup` | `$akbun-davinciresolve-narration-cleanup` |
 | `explainer-dark-diagram` | `$akbun-davinciresolve-explainer-dark-diagram` |
 
@@ -50,29 +49,21 @@
 
 | 필요 | 스킬과 동작 |
 |---|---|
-| 웹 페이지·GitHub 저장소를 둘러보며 요소를 짚기 | [akbun-edit-page-tour-lilac](../plugins/akbun-editvideo/skills/akbun-edit-page-tour-lilac/SKILL.md): 2배 스크린샷을 창 카드에 넣고 카메라가 요소마다 짧게 다가가 머물며 연보라 형광펜·외곽 상자로 짚는 전체 화면 장면을 만든다. 본편을 밀지 않는 새 트랙에 놓고, 노드 라벨로 Fusion 페이지에서 위치·색을 고친다. |
-| 공식문서 여러 개를 책상 위 인쇄물처럼 한 장씩 넘기며 인용 문장에 빨간 표시와 이유 글 | [akbun-edit-docflip](../plugins/akbun-editvideo/skills/akbun-edit-docflip/SKILL.md): 문서 캡처, 좌표 격자로 문장 상자 고르기, 검사·4장 스케치 승인 뒤 초당 8장 끊김 mp4 렌더 |
-| 공식문서의 인용 문단을 신문 기사 조각처럼 바꿔 형광펜으로 가리키기 | [akbun-edit-newsprint](../plugins/akbun-editvideo/skills/akbun-edit-newsprint/SKILL.md): 문서 캡처, 흑백 잉크로 바꾼 기사를 깊이 있는 신문 지면에 배치, 형광펜·빨간 펜, 여러 문서의 같은 낱말 매치컷, 인터뷰에서 고른 화면 이동·확대만 쓰고 검사·4장 스케치 승인 뒤 초당 12장 끊김 mp4 렌더 |
-| 글을 콜라주 영상으로 옮기거나 녹음 뒤 실습 장면을 맞출 때 | [akbun-edit-collage](../plugins/akbun-editvideo/skills/akbun-edit-collage/SKILL.md)는 글쓴이의 관점과 질문을 먼저 정리한다. 녹음 전에는 대본 자막과 선택한 소리로 시안을 만들고 요청한 여유를 둔다. 녹음 뒤에는 실제 발화에 맞춰 실습 화면과 강조 표시·효과음을 조정한다. 상단 제목과 부제는 필요할 때만 쓴다. Resolve에서 주제별 타임라인과 역할별 트랙을 편집할 수 있다. 썸네일은 본편과 같은 바탕·활자·오림으로 구성한다. |
-| 여러 글·게시물·이슈를 겹쳐 보여주며 구절 짚기 | [akbun-edit-quote-cards-lilac](../plugins/akbun-editvideo/skills/akbun-edit-quote-cards-lilac/SKILL.md): 실제 출처 스크린샷 카드 2~4장을 겹쳐 쌓고 읽는 구절에 형광펜을 쓸어 칠한다. |
-| 한 해를 돌아보는 recap 영상을 엔딩 크레딧처럼 | [akbun-edit-year-credits](../plugins/akbun-editvideo/skills/akbun-edit-year-credits/SKILL.md): 사진·영상 목록과 그해 한 일을 spec.json에 적으면 새 타임라인을 만든다. 검은 바탕 왼쪽 상자에 자산이 같은 길이로 끊겨 바뀌고(V2 `ASSETS`), 오른쪽에 가운데 정렬 명조 크레딧이 일정한 속도로 올라가 마지막 줄이 화면 가운데에서 멈춘다(V1 `CREDITS` Text+ 한 클립). `check`가 컷 길이·줄 폭·스크롤 속도를 먼저 검사한다. |
-| 화면 녹화 없이 설치·사용 명령을 터미널에 타이핑하는 장면 | [akbun-edit-terminal-typing](../plugins/akbun-editvideo/skills/akbun-edit-terminal-typing/SKILL.md): 명령·출력·주석을 spec.json에 적으면 숯색 배경 검은 창에 금색 프롬프트로 한 글자씩 타이핑하는 mp4를 만든다. 명령은 실행하지 않고 출처에 있는 출력만 쓰며, 내레이션은 만들지 않는다. |
 | 터미널·AI 도구 화면 녹화에 주석 달기 | [akbun-draw-code-nari](../plugins/akbun-draw/skills/akbun-draw-code-nari/SKILL.md): 실제 녹화를 어두운 창 카드에 넣고 오류 줄 옆에 노란 손그림 화살표·라벨, 토큰 하이라이트를 붙인다. 출력을 지어내지 않는다. |
-| 내레이션 영상의 사진·영상 컷을 모션그래픽으로 바꾸기 | [akbun-davinciresolve-motion-stamp](../plugins/akbun-editvideo/skills/akbun-davinciresolve-motion-stamp/SKILL.md): 레퍼런스 영상의 스타일을 분석하고 장면마다 내레이션 내용에 맞춰 카드·칩·숫자 타일·도장·막대그래프 배치를 정한다. ProRes 4444 알파 MOV로 렌더해 복제한 타임라인에 놓고 전환·효과음까지 넣는다. 화면에는 자막과 다른 키워드·숫자만 쓴다. |
 | 자막·챕터 제목 넣기, 재사용 자막 템플릿 만들기 | [akbun-davinciresolve-make-subtitle](../plugins/akbun-editvideo/skills/akbun-davinciresolve-make-subtitle/SKILL.md): 자막 Text+는 본편과 마커를 밀지 않고 `SUBTITLE` 트랙에 놓는다. 외형 지정이 없으면 하단 중앙의 정적 Cinema를 사용하고, 요청 시 타이핑·키워드·밑줄·원을 만든다. DRFX를 Downloads에 생성하고 macOS 설치법을 안내한다. |
 | 업로드 전 편집본을 검수할 때 | [akbun-video-postedit](../plugins/akbun-editvideo/skills/akbun-video-postedit/SKILL.md)는 숨소리·쉼·필러, 컷 경계, 녹음·스템·완성본의 음량, 배경음악 조정, 자막과 발화의 차이, 챕터와 민감정보를 살핀다. 편집본을 유지하고 시각·근거·제안을 표로 보고한다. |
 | 확정한 편집본을 Resolve에서 YouTube에 올릴 때 | [akbun-davinciresolve-publish-youtube](../plugins/akbun-editvideo/skills/akbun-davinciresolve-publish-youtube/SKILL.md)는 자막과 편집 메모를 보존하고 설명에 챕터 목차를 넣는다. Deliver에서 썸네일·공개 범위·카테고리를 확인하고 확정본 한 건을 큐에 추가한 직후 자동 업로드를 끈다. 다른 큐 변경이 없을 때만 새 ID 하나를 실행하고 그 ID로 영상 링크를 추적한다. 이후 썸네일·태그 등은 [같은 영상의 Studio 설정](../plugins/akbun-youtube/skills/akbun-youtube-set-video-metadata/SKILL.md)에서 바꾼다. |
 | YouTube Shorts 후보 만들기 | [davinciresolve-youtube-shorts](../plugins/akbun-editvideo/skills/davinciresolve-youtube-shorts/SKILL.md): 선택한 타임라인에서 후보를 뽑거나 전체를 한 편으로 다시 엮는다. 가로 화면은 자르지 않고 위아래 검은 띠에 제목과 자막을 두며, 화면 채우기(Smart Reframe)는 요청했을 때만 한다. 원본은 읽기만 한다. |
 
-### 창 카드 장면 사용 (page-tour, quote-cards, terminal-callout)
+### 창 카드 장면 사용 (terminal-callout)
 
-대본과 스크린샷(또는 터미널 녹화)을 주고 스킬을 부른다. 예: “이 저장소 스크린샷으로 대본 2문장에 맞춰 이름·폴더 목록을 차례로 짚어줘.” 얼굴 화면은 넣지 않는다.
+대본과 터미널 녹화를 주고 [akbun-draw-code-nari](../plugins/akbun-draw/skills/akbun-draw-code-nari/SKILL.md)를 부른다. 예: “이 녹화에서 오류 줄이 나올 때 노란 화살표로 짚어줘.” 얼굴 화면은 넣지 않는다.
 
 1. AI agent가 대본을 초당 6.5음절로 읽는다고 보고 신호 단어마다 등장 시각을 잡아 장면 표와 `plan.json`을 만든다.
 2. 작업 타임라인을 복제하고 본편보다 위의 새 트랙에 단색 캔버스 클립을 놓은 뒤, 그 클립의 Fusion에 `FRAME_01`·`SHOT_01`·`MARK_01`·`CARD_01_LAYOUT`·`CAMERA` 같은 이름의 노드를 만든다. 다른 트랙의 클립·마커가 그대로인지 자동으로 대조한다.
 3. 녹음 뒤에는 Resolve 전사·SRT·Whisper의 단어 시각으로 plan의 시각만 고치고 `retime`으로 다시 맞춘다. 직접 옮긴 표시·카드 위치와 색은 그대로 남는다.
 4. 위치·색·크기는 Fusion 페이지에서 해당 노드의 Inspector로 고친다. 기본(캔버스 클립) 모드에서는 이 값들이 Edit 페이지 Inspector에 나오지 않는다(21.1.1 실측).
-5. Edit 페이지 Inspector에서 바로 고치고 싶으면 “Edit Inspector에서 고칠 수 있게 만들어줘”라고 요청한다. 장면이 장면 전용 타임라인 끝에 Fusion 타이틀로 붙고, 클립을 고르면 Inspector → Video → Title 탭에 표시 색·위치·폭·높이, 카드 위치·크기, 주석 글자·위치가 나온다. 대신 장면을 본편 타임라인으로 직접 복사해 붙여야 하고, 녹음 후에는 시각만 다시 맞추는 대신 장면을 다시 만든다. 자세한 노드 표와 절차는 [fusion-cards 참조](../plugins/akbun-editvideo/skills/akbun-edit-page-tour-lilac/references/fusion-cards.md)에 있다.
+5. Edit 페이지 Inspector에서 바로 고치고 싶으면 “Edit Inspector에서 고칠 수 있게 만들어줘”라고 요청한다. 장면이 장면 전용 타임라인 끝에 Fusion 타이틀로 붙고, 클립을 고르면 Inspector → Video → Title 탭에 표시 색·위치·폭·높이, 카드 위치·크기, 주석 글자·위치가 나온다. 대신 장면을 본편 타임라인으로 직접 복사해 붙여야 하고, 녹음 후에는 시각만 다시 맞추는 대신 장면을 다시 만든다. 자세한 노드 표와 절차는 [fusion-cards 참조](../plugins/akbun-draw/skills/akbun-draw-code-nari/references/fusion-cards.md)에 있다.
 
 검증 프레임은 `grab`이 클립 구간을 Deliver 렌더 잡으로 한 번 렌더해 뽑는다. Fusion 노드 하나를 직접 렌더하는 `grab --tool`은 프레임마다 "Render completed!" 창을 남기고, 이 창이 열려 있으면 다음 편집 API가 실패하므로 꼭 필요할 때만 쓰고 창을 닫는다.
 
