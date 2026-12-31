@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>지면 배치 템플릿</title>
+<style>
+*{box-sizing:border-box}
+body{width:92%;max-width:1340px;margin:4vw auto;background:#f5f3ee;color:#222f32;font:16px/1.6 system-ui;word-break:keep-all}
+header{border-top:3px solid;padding:22px 0 14px}
+h1{font:700 clamp(30px,5vw,62px) serif;letter-spacing:-.06em;margin:0}
+p{margin:8px 0}
+nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-bottom:14px}
+a,button{color:inherit;text-decoration:none;padding:7px 13px;font:600 14px system-ui;cursor:pointer;background:none;border:1px solid #afb8b8}
+button[aria-pressed=true],a:hover{color:white;background:#1c4949}
+section{border-top:1px solid #a9b0aa;padding:18px 0 32px}
+h2,h3{margin:0 0 12px}h3{font-size:15px;color:#825334}h2{font-size:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,470px),1fr));gap:28px}
+article{break-inside:avoid}
+figure{margin:0;position:relative;container-type:inline-size;overflow:hidden;background:#fffcf5}
+span,strong,aside{position:absolute;display:block}
+span{display:grid;place-items:center;background:#35545e;color:#fff;font:italic 6cqw serif}
+span:nth-child(even){background:#9a684e}
+img{width:100%;height:100%;object-fit:cover;position:absolute}
+strong{font:700 4.35cqw/1.15 serif;letter-spacing:-.04em;white-space:nowrap}
+aside{font:2.6cqw/1.45 system-ui;overflow-wrap:anywhere}
+.overlay{color:white;text-shadow:0 1px 5px #111;background:#0a242871;padding:.65cqw 1.2cqw;width:fit-content!important}
+.plan img{display:none}
+.plan aside{height:8cqw;background:repeating-linear-gradient(#425557 0 .5cqw,transparent .5cqw 2cqw)}
+.plan strong{font-family:system-ui;font-size:3.6cqw}
+small{display:block;color:#80503a}
+@media print{nav{display:none}*{print-color-adjust:exact}}
+</style>
+<header>
+<h1>지면 배치 템플릿</h1>
+<p>바닷가 마을의 하루를 담은 가상 사진과 예문입니다. 사진은 AI로 만들었습니다.</p>
+<nav><button aria-pressed="true">예시</button><button aria-pressed="false">배치도</button></nav>
+</header>
+<main></main>
+<script type="application/json" id="data"><!--DATA--></script>
+<script>
+const main=document.querySelector('main')
+const nav=document.querySelector('nav')
+const buttons=document.querySelectorAll('button')
+function add(parent,tag,text=''){
+  const node=document.createElement(tag)
+  node.textContent=text
+  parent.append(node)
+  return node
+}
+function place(node,rect){
+  for(const key of ['width','height','x','y']){
+    if(key in rect)node.style[{x:'left',y:'top'}[key]||key]=rect[key]+'%'
+  }
+}
+function draw(data,plan){
+  main.classList.toggle('plan',plan)
+  main.replaceChildren()
+  nav.querySelectorAll('a').forEach(link=>link.remove())
+  const groups=new Map()
+  for(const [id,item] of Object.entries(data.templates)){
+    if(!groups.has(item.group)){
+      const section=add(main,'section')
+      section.id='group-'+id
+      add(nav,'a',item.group).href='#'+section.id
+      add(section,'h2',item.group)
+      const grid=add(section,'div')
+      grid.className='grid'
+      groups.set(item.group,grid)
+    }
+    const card=add(groups.get(item.group),'article')
+    add(card,'h3','템플릿 '+id)
+    const page=add(card,'figure')
+    page.style.aspectRatio=data.aspectRatio.replace(':','/')
+    item.media.forEach((rect,index)=>{
+      const frame=add(page,'span',plan?String(index+1):'')
+      place(frame,rect)
+      if(plan)return
+      const photo=data.photos[rect.sample]
+      const image=add(frame,'img')
+      image.src=photo.src
+      image.alt=photo.alt
+      image.style.objectPosition=photo.focus.join('% ')+'%'
+    })
+    for(const key of ['title','body']){
+      const block=item[key]
+      if(!block)continue
+      const node=add(page,key==='title'?'strong':'aside',plan?(key==='title'?'제목':''):block.sample)
+      place(node,block)
+      if(block.overlay)node.className='overlay'
+    }
+    if(item.caption&&!plan)add(card,'small',item.caption)
+    add(card,'p',item.guide)
+  }
+}
+function start(data){
+  buttons.forEach((button,i)=>button.onclick=()=>{
+    buttons.forEach(other=>other.setAttribute('aria-pressed',String(other===button)))
+    draw(data,i===1)
+  })
+  draw(data,false)
+}
+const source=document.getElementById('data').textContent.trim()
+if(source.startsWith('{'))start(JSON.parse(source))
+else if(location.protocol==='file:'){
+  const label=add(main,'label','같은 폴더의 templates.json 파일을 선택하세요. ')
+  const input=add(label,'input')
+  input.type='file'
+  input.accept='.json'
+  input.onchange=async()=>start(JSON.parse(await input.files[0].text()))
+}else fetch('templates.json').then(response=>response.json()).then(start)
+</script>
+</html>
