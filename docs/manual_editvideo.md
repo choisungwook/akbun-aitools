@@ -23,10 +23,9 @@
 | 어두운 다이어그램 스타일로 설명 영상을 만들고 녹음에 맞추고 싶음 | [akbun-davinciresolve-explainer-dark-diagram](../plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer-dark-diagram/SKILL.md) | 대본을 읽기 시간 기준으로 장면화하고 자막 트랙을 보며 녹음하게 한다. 녹음 후 테이크를 내용으로 장면에 배정해 장면 길이·등장 시점·자막을 실제 목소리에 맞춘다. |
 | 대본으로 그림이 자막에 맞춰 튀어나오는 설명 영상을 만들고, 색 조합·도형 스타일을 고르고 싶음 | [akbun-davinciresolve-explainer](../plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/SKILL.md) | akbun-draw-explain-sora로 장면 그림을 등장 단위 레이어로 만들고, 장면마다 Fusion 클립 하나에서 팝·자라기·페이드·펀치 인으로 움직인다. 발광·후광 없이 색 대비로 강조하고, 코드는 `cat` 프롬프트가 있는 터미널 카드로 보여 준다. 고른 팔레트의 단색 배경 위 하드 컷과 Pretendard 자막 트랙(Position Y 85)을 쓴다. |
 | 발표 덱(akbun-presentation)의 단계 슬라이드를 움직이는 설명 영상으로 만들고 싶음 | [akbun-edit-deck-motion](../plugins/akbun-editvideo/skills/akbun-edit-deck-motion/SKILL.md) | 디자인 원천이 export한 렌더 폴더에 시간표만 입힌다. 같은 id 요소는 위치를 보간하고 새 요소는 교차 페이드, 슬라이드가 바뀌면 배경을 거쳐 넘어간다. edit.json·SRT·video.html·콘택트 시트를 만들고, MP4와 Resolve 내보내기는 영상 내보내기 앱이 한다. |
-| 설명 영상 편집을 시작하기 전에 프로젝트를 준비하고 싶음 | [akbun-davinciresolve-prepare](../plugins/akbun-editvideo/skills/akbun-davinciresolve-prepare/SKILL.md) | 새 프로젝트를 1920x1080으로 만들고 폴더를 import한 뒤, 메인 영상·덧붙임 3개·SUBTITLE 비디오 트랙과 메인 소리·후시녹음·여분·효과음·배경음악 오디오 트랙에 이름을 붙인 빈 타임라인을 만든다. 프레임레이트는 가장 긴 영상에 맞추고 같은 이름의 프로젝트가 있으면 멈춘다. |
 | 녹음의 숨소리와 빈 시간을 덜어 내고 싶음 | [akbun-davinciresolve-narration-cleanup](../plugins/akbun-editvideo/skills/akbun-davinciresolve-narration-cleanup/SKILL.md) | 주파수 프로필로 숨소리를 찾아 지우고 긴 쉼을 줄인 장면별 음성 파일과 지운 구간 보고서를 만든다. 직접 편집한 타임라인이면 같은 판정으로 녹음·화면 녹화 클립을 잘라 새 판에 잇는다. 애매한 구간은 남긴다. |
 | 음악·효과음을 설계하거나 기존 편집본에서 배경음악만 조절할 때 | [akbun-edit-sound-design](../plugins/akbun-editvideo/skills/akbun-edit-sound-design/SKILL.md) | 미정인 음원 출처와 편집 도구만 묻는다. 새 믹스는 발화·화면에 맞춘 plan.json을 검사하고 역할별 스템과 마스터를 만든다. 기존 음량만 바꾸면 사본에서 요청한 역할에만 증감량을 적용하고 나머지 소리가 유지됐는지 확인한다. |
-| 한 단계만 처리하고 싶음 | 아래의 해당 작업별 스킬 | 필요한 채도·자막·오디오·출력만 따로 요청한다. |
+| 한 단계만 처리하고 싶음 | 아래의 해당 작업별 스킬 | 필요한 자막·오디오·출력만 따로 요청한다. |
 
 ## 시나리오별 사용 순서
 
@@ -34,25 +33,18 @@
 
 | 상황·준비된 입력 | 시작과 이어지는 스킬 | 받게 되는 결과·직접 확인할 부분 |
 |---|---|---|
-| 완성한 가로 영상에서 Shorts 후보 추출 | `davinciresolve-youtube-shorts` | 요청한 수(기본 5개)의 세로 후보, 문장 단위 시작·끝, 원래 오디오 처리 보존. 잘린 말·음악 tail·세로 구도 확인 |
+| 완성한 가로 영상에서 Shorts 후보 추출 | `davinciresolve-youtube-shorts` | 요청한 수(기본 5개)의 세로 후보, 문장 단위 시작·끝, 원래 오디오 처리 보존. 잘린 말·음악 tail 확인 |
+| 완성한 영상 전체를 Shorts 한 편으로 요약 | `davinciresolve-youtube-shorts` | 장면 목록을 먼저 정하고 새 세로 타임라인으로 만든 3분 이하 영상. 장면 수와 글이 읽히는지 확인 |
 
-## 말소리 있는 개발자 영상
+## 스킬 없이 말로 요청하는 작업
 
-### 촬영 후 편집 흐름
+아래 작업은 스킬이 없다. 원하는 결과를 문장으로 말하면 AI가 Resolve MCP로 처리한다. 기준값이 장면과 취향마다 달라 고정한 절차보다 말로 정하는 편이 맞기 때문이다.
 
-촬영 후에는 아래 스타일·자막 스킬을 필요한 작업별로 고른다.
-
-| 편집할 문제 | 스킬이 하는 일 |
+| 필요 | 요청 예 |
 |---|---|
-| 프로젝트 진행이나 개발자 일상을 기록 | [davinciresolve-style-project](../plugins/akbun-editvideo/skills/davinciresolve-style-project/SKILL.md): 목표·장애·선택·결과의 변화를 화면과 내레이션으로 보여준다. |
-
-## 색보정은 무엇을 고를까
-
-채도 스킬은 Color 페이지의 `SAT` 라벨 노드에만 쓴다.
-
-| 보이는 문제 또는 요청 | 스킬과 동작 |
-|---|---|
-| 변환·대비 후 색이 약함 | [akbun-davinciresolve-saturation](../plugins/akbun-editvideo/skills/akbun-davinciresolve-saturation/SKILL.md): 측정값이 낮은 클립의 채도만 보충한다. `SAT` 노드는 보충이 필요한 클립에만 만든다. 채도를 낮추는 작업은 하지 않고, 양끝 채도를 줄이는 `--rolloff`는 요청했을 때만 쓴다. |
+| 색보정 | “이 구간만 채도를 조금 올려줘. 바꾸기 전과 후를 보여줘.” 먼저 요청하지 않은 색은 바꾸지 않는다. |
+| 편집 준비 | “이 폴더로 1920x1080 프로젝트를 만들고 메인 영상, 후시녹음, 배경음악 트랙을 나눠줘.” |
+| 편집 스타일 | “목표, 막힌 점, 결과 순서로 6분 안에 엮어줘. 얼굴은 넣지 마.” |
 
 ## 그래픽, 출력
 
@@ -70,7 +62,7 @@
 | 자막·챕터 제목 넣기, 재사용 자막 템플릿 만들기 | [akbun-davinciresolve-make-subtitle](../plugins/akbun-editvideo/skills/akbun-davinciresolve-make-subtitle/SKILL.md): 자막 Text+는 본편과 마커를 밀지 않고 `SUBTITLE` 트랙에 놓는다. 외형 지정이 없으면 하단 중앙의 정적 Cinema를 사용하고, 요청 시 타이핑·키워드·밑줄·원을 만든다. DRFX를 Downloads에 생성하고 macOS 설치법을 안내한다. |
 | 업로드 전 편집본을 검수할 때 | [akbun-video-postedit](../plugins/akbun-editvideo/skills/akbun-video-postedit/SKILL.md)는 숨소리·쉼·필러, 컷 경계, 녹음·스템·완성본의 음량, 배경음악 조정, 자막과 발화의 차이, 챕터와 민감정보를 살핀다. 편집본을 유지하고 시각·근거·제안을 표로 보고한다. |
 | 확정한 편집본을 Resolve에서 YouTube에 올릴 때 | [akbun-davinciresolve-publish-youtube](../plugins/akbun-editvideo/skills/akbun-davinciresolve-publish-youtube/SKILL.md)는 자막과 편집 메모를 보존하고 설명에 챕터 목차를 넣는다. Deliver에서 썸네일·공개 범위·카테고리를 확인하고 확정본 한 건을 큐에 추가한 직후 자동 업로드를 끈다. 다른 큐 변경이 없을 때만 새 ID 하나를 실행하고 그 ID로 영상 링크를 추적한다. 이후 썸네일·태그 등은 [같은 영상의 Studio 설정](../plugins/akbun-youtube/skills/akbun-youtube-set-video-metadata/SKILL.md)에서 바꾼다. |
-| YouTube Shorts 후보 만들기 | [davinciresolve-youtube-shorts](../plugins/akbun-editvideo/skills/davinciresolve-youtube-shorts/SKILL.md): 선택한 타임라인에서 세로 영상 후보를 만들고 원본과 오디오 구성을 보존한다. |
+| YouTube Shorts 후보 만들기 | [davinciresolve-youtube-shorts](../plugins/akbun-editvideo/skills/davinciresolve-youtube-shorts/SKILL.md): 선택한 타임라인에서 후보를 뽑거나 전체를 한 편으로 다시 엮는다. 가로 화면은 자르지 않고 위아래 검은 띠에 제목과 자막을 두며, 화면 채우기(Smart Reframe)는 요청했을 때만 한다. 원본은 읽기만 한다. |
 
 ### 창 카드 장면 사용 (page-tour, quote-cards, terminal-callout)
 
@@ -83,10 +75,6 @@
 5. Edit 페이지 Inspector에서 바로 고치고 싶으면 “Edit Inspector에서 고칠 수 있게 만들어줘”라고 요청한다. 장면이 장면 전용 타임라인 끝에 Fusion 타이틀로 붙고, 클립을 고르면 Inspector → Video → Title 탭에 표시 색·위치·폭·높이, 카드 위치·크기, 주석 글자·위치가 나온다. 대신 장면을 본편 타임라인으로 직접 복사해 붙여야 하고, 녹음 후에는 시각만 다시 맞추는 대신 장면을 다시 만든다. 자세한 노드 표와 절차는 [fusion-cards 참조](../plugins/akbun-editvideo/skills/akbun-edit-page-tour-lilac/references/fusion-cards.md)에 있다.
 
 검증 프레임은 `grab`이 클립 구간을 Deliver 렌더 잡으로 한 번 렌더해 뽑는다. Fusion 노드 하나를 직접 렌더하는 `grab --tool`은 프레임마다 "Render completed!" 창을 남기고, 이 창이 열려 있으면 다음 편집 API가 실패하므로 꼭 필요할 때만 쓰고 창을 닫는다.
-
-## 측정·촬영 규칙을 읽는 법
-
-- devtalk는 주 음성(내레이션)을 화면과 구분하며 주장 문장을 두 번 녹음할 의무가 없다. 컷 수·샷 길이는 출발점이고 이야기의 pause·자료 읽기 시간을 보존한다. 그래픽 도구가 미정이면 아이디어를 유지하고 다른 편집을 진행한다.
 
 ## 버전과 세부 절차
 

@@ -1,8 +1,8 @@
 {
   "name": "akbun-editvideo",
   "displayName": "akbun Edit Video",
-  "version": "1.4.4",
-  "description": "Video editing skills for DaVinci Resolve — explainer and motion scenes (deck motion, page tours, quote cards, motion stamps), subtitles and chapter markers, narration cleanup, saturation top-up on a labeled SAT node, project style guide and vertical YouTube Shorts",
+  "version": "1.5.0",
+  "description": "Video editing skills for DaVinci Resolve — explainer and motion scenes (deck motion, page tours, quote cards, motion stamps), subtitles and chapter markers, narration cleanup and vertical YouTube Shorts",
   "author": {
     "name": "akbun",
     "url": "https://github.com/choisungwook"
@@ -14,7 +14,6 @@
     "video",
     "davinci-resolve",
     "editing",
-    "color",
     "subtitle",
     "audio",
     "youtube",

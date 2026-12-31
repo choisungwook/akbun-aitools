@@ -1,10 +1,10 @@
 ---
 type: Claude Code Plugin
 title: akbun-editvideo
-description: "Video editing skills for DaVinci Resolve — explainer and motion scenes (deck motion, page tours, quote cards, motion stamps, narration-timed paper collage, official-doc page turns and newspaper clippings, terminal typing, year recap credits), sound design and YouTube publishing, subtitles and chapter markers, narration cleanup, saturation top-up on a labeled SAT node, project style guide and vertical YouTube Shorts"
+description: "Video editing skills for DaVinci Resolve — explainer and motion scenes (deck motion, page tours, quote cards, motion stamps, narration-timed paper collage, official-doc page turns and newspaper clippings, terminal typing, year recap credits), sound design and YouTube publishing, subtitles and chapter markers, narration cleanup and vertical YouTube Shorts"
 resource: ../../plugins/akbun-editvideo/
 tags: [plugin]
-generated: { by: claude-code, at: 2026-12-23T00:00:00Z }
+generated: { by: claude-code, at: 2026-12-31T00:00:00Z }
 stale_after: 2027-02-13T00:00:00Z
 sources:
   - id: manifest
@@ -17,7 +17,7 @@ sources:
     last_modified: 2026-12-13T05:54:00Z
 ---
 
-Video editing skills for DaVinci Resolve — explainer and motion scenes (deck motion, page tours, quote cards, motion stamps, narration-timed paper collage, official-doc page turns and newspaper clippings, terminal typing, year recap credits), sound design and YouTube publishing, subtitles and chapter markers, narration cleanup, saturation top-up on a labeled SAT node, project style guide and vertical YouTube Shorts[^readme]
+Video editing skills for DaVinci Resolve — explainer and motion scenes (deck motion, page tours, quote cards, motion stamps, narration-timed paper collage, official-doc page turns and newspaper clippings, terminal typing, year recap credits), sound design and YouTube publishing, subtitles and chapter markers, narration cleanup and vertical YouTube Shorts[^readme]
 
 ## Where
 
@@ -29,9 +29,11 @@ Video editing skills for DaVinci Resolve — explainer and motion scenes (deck m
 - Collage edits preserve the author's perspective through recording drafts, narration-timed screen annotations and thumbnail stills. Narration cleanup records the final cuts after restoring speech at the boundaries; recordings with digital silence get room noise 48 dB below the loud parts for analysis only, otherwise no breath is found.
 - Sound design uses `references/rules.json` for mix targets. `scripts/sound_mix.py` renders stems and a master. Change a single role's gain on a timeline copy. Post-edit review distinguishes source recordings, stems and the final render.
 - [YouTube publishing](../../plugins/akbun-editvideo/skills/akbun-davinciresolve-publish-youtube/SKILL.md) checks the exact queue delta and active project/timeline IDs, disables direct upload immediately after enqueueing, starts only the recorded job, keeps chapter timestamps separate from on-screen titles and records the render job and resulting video ID in `upload.md`. [Studio edits](akbun-youtube.md) reuse that video.
-- Resolve scripting calls return False/None instead of raising: scripts check `SaveProject`, `SetCDL`, `SetSetting` and `ImportMedia` results and report failure. Saturation measures first and asks for a `SAT` node only on clips below the band. `Timeline.AddMarker` counts from the timeline start, `MarkIn`/`MarkOut`/`recordFrame` are absolute, clipInfo `endFrame` is exclusive
+- Resolve scripting calls return False/None instead of raising: scripts check `SaveProject`, `SetSetting` and `ImportMedia` results and report failure. `Timeline.AddMarker` counts from the timeline start, `MarkIn`/`MarkOut`/`recordFrame` are absolute, clipInfo `endFrame` is exclusive
 - Manual and glossary: [docs/manual_editvideo.md](../../docs/manual_editvideo.md), [docs/terms_editvideo.md](../../docs/terms_editvideo.md)
 - Extra check: [validate-editvideo](../checks/validate-editvideo.md)
+- Not here on purpose: project setup, saturation and editing style are asked for in words through the DaVinci Resolve MCP (examples in the manual). A skill stays only where it carries checks or limits a request would not mention.
+- Shorts come as candidates (one continuous stretch) or a summary (re-edited). Both keep the wide picture between black bars unless filling the screen is asked for.
 - Decisions: [0006](../decisions/0006-travel-vlog-orchestrator-is-color-workflow.md) (deprecated: the travel vlog workflow and its sub-skills were removed)
 
 [^manifest]: akbun-editvideo Claude manifest

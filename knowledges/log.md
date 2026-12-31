@@ -2,6 +2,11 @@
 
 One line per change: what changed, why, and what was rejected or left unverified. Behavior details live in each `SKILL.md`, not here. Entries up to 2026-12-23 were condensed on that day; the full text is in git (`git show 2c89c78:knowledges/log.md`).
 
+## 2026-12-31
+
+* **Deleted**: akbun-davinciresolve-saturation, davinciresolve-style-project and akbun-davinciresolve-prepare from [akbun-editvideo](plugins/akbun-editvideo.md). Each is one sentence to the Resolve MCP; examples are in the manual and the video workflow keeps the setup values. Keeping them as thin skills was rejected: the text to maintain was longer than the request. 결정 없음: git에서 되살릴 수 있어 되돌리기 쉬움.
+* **Updated**: davinciresolve-youtube-shorts gains the summary kind, black bars instead of Smart Reframe as the default, a low-resolution check render and a before/after comparison; make-subtitle and publish-youtube gain rules found in use. The Shorts text was not re-run in Resolve after editing. 결정 없음: 스킬 문구 변경이라 되돌리기 쉬움.
+
 ## 2026-12-24
 
 * **Updated**: repo-only commands moved from `.claude/commands/*.md` to `.agents/skills/<name>/SKILL.md` so Claude Code, Codex and Antigravity call the same skill; `.claude/skills` and `.codex/skills` are symlinks to it. `sample_palette.py` moved from `.claude/scripts/` into its skill and now runs with `--no-project`. Rule: [plugin versioning](policies/plugin-versioning.md). `.agent/` (singular) was rejected: Codex does not read it. 결정 없음: 파일 이동과 symlink라 되돌리기 쉬움.

@@ -11,7 +11,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T18:00:00Z }
 
 Scope: akbun-editvideo / akbun-davinciresolve-workflow
 
-> Deprecated 2026-12-06: `akbun-davinciresolve-workflow` and its travel vlog sub-skills (timeline-chrono, cut, exposure, WB, Log, contrast, sky, looks, face privacy) were deleted. Only `akbun-davinciresolve-saturation` remains, standalone.
+> Deprecated 2026-12-06: `akbun-davinciresolve-workflow` and its travel vlog sub-skills (timeline-chrono, cut, exposure, WB, Log, contrast, sky, looks, face privacy) were deleted. The last one, `akbun-davinciresolve-saturation`, was deleted 2026-12-31.
 
 ## Decision
 
