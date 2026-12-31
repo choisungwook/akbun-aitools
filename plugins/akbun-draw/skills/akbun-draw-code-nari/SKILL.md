@@ -75,7 +75,7 @@ disable-model-invocation: true
 
 ## 작업 흐름
 
-`<page-tour>`는 [akbun-edit-page-tour-lilac](../../../akbun-editvideo/skills/akbun-edit-page-tour-lilac/SKILL.md) 디렉터리다. 스크립트·plan 형식·노드 구성·21.1.1 실측·검증은 [fusion-cards.md](../../../akbun-editvideo/skills/akbun-edit-page-tour-lilac/references/fusion-cards.md)를 먼저 읽고 따른다.
+`<skill>`은 이 `SKILL.md`가 있는 디렉터리다. 스크립트·plan 형식·노드 구성·21.1.1 실측·검증은 [fusion-cards.md](references/fusion-cards.md)를 먼저 읽고 따른다.
 
 1. **녹화 확인**: 녹화 파일의 해상도·fps·길이를 `ffprobe`로 재고, 가리킬 줄이 나타나는 시각과 프레임 픽셀 위치를 잰다. 프레임을 볼 때는 필요한 시각 몇 장을 한 장으로 붙여 본다.
 2. **장면 표**: 장면마다 "언제 쓰나"의 행, 녹화 `trim_in`, 라벨·하이라이트와 신호 단어·시각을 적는다.
@@ -88,8 +88,8 @@ disable-model-invocation: true
 오류 줄 끝(1180, 520)을 가리키는 화살표를 라벨 쪽(1420, 430)에서 그리는 명령이다.
 
 ```bash
-uv run --no-project --python 3.12 <page-tour>/scripts/resolve_cards.py frame --rect 180,110,1560,860 --theme dark --title zsh --out edit-assets/term01_frame.png
-uv run --no-project --python 3.12 <page-tour>/scripts/resolve_cards.py arrow --start 1420,430 --end 1205,512 --color '#FFD84D' --out edit-assets/callout01_arrow.png
+uv run --no-project --python 3.12 <skill>/scripts/resolve_cards.py frame --rect 180,110,1560,860 --theme dark --title zsh --out edit-assets/term01_frame.png
+uv run --no-project --python 3.12 <skill>/scripts/resolve_cards.py arrow --start 1420,430 --end 1205,512 --color '#FFD84D' --out edit-assets/callout01_arrow.png
 ```
 
 ## 사용자가 고치는 법
@@ -107,7 +107,7 @@ Edit 페이지에서 `TERMINAL_CALLOUT` 트랙의 클립을 고르고 Fusion 페
 
 캔버스 클립 모드에서는 Edit 페이지 Inspector에 이 값들이 나오지 않는다(21.1.1 실측).
 
-**Edit Inspector에서 고치고 싶을 때(title 모드)**: plan에 `"mode": "title"`을 넣고 `build`하면 장면이 장면 전용 타임라인(`title_timeline`) 끝에 Fusion 타이틀로 붙는다. 그 클립을 고르고 Inspector → Video → Title 탭에서 `Mark 01 Color`·`Mark 01 Position`·`Mark 01 Width/Height`·`Card 01 Position/Size`·`Callout 01 Text/Position`을 바로 바꾼다. 대가는 장면이 본편 위 트랙이 아니라 별도 타임라인에 있어 사용자가 본편으로 복사해 붙여야 하고, `retime`이 안 돼 녹음 후에는 클립을 지우고 다시 `build`한다는 점이다(Inspector에서 고친 값은 plan 값으로 돌아간다). 자세한 절차는 [fusion-cards.md의 Edit Inspector 모드](../../../akbun-editvideo/skills/akbun-edit-page-tour-lilac/references/fusion-cards.md#edit-inspector-모드-title)다.
+**Edit Inspector에서 고치고 싶을 때(title 모드)**: plan에 `"mode": "title"`을 넣고 `build`하면 장면이 장면 전용 타임라인(`title_timeline`) 끝에 Fusion 타이틀로 붙는다. 그 클립을 고르고 Inspector → Video → Title 탭에서 `Mark 01 Color`·`Mark 01 Position`·`Mark 01 Width/Height`·`Card 01 Position/Size`·`Callout 01 Text/Position`을 바로 바꾼다. 대가는 장면이 본편 위 트랙이 아니라 별도 타임라인에 있어 사용자가 본편으로 복사해 붙여야 하고, `retime`이 안 돼 녹음 후에는 클립을 지우고 다시 `build`한다는 점이다(Inspector에서 고친 값은 plan 값으로 돌아간다). 자세한 절차는 [fusion-cards.md의 Edit Inspector 모드](references/fusion-cards.md#edit-inspector-모드-title)다.
 
 완료 보고에 어느 모드로 만들었는지와 해당 표(또는 Inspector 컨트롤 목록)를 적는다.
 

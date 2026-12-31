@@ -283,17 +283,9 @@ CLAUDE_CONFIG_DIR="$CLAUDE_DIR" claude plugin uninstall akbun-session-meter@akbu
 
 ### akbun-editvideo 예시
 
-<a href="./plugins/akbun-editvideo/skills/akbun-edit-page-tour-lilac/SKILL.md"><img src="./imgs/akbun-edit-page-tour-lilac.jpg" width="33.33%" align="top" alt="akbun-edit-page-tour-lilac"></a><a href="./plugins/akbun-editvideo/skills/akbun-edit-quote-cards-lilac/SKILL.md"><img src="./imgs/akbun-edit-quote-cards-lilac.jpg" width="33.33%" align="top" alt="akbun-edit-quote-cards-lilac"></a><a href="./plugins/akbun-editvideo/skills/akbun-edit-deck-motion/SKILL.md"><img src="./imgs/akbun-edit-deck-motion.gif" width="33.33%" align="top" alt="akbun-edit-deck-motion"></a>
+<a href="./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/SKILL.md"><img src="./imgs/akbun-davinciresolve-explainer.gif" width="33.33%" align="top" alt="akbun-davinciresolve-explainer"></a><a href="./plugins/akbun-editvideo/skills/akbun-edit-deck-motion/SKILL.md"><img src="./imgs/akbun-edit-deck-motion.gif" width="33.33%" align="top" alt="akbun-edit-deck-motion"></a>
 
-<sub><a href="./plugins/akbun-editvideo/skills/akbun-edit-page-tour-lilac/SKILL.md"><code>akbun-edit-page-tour-lilac</code></a> · <a href="./plugins/akbun-editvideo/skills/akbun-edit-quote-cards-lilac/SKILL.md"><code>akbun-edit-quote-cards-lilac</code></a> · <a href="./plugins/akbun-editvideo/skills/akbun-edit-deck-motion/SKILL.md"><code>akbun-edit-deck-motion</code></a></sub>
-
-<a href="./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/SKILL.md"><img src="./imgs/akbun-davinciresolve-explainer.gif" width="33.33%" align="top" alt="akbun-davinciresolve-explainer"></a><a href="./plugins/akbun-editvideo/skills/akbun-davinciresolve-motion-stamp/SKILL.md"><img src="./imgs/akbun-davinciresolve-motion-stamp.jpg" width="33.33%" align="top" alt="akbun-davinciresolve-motion-stamp"></a><a href="./plugins/akbun-editvideo/skills/akbun-edit-terminal-typing/SKILL.md"><img src="./imgs/akbun-edit-terminal-typing.jpg" width="33.33%" align="top" alt="akbun-edit-terminal-typing"></a>
-
-<sub><a href="./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/SKILL.md"><code>akbun-davinciresolve-explainer</code></a> · <a href="./plugins/akbun-editvideo/skills/akbun-davinciresolve-motion-stamp/SKILL.md"><code>akbun-davinciresolve-motion-stamp</code></a> · <a href="./plugins/akbun-editvideo/skills/akbun-edit-terminal-typing/SKILL.md"><code>akbun-edit-terminal-typing</code></a></sub>
-
-<a href="./plugins/akbun-editvideo/skills/akbun-edit-collage/SKILL.md"><img src="./imgs/akbun-edit-collage.jpg" width="33.33%" align="top" alt="akbun-edit-collage"></a><a href="./plugins/akbun-editvideo/skills/akbun-edit-year-credits/SKILL.md"><img src="./imgs/akbun-edit-year-credits.jpg" width="33.33%" align="top" alt="akbun-edit-year-credits"></a>
-
-<sub><a href="./plugins/akbun-editvideo/skills/akbun-edit-collage/SKILL.md"><code>akbun-edit-collage</code></a> · <a href="./plugins/akbun-editvideo/skills/akbun-edit-year-credits/SKILL.md"><code>akbun-edit-year-credits</code></a></sub>
+<sub><a href="./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/SKILL.md"><code>akbun-davinciresolve-explainer</code></a> · <a href="./plugins/akbun-editvideo/skills/akbun-edit-deck-motion/SKILL.md"><code>akbun-edit-deck-motion</code></a></sub>
 
 ### explainer 색 조합과 외부 디자인
 
@@ -466,25 +458,14 @@ $akbun-davinciresolve-explainer 이 대본을 akbun 발표 디자인(akbun-prese
 
 | skill | 이럴 때 쓰세요 |
 |---|---|
-| [akbun-davinciresolve-saturation](./plugins/akbun-editvideo/skills/akbun-davinciresolve-saturation/) | 색이 바래 보여 채도를 조금 보충할 때 |
 | [akbun-davinciresolve-make-subtitle](./plugins/akbun-editvideo/skills/akbun-davinciresolve-make-subtitle/) | 영상에 자막·챕터 제목을 넣거나 같은 모양의 자막을 다시 쓰고 싶을 때 |
-| [davinciresolve-youtube-shorts](./plugins/akbun-editvideo/skills/davinciresolve-youtube-shorts/) | 긴 영상에서 세로 Shorts를 뽑아 렌더·업로드할 때 |
-| [davinciresolve-style-project](./plugins/akbun-editvideo/skills/davinciresolve-style-project/) | 프로젝트 과정을 기록하는 diary형 영상의 편집 기준이 필요할 때 |
+| [davinciresolve-youtube-shorts](./plugins/akbun-editvideo/skills/davinciresolve-youtube-shorts/) | 긴 영상에서 세로 Shorts를 뽑거나 전체를 짧은 Shorts 한 편으로 다시 엮을 때 |
 | [akbun-davinciresolve-explainer-dark-diagram](./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer-dark-diagram/) | 어두운 다이어그램 설명 영상을 만들고 내 녹음에 맞출 때 |
 | [akbun-davinciresolve-explainer](./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/) | 대본을 그림이 자막에 맞춰 튀어나오는 설명 영상으로 만들고, 색 조합·도형 스타일을 골라 쓰고 싶을 때 |
-| [akbun-davinciresolve-motion-stamp](./plugins/akbun-editvideo/skills/akbun-davinciresolve-motion-stamp/) | 내레이션 영상의 사진 컷을 숫자·키워드 모션그래픽으로 바꿀 때 |
 | [akbun-davinciresolve-narration-cleanup](./plugins/akbun-editvideo/skills/akbun-davinciresolve-narration-cleanup/) | 녹음한 내레이션이나 직접 편집한 녹음 클립의 숨소리·긴 쉼을 정리할 때 |
 | [akbun-davinciresolve-publish-youtube](./plugins/akbun-editvideo/skills/akbun-davinciresolve-publish-youtube/) | 완성한 타임라인을 Resolve에서 바로 YouTube에 올릴 때 |
 | [akbun-video-postedit](./plugins/akbun-editvideo/skills/akbun-video-postedit/) | 직접 편집한 타임라인을 업로드 전에 내 편집 습관으로 검수받고 싶을 때 |
-| [akbun-davinciresolve-prepare](./plugins/akbun-editvideo/skills/akbun-davinciresolve-prepare/) | 설명 영상 편집을 시작하기 전에 프로젝트와 트랙을 준비할 때 |
-| [akbun-edit-page-tour-lilac](./plugins/akbun-editvideo/skills/akbun-edit-page-tour-lilac/) | 웹 페이지 스크린샷을 짚어 가며 설명할 때 |
-| [akbun-edit-quote-cards-lilac](./plugins/akbun-editvideo/skills/akbun-edit-quote-cards-lilac/) | 인용 글 카드를 쌓고 형광펜으로 강조할 때 |
 | [akbun-edit-deck-motion](./plugins/akbun-editvideo/skills/akbun-edit-deck-motion/) | 발표 덱처럼 단계로 나뉜 장면을 움직이는 설명 영상 편집본으로 만들 때 |
-| [akbun-edit-collage](./plugins/akbun-editvideo/skills/akbun-edit-collage/) | 내레이션에 맞춰 종이 오림과 근거 자료로 짧은 설명 영상과 선택한 사운드 트랙을 만들 때 |
-| [akbun-edit-docflip](./plugins/akbun-editvideo/skills/akbun-edit-docflip/) | 공식문서 여러 개를 근거로 드는 구간을 문서 인쇄물을 한 장씩 넘기며 해당 문장에 빨간 표시를 긋는 장면으로 만들 때 |
-| [akbun-edit-newsprint](./plugins/akbun-editvideo/skills/akbun-edit-newsprint/) | 공식문서의 인용 문장을 신문 기사처럼 바꿔 형광펜으로 가리키고, 여러 문서의 같은 낱말을 매치컷으로 보여 줄 때 |
-| [akbun-edit-year-credits](./plugins/akbun-editvideo/skills/akbun-edit-year-credits/) | 한 해의 사진·영상을 넘기며 그해 한 일을 영화 엔딩 크레딧처럼 올려 보내는 recap 영상을 만들 때 |
-| [akbun-edit-terminal-typing](./plugins/akbun-editvideo/skills/akbun-edit-terminal-typing/) | 도구의 설치·사용 명령을 화면 녹화 없이 터미널에 타이핑하는 장면으로 보여 줄 때 |
 | [akbun-edit-sound-design](./plugins/akbun-editvideo/skills/akbun-edit-sound-design/) | 편집한 영상에 음악 한 곡을 통째로 까는 대신 장면 감정에 맞춰 음악 조각·효과음 층을 설계하고 직접 믹스하고 싶을 때 |
 
 </details>

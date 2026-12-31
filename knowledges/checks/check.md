@@ -46,7 +46,7 @@ scripts/check.sh --list
 | tests | fast | `scripts/test_*.py`: integration, property-based (hypothesis, derandomized), differential (two clean_vtt.py), contract (marketplaces, hooks, risk table), hook replay |
 | selftests | fast | every skill script selftest that needs no network or home directory (video selftests need `ffmpeg` on PATH; CI installs it with apt) |
 | proofs | fast | `prove_rules.py`: Z3 proves the version bump and risk prefix rules for all inputs |
-| selftests-slow | full | `FULL_ONLY_SELFTESTS` includes slow tests and scripts that need Chrome or a font download. Both legacy renderers under `akbun-edit-collage` stay in this set after the rename. |
+| selftests-slow | full | `FULL_ONLY_SELFTESTS` includes slow tests and scripts that need Chrome. |
 | mods | full | `claude plugin validate` and `claude plugin test` per mod, including the seeded simulation of akbun-message-queue |
 | mutation | full | `mutation_test.py`: AST mutants of the check code must be killed at or above `MIN_SCORE` |
 

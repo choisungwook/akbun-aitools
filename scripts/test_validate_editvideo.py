@@ -62,8 +62,8 @@ class RepositoryTests(unittest.TestCase):
       for name in ("README.md", "AGENTS.md"):
         shutil.copy2(ROOT / name, root / name)
       self.assertEqual(repository_errors(root), [])
-      skill = root / "plugins/akbun-editvideo/skills/akbun-davinciresolve-saturation"
-      skill.rename(skill.with_name("akbun-davinciresolve-saturation-renamed"))
+      skill = root / "plugins/akbun-editvideo/skills/akbun-video-postedit"
+      skill.rename(skill.with_name("akbun-video-postedit-renamed"))
       errors = repository_errors(root)
       self.assertTrue(any("목록 누락" in error for error in errors))
       self.assertTrue(any("없는 링크" in error for error in errors))
