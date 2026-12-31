@@ -1,18 +1,18 @@
 ---
 name: akbun-contentcreator-video-workflow
-description: 유튜브 영상 한 편을 대본 인터뷰와 교정, 모션그래픽 장면 표, DaVinci Resolve 편집, YouTube 업로드 네 단계로 진행한다. 편집 준비까지는 멈추지 않고 실행하고, 사용자가 편집을 끝내면 녹음 정리, 자막, 검수를 잇는다. 업로드는 사용자가 말했을 때만 한다. 시작 전에 $HOME/Downloads에 작업 폴더를 만들고 단계마다 결과를 저장한다. 각 단계는 이미 있는 skill을 그대로 부른다. "대본부터 편집 준비까지 한 번에", "영상 workflow 돌려줘", "편집 끝났어, 이어서 해줘" 요청에 사용한다. 사용자가 직접 호출할 때만 실행한다.
+description: 유튜브 영상 한 편을 대본 인터뷰와 교정, 모션그래픽 장면 표, DaVinci Resolve 편집, YouTube 업로드 네 단계로 진행한다. 편집 준비까지는 멈추지 않고 실행하고, 사용자가 편집을 끝내면 녹음 정리, 자막, 검수를 잇는다. 업로드는 사용자가 말했을 때만 한다. 시작 전에 $HOME/Downloads에 작업 폴더를 만들고 단계마다 결과를 저장한다. 편집 준비를 뺀 각 단계는 이미 있는 skill을 그대로 부른다. "대본부터 편집 준비까지 한 번에", "영상 workflow 돌려줘", "편집 끝났어, 이어서 해줘" 요청에 사용한다. 사용자가 직접 호출할 때만 실행한다.
 disable-model-invocation: true
 ---
 
 # akbun-contentcreator-video-workflow
 
-이 skill은 아래 네 단계를 순서대로 실행하기만 한다. 각 단계의 규칙은 그 단계가 부르는 skill의 `SKILL.md`에 있고 여기에 다시 쓰지 않는다. skill을 부를 때 그 `SKILL.md`를 읽고 그대로 따른다.
+이 skill은 아래 네 단계를 순서대로 실행하기만 한다. 각 단계의 규칙은 그 단계가 부르는 skill의 `SKILL.md`에 있고 여기에 다시 쓰지 않는다. 부를 skill이 없는 편집 준비만 아래 표에 값을 적는다. skill을 부를 때 그 `SKILL.md`를 읽고 그대로 따른다.
 
 | 순서 | 단계 | skill | 내는 것 |
 |---|---|---|---|
 | 1 | 대본 | [akbun-contentcreator-review-script-podo](../akbun-contentcreator-review-script-podo/SKILL.md), 이어서 [akbun-contentcreator-review-script-yuja](../akbun-contentcreator-review-script-yuja/SKILL.md) | `01-script/interview.md`, `01-script/review.md`, `01-script/script.md` |
 | 2 | 장면 | [akbun-contentcreator-motion-plan](../akbun-contentcreator-motion-plan/SKILL.md) | `02-motion-plan/motion-plan.md` |
-| 3 | 편집 | 아래 [편집 단계](#편집-단계)의 네 skill | Resolve 프로젝트, 최신 판 타임라인, 검수 표 |
+| 3 | 편집 | 아래 [편집 단계](#편집-단계)의 준비와 세 skill | Resolve 프로젝트, 최신 판 타임라인, 검수 표 |
 | 4 | 업로드 | [akbun-davinciresolve-publish-youtube](../../../akbun-editvideo/skills/akbun-davinciresolve-publish-youtube/SKILL.md) | `render/`의 영상, `upload.md`, YouTube 업로드 |
 
 ## 시작 전에 작업 폴더를 만든다
@@ -38,11 +38,11 @@ $HOME/Downloads/<YYYYMMDD>-<주제>/
 
 ## 편집 단계
 
-편집 단계는 아래 네 skill을 이 순서대로 부른다. 준비 뒤에는 멈춘다. 클립을 타임라인에 올리고 자르는 편집은 사용자가 하기 때문이다.
+편집 단계는 아래 순서대로 한다. 준비는 skill 없이 직접 한다. 준비 뒤에는 멈춘다. 클립을 타임라인에 올리고 자르는 편집은 사용자가 하기 때문이다.
 
-| 순서 | skill | 하는 일 |
+| 순서 | 실행 수단 | 하는 일 |
 |---|---|---|
-| 준비 | [akbun-davinciresolve-prepare](../../../akbun-editvideo/skills/akbun-davinciresolve-prepare/SKILL.md) | `03-media/`를 import한 작업 폴더 이름의 프로젝트와 빈 타임라인을 만든다 |
+| 준비 | DaVinci Resolve MCP | 작업 폴더 이름의 새 프로젝트를 1920x1080으로 만들고 `03-media/`를 import한다. 프레임레이트는 가장 긴 영상에 맞춘다. 시작 타임코드가 `00:00:00:00`인 빈 타임라인 `<프로젝트 이름>-v1`을 만들고 V1 `메인 영상`, V2~V4 `덧붙임 1`~`덧붙임 3`, V5 `SUBTITLE`, A1 `메인 소리`, A2 `후시녹음`, A3 `여분`, A4 `효과음`, A5 `배경음악`으로 이름 붙인다. 라우드니스 기준은 -14 LUFS로 둔다. 만든 값을 다시 읽어 확인하고 저장한다. 가져온 파일이 0개면 알린다. 도중에 실패하면 반쯤 만든 프로젝트의 이름을 알리고, 사용자가 지우거나 다른 이름을 정한 뒤 다시 만든다. 같은 이름의 프로젝트가 있거나 렌더 중이면 멈추고, 열린 프로젝트는 저장했다는 답을 받은 뒤 바꾼다 |
 | 녹음 정리 | [akbun-davinciresolve-narration-cleanup](../../../akbun-editvideo/skills/akbun-davinciresolve-narration-cleanup/SKILL.md) | 타임라인 컷 모드로 숨소리와 긴 쉼을 잘라 새 판 타임라인(`-v2`부터)을 만든다 |
 | 자막 | [akbun-davinciresolve-make-subtitle](../../../akbun-editvideo/skills/akbun-davinciresolve-make-subtitle/SKILL.md) | 최신 판 타임라인에 자막과 챕터 마커를 놓는다. 문구는 실제 발화를 따르고, `01-script/script.md`는 전사에서 빠지거나 틀린 낱말을 찾는 데만 쓴다 |
 | 검수 | [akbun-video-postedit](../../../akbun-editvideo/skills/akbun-video-postedit/SKILL.md) | 최신 판 타임라인을 고치지 않고 검수 표로 보고한다 |

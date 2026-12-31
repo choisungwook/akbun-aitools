@@ -1,6 +1,6 @@
-# Fusion 창 카드 공용 참조
+# Fusion 창 카드 참조
 
-`akbun-edit-page-tour-lilac`, `akbun-edit-quote-cards-lilac`, `akbun-draw-code-nari`가 같이 쓴다. 장면은 [scripts/resolve_cards.py](../scripts/resolve_cards.py)가 Resolve 외부 스크립팅 API로 만든다. 실행 전에 Resolve Studio가 켜져 있고 Preferences → System → General → External scripting using이 `Local`이어야 한다.
+`akbun-draw-code-nari`의 창 카드 장면을 만드는 방법이다. `<skill>`은 그 스킬 디렉터리다. 장면은 [scripts/resolve_cards.py](../scripts/resolve_cards.py)가 Resolve 외부 스크립팅 API로 만든다. 실행 전에 Resolve Studio가 켜져 있고 Preferences → System → General → External scripting using이 `Local`이어야 한다.
 
 ## 장면 하나 = 클립 하나
 
@@ -22,7 +22,7 @@
   "fps": 30,
   "source_timeline": "main",
   "work_timeline": "main_tour_1018",
-  "track_name": "PAGE_TOUR",
+  "track_name": "TERMINAL_CALLOUT",
   "at": 12.0,
   "duration": 8.0,
   "canvas_clip": "/abs/edit-assets/canvas_30fps.mp4",
@@ -81,7 +81,7 @@
 | `SOURCE_TEXT` | Text+ | 출처 글자·크기·색·위치(Center). 밝은 띠는 Shading 탭 2번 요소. `CAMERA` 뒤 `SOURCE` Merge에 얹혀 카메라와 같이 움직이지 않는다 |
 
 - 위치·색·크기 입력에는 표현식·키프레임을 걸지 않는다. 시각은 `CARD_*_LAYOUT`·`MARK_*`·`CALLOUT_*`의 Blend 표현식, `MARK_*_REVEAL`의 Center 표현식, `CAMERA` 키프레임에만 있다.
-- 인계할 때 "트랙 이름 → 클립 → Fusion 페이지 → 노드 라벨 → Inspector 항목"으로 적는다. 예: `PAGE_TOUR / 01:00:12:00 클립 → Fusion → MARK_01_COLOR → Color`.
+- 인계할 때 "트랙 이름 → 클립 → Fusion 페이지 → 노드 라벨 → Inspector 항목"으로 적는다. 예: `TERMINAL_CALLOUT / 01:00:12:00 클립 → Fusion → MARK_01_COLOR → Color`.
 
 ## Edit Inspector 모드 (title)
 
@@ -147,7 +147,7 @@ Edit 페이지에서 장면 타임라인의 클립을 고르면 Inspector → Vi
 plan의 시각만 바꾼 뒤 클립을 다시 맞추는 명령이다.
 
 ```bash
-uv run --no-project --python 3.12 <page-tour>/scripts/resolve_cards.py retime edit-assets/plan_01.json --old-at 12.0
+uv run --no-project --python 3.12 <skill>/scripts/resolve_cards.py retime edit-assets/plan_01.json --old-at 12.0
 ```
 
 - `retime`은 위치·색·크기 입력을 건드리지 않는다. 사용자가 Fusion에서 옮긴 표시·카드는 그대로 남는다.
@@ -160,7 +160,7 @@ uv run --no-project --python 3.12 <page-tour>/scripts/resolve_cards.py retime ed
 장면의 시작·등장 중·첫 짚기·두 번째 짚기·끝 프레임을 뽑아 시트를 만드는 명령이다.
 
 ```bash
-uv run --no-project --python 3.12 <page-tour>/scripts/resolve_cards.py grab edit-assets/plan_01.json --frames 0,4,66,135,239 --out edit-assets/grab_01
+uv run --no-project --python 3.12 <skill>/scripts/resolve_cards.py grab edit-assets/plan_01.json --frames 0,4,66,135,239 --out edit-assets/grab_01
 ```
 
 - 0프레임은 캔버스만(카드 등장 전), 등장 뒤 프레임은 캔버스 아닌 픽셀이 생겨야 한다. 노드 하나의 출력만 비어 있으면 `grab --tool 노드라벨`로 그 노드를 보고, 표현식에 `RenderStart`가 들어갔는지 본다.
