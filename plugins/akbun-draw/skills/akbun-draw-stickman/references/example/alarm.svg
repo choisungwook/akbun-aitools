@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920" font-family="'Pretendard', 'Noto Sans KR', sans-serif">
+<rect width="1080" height="1920" fill="#1D1F23"/>
+<path d="M120.7 1616.1 L914.4 1616.1" stroke="#77736B" stroke-width="11.9" stroke-linecap="round"/>
+<g transform="translate(291.6 1614.1) scale(1.9868 1.9868)" fill="none" stroke="#F3ECDF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="0" cy="-245" r="52" fill="#1D1F23"/><path d="M0 -193 L0 -88 M0 -88 L-31 -5 L-15 -5 M0 -88 L31 -5 L47 -5 M0 -168 L46 -132 L80 -164 M0 -168 L-46 -132 L-80 -164"/>
+<path d="M-4 -256 L-4 -255.9 M27 -256 L27 -255.9" stroke-width="13"/><path d="M4 -218 Q17 -232 30 -218" stroke-width="7"/>
+</g>
+<g transform="translate(799.2 1614.1) scale(-1.9868 1.9868)" fill="none" stroke="#F3ECDF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="0" cy="-245" r="52" fill="#1D1F23"/><path d="M0 -193 L0 -88 M0 -88 L-31 -5 L-15 -5 M0 -88 L31 -5 L47 -5 M0 -168 L46 -130 L84 -150 M0 -168 L-30 -128 L-28 -88"/>
+<path d="M-4 -256 L-4 -255.9 M27 -256 L27 -255.9" stroke-width="13"/><path d="M4 -224 L30 -224" stroke-width="7"/>
+<path d="M-10 4 L48 4 L62 -40" transform="translate(84 -150)" stroke="#F2A065"/>
+</g>
+<path d="M266.6 956.6 L291.6 1000.1 L316.6 956.6 Z" fill="#F3ECDF"/>
+<rect x="64.0" y="661.1" width="502.3" height="297.4" rx="43.7" fill="#F3ECDF"/>
+<text x="315.2" y="783.8" font-size="104.0" font-weight="700" fill="#1D1F23" text-anchor="middle" stroke="#1D1F23" stroke-width="3.1" stroke-linejoin="round"><tspan fill="#C8430F" stroke="#C8430F">디스크</tspan>가</text>
+<text x="315.2" y="908.6" font-size="104.0" font-weight="700" fill="#1D1F23" text-anchor="middle" stroke="#1D1F23" stroke-width="3.1" stroke-linejoin="round">꽉 찼대요</text>
+<path d="M774.2 956.6 L799.2 1000.1 L824.2 956.6 Z" fill="#F2A065"/>
+<rect x="704.6" y="785.9" width="189.3" height="172.6" rx="43.7" fill="#F2A065"/>
+<text x="799.2" y="908.6" font-size="104.0" font-weight="700" fill="#1D1F23" text-anchor="middle" stroke="#1D1F23" stroke-width="3.1" stroke-linejoin="round">또</text>
+<text x="540.0" y="338.8" font-size="160.0" font-weight="800" fill="#FFFFFF" text-anchor="middle" stroke="#FFFFFF" stroke-width="0.0" stroke-linejoin="round">새벽 3시</text>
+<text x="540.0" y="524.4" font-size="160.0" font-weight="800" fill="#FFFFFF" text-anchor="middle" stroke="#FFFFFF" stroke-width="0.0" stroke-linejoin="round"><tspan fill="#FFD84A" stroke="#FFD84A">알림</tspan> 폭탄</text>
+</svg>

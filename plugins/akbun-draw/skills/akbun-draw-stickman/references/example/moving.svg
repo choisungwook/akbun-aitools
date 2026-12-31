@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080" font-family="'Pretendard', 'Noto Sans KR', sans-serif">
+<rect width="1080" height="1080" fill="#1D1F23"/>
+<path d="M108.8 838.2 L928.0 838.2" stroke="#77736B" stroke-width="11.1" stroke-linecap="round"/>
+<g transform="translate(216.0 836.4) scale(1.8482 1.8482)" fill="none" stroke="#F3ECDF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="0" cy="-245" r="52" fill="#1D1F23"/><path d="M0 -193 L0 -88 M0 -88 L-46 -5 L-30 -5 M0 -88 L46 -5 L62 -5 M0 -168 L46 -130 L84 -150 M0 -168 L-34 -130 L-46 -98"/>
+<path d="M-4 -256 L-4 -255.9 M27 -256 L27 -255.9" stroke-width="13"/><path d="M0 -232 L32 -232 C30 -204 2 -204 0 -232 Z" stroke-width="7"/>
+<path d="M-8 -46 L62 -46 L62 18 L-8 18 Z M27 -46 L27 -22" transform="translate(84 -150)" stroke="#F2A065"/>
+</g>
+<g transform="translate(820.8 836.4) scale(-1.8482 1.8482)" fill="none" stroke="#F3ECDF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="0" cy="-245" r="52" fill="#1D1F23"/><path d="M0 -193 L0 -88 M0 -88 L-31 -5 L-15 -5 M0 -88 L31 -5 L47 -5 M0 -168 L44 -142 L80 -172 M0 -168 L-30 -128 L-28 -88 M80 -172 L102 -172 L102 -198 L76 -198 Z M88 -198 L88 -222"/>
+<path d="M-4 -256 L-4 -255.9 M27 -256 L27 -255.9" stroke-width="13"/><path d="M2 -228 Q16 -214 32 -228" stroke-width="7"/>
+</g>
+<path d="M193.0 223.9 L216.0 264.4 L239.0 223.9 Z" fill="#F3ECDF"/>
+<rect x="56.0" y="66.5" width="463.7" height="159.4" rx="40.3" fill="#F3ECDF"/>
+<text x="287.8" y="179.8" font-size="96.0" font-weight="700" fill="#1D1F23" text-anchor="middle" stroke="#1D1F23" stroke-width="2.9" stroke-linejoin="round">다 옮겼다</text>
+<path d="M797.8 223.9 L820.8 264.4 L843.8 223.9 Z" fill="#F2A065"/>
+<rect x="689.3" y="66.5" width="263.0" height="159.4" rx="40.3" fill="#F2A065"/>
+<text x="820.8" y="179.8" font-size="96.0" font-weight="700" fill="#1D1F23" text-anchor="middle" stroke="#1D1F23" stroke-width="2.9" stroke-linejoin="round">좋아</text>
+<text x="540.0" y="983.1" font-size="132.0" font-weight="800" fill="#FFFFFF" text-anchor="middle" stroke="#FFFFFF" stroke-width="0.0" stroke-linejoin="round">서버 <tspan fill="#FFD84A" stroke="#FFD84A">이사</tspan> 끝</text>
+</svg>

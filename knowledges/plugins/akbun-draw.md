@@ -4,7 +4,7 @@ title: akbun-draw
 description: "Image drawing skills by akbun — image-generation prompts and editable SVGs in fixed akbun styles"
 resource: ../../plugins/akbun-draw/
 tags: [plugin]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T00:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T00:00:00Z }
 stale_after: 2027-02-13T00:00:00Z
 sources:
   - id: manifest
@@ -34,6 +34,7 @@ Image drawing skills by akbun — image-generation prompts and editable SVGs in 
 - `akbun-draw-recap-nuri`: readable summary cards. Fixed: type scale and gaps as a share of the short side, shared edges, numbered sections, pale-fill emphasis. Varies per card: 4 color families (by topic) × 3 shape sets (by title length). Tables and icons only when the content needs them; style lines for unused parts are deleted from the prompt because leftover lines make image models draw those parts; shape-set phrases are fixed English pasted verbatim because Korean phrases in the English prompt got mixed or mistranslated
 - `akbun-draw-crumb`: the model writes only a spec and `crumb_prompt.py` assembles the prompt from `style.jsonl`/`palettes.jsonl`/`canvases.jsonl`. Fixed style: crumbly crayon outline, dry pencil fill with paper flecks, eyes without whites; eyes, brows and mouth per character from `expressions.jsonl` chosen from the input, no cheek color or comic marks, zigzag ground scribble, plain white background. A user photo is only read for clothes, hair, species, markings, pose and held objects, never passed to the image tool.
 - `akbun-draw-codeblock`: static SVG of a dark code block beside a white architecture panel with an olive highlight block and a green curved arrow from the key line to its node. The model writes only `spec.json`; `codeblock_svg.py` draws and checks it and gets code lines from akbun-draw-code-window-lilac `code_svg.py` (`night` theme) instead of a second code renderer.
+- `akbun-draw-stickman`: static SVG/PNG of one to three cream stick figures with short bubbles and a big title on ink or a user photo. The model writes only `spec.json` (position, pose, mood, prop, lines); `stickman_svg.py` picks the largest text and figure scale without overlap, keeps the 16:9 duration-badge corner free, and rejects question marks. Text width and PNG come from akbun-draw-codeblock `codeblock_svg.py`. No image model is used.
 - Prompt builders must not contradict themselves: a sentence about a part the picture does not have (signs, chips, other panels, horizon) is added only when the spec has it, line breaks in lettering are sent as `line 1 "…", line 2 "…"` instead of a slash the model would draw, and colors named by the user win over the palette. Selftests compare the example `.txt` with a fresh build
 - Result checks: look at one contact sheet first, open single images at full size for what the sheet is too small to judge, regenerate at most 3 times per image, change the spec after the same miss twice
 - Skill commands use `uv run --no-project`, because plain `uv run --python 3.12` deletes and recreates the `.venv` of the user's project when its Python version differs (scripts with inline metadata run isolated and are not affected)

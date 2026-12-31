@@ -1,0 +1,8 @@
+{
+  "canvas": "1:1",
+  "title": {"lines": ["서버 *이사* 끝"], "place": "bottom"},
+  "people": [
+    {"x": 0.2, "face": "right", "pose": "walk", "mood": "laugh", "prop": "box", "say": {"lines": ["다 옮겼다"]}},
+    {"x": 0.76, "face": "left", "pose": "thumb", "say": {"lines": ["좋아"], "tone": "orange"}}
+  ]
+}

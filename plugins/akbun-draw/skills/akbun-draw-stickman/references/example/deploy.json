@@ -1,0 +1,8 @@
+{
+  "canvas": "16:9",
+  "title": {"lines": ["금요일 *배포*"], "place": "between"},
+  "people": [
+    {"x": 0.2, "face": "right", "pose": "point", "mood": "smile", "say": {"lines": ["지금 *배포*하자"]}},
+    {"x": 0.82, "face": "left", "pose": "stand", "mood": "surprised", "prop": "cup", "say": {"lines": ["네"], "tone": "orange"}}
+  ]
+}
