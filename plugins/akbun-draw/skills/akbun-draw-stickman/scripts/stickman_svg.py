@@ -78,6 +78,7 @@ KEYS = {
 
 
 PATH_NUMS = {"M": 2, "L": 2, "C": 6, "Q": 4}  # path 명령 하나가 먹는 숫자 수
+NUM = r"-?\d+(?:\.\d+)?"  # "10-20"처럼 빼기 부호로 붙여 쓴 좌표도 두 개로 센다
 
 
 def plain(line):
@@ -109,14 +110,14 @@ def path_ok(path):
   if not isinstance(path, str) or not re.fullmatch(r"M(?:[MLCQZ\s]|-?\d+(?:\.\d+)?)+", path):
     return False
   for cmd, args in re.findall(r"([MLCQZ])([^MLCQZ]*)", path):
-    count = len(args.split())
+    count = len(re.findall(NUM, args))
     if (cmd == "Z" and count) or (cmd != "Z" and (not count or count % PATH_NUMS[cmd])):
       return False
   return True
 
 
 def coords(path):
-  nums = [float(n) for n in re.findall(r"-?\d+(?:\.\d+)?", path)]
+  nums = [float(n) for n in re.findall(NUM, path)]
   return list(zip(nums[::2], nums[1::2]))
 
 
@@ -480,6 +481,8 @@ def selftest():
   # 넓은 영문이 말풍선 안에 들어간다(Pretendard ExtraBold 실측 폭 em)
   for word, em in {"KUBERNETES": 6.45, "AWS EKS OK": 6.35, "MWMWMWMWMW": 9.6, "0123456789": 6.28}.items():
     assert width(word, 1) >= em, (word, width(word, 1))
+  # 빼기 부호로 붙여 쓴 좌표도 숫자 수를 바로 센다
+  assert path_ok("M0 0 L10-20") and not path_ok("M0 0 L10-20 30")
   # XML 특수 문자
   ET.fromstring(build(one(say={"lines": ["A<B&C"]}), HERE)[0])
   print(f"selftest ok: 예시 {len(examples)}개")
