@@ -53,7 +53,7 @@
 | 자막·챕터 제목 넣기, 재사용 자막 템플릿 만들기 | [akbun-davinciresolve-make-subtitle](../plugins/akbun-editvideo/skills/akbun-davinciresolve-make-subtitle/SKILL.md): 자막 Text+는 본편과 마커를 밀지 않고 `SUBTITLE` 트랙에 놓는다. 외형 지정이 없으면 하단 중앙의 정적 Cinema를 사용하고, 요청 시 타이핑·키워드·밑줄·원을 만든다. DRFX를 Downloads에 생성하고 macOS 설치법을 안내한다. |
 | 업로드 전 편집본을 검수할 때 | [akbun-video-postedit](../plugins/akbun-editvideo/skills/akbun-video-postedit/SKILL.md)는 숨소리·쉼·필러, 컷 경계, 녹음·스템·완성본의 음량, 배경음악 조정, 자막과 발화의 차이, 챕터와 민감정보를 살핀다. 편집본을 유지하고 시각·근거·제안을 표로 보고한다. |
 | 확정한 편집본을 Resolve에서 YouTube에 올릴 때 | [akbun-davinciresolve-publish-youtube](../plugins/akbun-editvideo/skills/akbun-davinciresolve-publish-youtube/SKILL.md)는 자막과 편집 메모를 보존하고 설명에 챕터 목차를 넣는다. Deliver에서 썸네일·공개 범위·카테고리를 확인하고 확정본 한 건을 큐에 추가한 직후 자동 업로드를 끈다. 다른 큐 변경이 없을 때만 새 ID 하나를 실행하고 그 ID로 영상 링크를 추적한다. 이후 썸네일·태그 등은 [같은 영상의 Studio 설정](../plugins/akbun-youtube/skills/akbun-youtube-set-video-metadata/SKILL.md)에서 바꾼다. |
-| YouTube Shorts 후보 만들기 | [davinciresolve-youtube-shorts](../plugins/akbun-editvideo/skills/davinciresolve-youtube-shorts/SKILL.md): 선택한 타임라인에서 후보를 뽑거나 전체를 한 편으로 다시 엮는다. 가로 화면은 자르지 않고 위아래 검은 띠에 제목과 자막을 두며, 화면 채우기(Smart Reframe)는 요청했을 때만 한다. 원본은 읽기만 한다. |
+| YouTube Shorts 후보 만들기 | [davinciresolve-youtube-shorts](../plugins/akbun-editvideo/skills/davinciresolve-youtube-shorts/SKILL.md): 선택한 타임라인에서 후보를 뽑거나 전체를 한 편으로 다시 엮는다. 가로 화면은 자르지 않고 제목은 그림 위, 자막은 그림 아래에 휴대폰 화면에서 가려지지 않는 자리로 두며(좌표는 akbun-youtube-shorts-guideline의 layout.json), 화면 채우기(Smart Reframe)는 요청했을 때만 한다. 원본은 읽기만 한다. |
 
 ### 창 카드 장면 사용 (terminal-callout)
 

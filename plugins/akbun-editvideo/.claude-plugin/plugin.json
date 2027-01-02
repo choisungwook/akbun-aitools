@@ -1,7 +1,7 @@
 {
   "name": "akbun-editvideo",
   "description": "Video editing skills for DaVinci Resolve — explainer scenes and deck motion, subtitles and chapter markers, narration cleanup and vertical YouTube Shorts",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "author": {
     "name": "akbun"
   },
