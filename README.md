@@ -112,7 +112,7 @@ HOME="$AGY_HOME" agy plugin list --json
 | [akbun-pulse](#akbun-pulse) | GitHub·Readwise 하루·기간 요약 |
 | [akbun-editvideo](#akbun-editvideo) | DaVinci Resolve 영상 편집 |
 | [akbun-youtube](#akbun-youtube) | 채널·영상 설정과 분석, 스토리보드 |
-| [akbun-contentcreator](#akbun-contentcreator) | 악분일상 영상 주제·대본·업로드 준비물(제목·블로그·쇼츠) |
+| [akbun-contentcreator](#akbun-contentcreator) | 공부 채널 영상 주제·대본·업로드 준비물(제목·블로그·쇼츠) |
 | [akbun-thinking](#akbun-thinking) | 생각할 때 지킬 원칙 모음 |
 
 ## mod
@@ -460,13 +460,12 @@ $akbun-davinciresolve-explainer 이 대본을 akbun 발표 디자인(akbun-prese
 |---|---|
 | [akbun-davinciresolve-make-subtitle](./plugins/akbun-editvideo/skills/akbun-davinciresolve-make-subtitle/) | 영상에 자막·챕터 제목을 넣거나 같은 모양의 자막을 다시 쓰고 싶을 때 |
 | [davinciresolve-youtube-shorts](./plugins/akbun-editvideo/skills/davinciresolve-youtube-shorts/) | 긴 영상에서 세로 Shorts를 뽑거나 전체를 짧은 Shorts 한 편으로 다시 엮을 때 |
-| [akbun-davinciresolve-explainer-dark-diagram](./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer-dark-diagram/) | 어두운 다이어그램 설명 영상을 만들고 내 녹음에 맞출 때 |
 | [akbun-davinciresolve-explainer](./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/) | 대본을 그림이 자막에 맞춰 튀어나오는 설명 영상으로 만들고, 색 조합·도형 스타일을 골라 쓰고 싶을 때 |
 | [akbun-davinciresolve-narration-cleanup](./plugins/akbun-editvideo/skills/akbun-davinciresolve-narration-cleanup/) | 녹음한 내레이션이나 직접 편집한 녹음 클립의 숨소리·긴 쉼을 정리할 때 |
 | [akbun-davinciresolve-publish-youtube](./plugins/akbun-editvideo/skills/akbun-davinciresolve-publish-youtube/) | 완성한 타임라인을 Resolve에서 바로 YouTube에 올릴 때 |
 | [akbun-video-postedit](./plugins/akbun-editvideo/skills/akbun-video-postedit/) | 직접 편집한 타임라인을 업로드 전에 내 편집 습관으로 검수받고 싶을 때 |
 | [akbun-edit-deck-motion](./plugins/akbun-editvideo/skills/akbun-edit-deck-motion/) | 발표 덱처럼 단계로 나뉜 장면을 움직이는 설명 영상 편집본으로 만들 때 |
-| [akbun-video-design-horong](./plugins/akbun-editvideo/skills/akbun-video-design-horong/) | 설명 영상과 쇼츠 화면을 눈이 편한 손그림 디자인 시스템 호롱으로 그리거나 검사하고 싶을 때 |
+| [akbun-video-design-horong](./plugins/akbun-editvideo/skills/akbun-video-design-horong/) | 설명 영상과 쇼츠 화면을 눈이 편한 손그림 디자인 시스템 호롱으로 그리거나 검사하고, 내 녹음에 맞추고 싶을 때 |
 | [akbun-edit-sound-design](./plugins/akbun-editvideo/skills/akbun-edit-sound-design/) | 편집한 영상에 음악 한 곡을 통째로 까는 대신 장면 감정에 맞춰 음악 조각·효과음 층을 설계하고 직접 믹스하고 싶을 때 |
 
 </details>
@@ -491,7 +490,7 @@ $akbun-davinciresolve-explainer 이 대본을 akbun 발표 디자인(akbun-prese
 
 ### akbun-contentcreator
 
-<details><summary>악분일상 영상 주제·대본·업로드 준비물(제목·블로그·쇼츠)</summary>
+<details><summary>공부 채널 영상 주제·대본·업로드 준비물(제목·블로그·쇼츠)</summary>
 
 | skill | 이럴 때 쓰세요 |
 |---|---|

@@ -6,24 +6,14 @@
 
 스킬은 이름을 직접 불러 사용할 수 있다. 예: `$akbun-davinciresolve-make-subtitle`.
 
-## 스킬 이름 변경
-
-다음 스킬은 새 호출명으로 사용한다.
-
-| 이전 이름 | 새 호출명 |
-|---|---|
-| `davinciresolve-narration-cleanup` | `$akbun-davinciresolve-narration-cleanup` |
-| `explainer-dark-diagram` | `$akbun-davinciresolve-explainer-dark-diagram` |
-
 ## 어떤 흐름을 고를까
 
 | 상황 | 시작할 스킬 | 해결하는 문제와 동작 |
 |---|---|---|
-| 어두운 다이어그램 스타일로 설명 영상을 만들고 녹음에 맞추고 싶음 | [akbun-davinciresolve-explainer-dark-diagram](../plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer-dark-diagram/SKILL.md) | 대본을 읽기 시간 기준으로 장면화하고 자막 트랙을 보며 녹음하게 한다. 녹음 후 테이크를 내용으로 장면에 배정해 장면 길이·등장 시점·자막을 실제 목소리에 맞춘다. |
 | 대본으로 그림이 자막에 맞춰 튀어나오는 설명 영상을 만들고, 색 조합·도형 스타일을 고르고 싶음 | [akbun-davinciresolve-explainer](../plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/SKILL.md) | akbun-draw-explain-sora로 장면 그림을 등장 단위 레이어로 만들고, 장면마다 Fusion 클립 하나에서 팝·자라기·페이드·펀치 인으로 움직인다. 발광·후광 없이 색 대비로 강조하고, 코드는 `cat` 프롬프트가 있는 터미널 카드로 보여 준다. 고른 팔레트의 단색 배경 위 하드 컷과 Pretendard 자막 트랙(Position Y 85)을 쓴다. |
 | 장면마다 색과 모양이 흔들리지 않는 손그림 설명 화면을 직접 그리고 싶음 | [akbun-video-design-horong](../plugins/akbun-editvideo/skills/akbun-video-design-horong/SKILL.md) | 호롱 디자인 시스템의 토큰과 규칙을 읽고, 장면 코드를 재생되는 HTML로 만든다. 색 대비와 눈부심은 스크립트가 검사한다. |
 | 발표 덱(akbun-presentation)의 단계 슬라이드를 움직이는 설명 영상으로 만들고 싶음 | [akbun-edit-deck-motion](../plugins/akbun-editvideo/skills/akbun-edit-deck-motion/SKILL.md) | 디자인 원천이 export한 렌더 폴더에 시간표만 입힌다. 같은 id 요소는 위치를 보간하고 새 요소는 교차 페이드, 슬라이드가 바뀌면 배경을 거쳐 넘어간다. edit.json·SRT·video.html·콘택트 시트를 만들고, MP4와 Resolve 내보내기는 영상 내보내기 앱이 한다. |
-| 녹음의 숨소리와 빈 시간을 덜어 내고 싶음 | [akbun-davinciresolve-narration-cleanup](../plugins/akbun-editvideo/skills/akbun-davinciresolve-narration-cleanup/SKILL.md) | 주파수 프로필로 숨소리를 찾아 지우고 긴 쉼을 줄인 장면별 음성 파일과 지운 구간 보고서를 만든다. 직접 편집한 타임라인이면 같은 판정으로 녹음·화면 녹화 클립을 잘라 새 판에 잇는다. 애매한 구간은 남긴다. |
+| 녹음의 숨소리와 빈 시간을 덜어 내고 싶음 | [akbun-davinciresolve-narration-cleanup](../plugins/akbun-editvideo/skills/akbun-davinciresolve-narration-cleanup/SKILL.md) | 주파수 프로필로 숨소리를 찾아 지우고 긴 쉼을 줄인 장면별 음성 파일과 지운 구간 보고서를 만든다. 직접 편집한 타임라인이면 같은 판정으로 녹음·화면 녹화 클립을 그 타임라인에서 자르고 고치기 전 복제본을 남긴다. 애매한 구간은 남긴다. |
 | 음악·효과음을 설계하거나 기존 편집본에서 배경음악만 조절할 때 | [akbun-edit-sound-design](../plugins/akbun-editvideo/skills/akbun-edit-sound-design/SKILL.md) | 미정인 음원 출처와 편집 도구만 묻는다. 새 믹스는 발화·화면에 맞춘 plan.json을 검사하고 역할별 스템과 마스터를 만든다. 기존 음량만 바꾸면 사본에서 요청한 역할에만 증감량을 적용하고 나머지 소리가 유지됐는지 확인한다. |
 | 한 단계만 처리하고 싶음 | 아래의 해당 작업별 스킬 | 필요한 자막·오디오·출력만 따로 요청한다. |
 
@@ -43,7 +33,7 @@
 | 필요 | 요청 예 |
 |---|---|
 | 색보정 | “이 구간만 채도를 조금 올려줘. 바꾸기 전과 후를 보여줘.” 먼저 요청하지 않은 색은 바꾸지 않는다. |
-| 편집 준비 | “이 폴더로 1920x1080 프로젝트를 만들고 메인 영상, 후시녹음, 배경음악 트랙을 나눠줘.” |
+| 편집 준비 | “이 폴더로 1920x1080 프로젝트를 만들고 메인 영상, 레코딩, 배경음악 트랙을 나눠줘.” |
 | 편집 스타일 | “목표, 막힌 점, 결과 순서로 6분 안에 엮어줘. 얼굴은 넣지 마.” |
 
 ## 그래픽, 출력
@@ -70,7 +60,7 @@
 
 ## 버전과 세부 절차
 
-이 매뉴얼은 스킬 선택을 돕는 안내서다. DaVinci Resolve 21.1 기준으로 사용하며, 특정 버전·도구·스크립트 조건, 입력 확인, 되돌리기, 검증 방법은 각 스킬의 `SKILL.md`에서 확인한다. 그래픽 제작 도구를 아직 선택하지 않았다면 기획 단계에서는 그래픽 아이디어만 정리하고, 도구를 정한 뒤 해당 제작 스킬을 사용한다.
+이 매뉴얼은 스킬 선택을 돕는 안내서다. 특정 버전·도구·스크립트 조건, 입력 확인, 되돌리기, 검증 방법은 각 스킬의 `SKILL.md`에서 확인한다. 그래픽 제작 도구를 아직 선택하지 않았다면 기획 단계에서는 그래픽 아이디어만 정리하고, 도구를 정한 뒤 해당 제작 스킬을 사용한다.
 
 ## 재사용 자막 템플릿
 
@@ -80,9 +70,7 @@
 
 Inspector에서 문구·위치·크기와 밑줄/원의 Visibility를 조절한다. 문장형 Reveal Duration은 클립 길이에 대한 비율이며 기본 0.65다. 타이핑·키워드의 글꼴은 오뮤 다예쁨체·나눔명조를 기본으로 확인하고 OFL 대안으로 나눔손글씨 펜을 안내한다. 문구 변경 뒤 강조 위치는 다시 맞춘다. Epidemic Sound 연결이 안 되면 효과음의 분·초·길이·검색어·오디오 트랙을 채팅으로 받는다.
 
-"자막 트랙", "SRT", "렌더 시 자막 굽기"를 말하면 Text+ 대신 Resolve Subtitle 트랙을 쓴다. 전사를 표준어로 다듬되 시제는 발화 그대로 두고, 자막은 한 줄(약 32자)로 최소 3초·최대 5초 표시한다. Track 스타일(Gmarket Sans Medium, 자막 중심이 하단에서 10~15% 위, 반투명 검정 배경)을 트랙 전체에 적용한다. 편집된 타임라인에 SRT를 넣으면 끝에 붙으므로 `MoveItems`로 제자리에 옮기고, 컷을 바꾸면 단어 전사를 새 컷에 다시 매핑해 SRT를 교체한다. 중첩 타임라인을 쓰면 내부 타임라인 자막은 지워 이중 burn-in을 막는다.
-
-호출명 변경: `davinciresolve-caption-template`·`akbun-davinciresolve-caption-template`·`akbun-davinciresolve-make-caption` → `akbun-davinciresolve-make-subtitle`. 여행 자막 `davinciresolve-subtitle-travelnote`와 대사 자막 `davinciresolve-subtitle-devtalk`는 이 스킬로 합쳤다. 이전 호출명 대신 새 이름을 사용한다.
+"자막 트랙", "SRT"를 말하거나 설명 영상이면 Text+ 대신 Resolve Subtitle 트랙을 쓴다. 전사를 표준어로 다듬되 시제는 발화 그대로 두고, 자막은 한 줄(약 32자)로 최소 3초·최대 5초 표시한다. Track 스타일(Pretendard, 자막 중심이 하단에서 10~15% 위, 배경 상자 없음)을 트랙 전체에 적용한다. 자막 때문에 그림을 옮기지 않는다. YouTube에는 굽지 않고 SRT를 올린다. 편집된 타임라인에 SRT를 넣으면 끝에 붙으므로 `MoveItems`로 제자리에 옮기고, 컷을 바꾸면 단어 전사를 새 컷에 다시 매핑해 SRT를 교체한다. 중첩 타임라인을 쓰면 내부 타임라인 자막은 지워 이중 burn-in을 막는다.
 
 ## 대본에서 설명 영상 만들기
 
@@ -107,19 +95,11 @@ Inspector에서 문구·위치·크기와 밑줄/원의 Visibility를 조절한�
 3. `motion.py check`로 페이지와 시간을 검사하고, `motion.py sheet`로 전환과 머무는 구간 프레임을 한 장에 모아 본다.
 4. `motion.py srt`로 자막을, `motion.py build`로 영상 앱에 넘길 편집 폴더를 만든다.
 
-## 설명 영상을 녹음에 맞추기 (dark-diagram)
+## 설명 영상을 녹음에 맞추기 (horong)
 
-[akbun-davinciresolve-explainer-dark-diagram](../plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer-dark-diagram/SKILL.md)은 장면 빌드 방식을 공통 Resolve 구현에서 가져오고 스타일과 녹음 맞춤 흐름을 정한다. 배경 `#202020`에 색으로 역할을 나눈 글자와 화살표를 기본으로 그리고, 구분·포함·색 전환이 필요한 실제 대상만 둥근 박스·영역으로 감싼다. 선 아이콘·터널·패킷을 더하고, 요소는 살짝 커지며 등장하고 장면은 천천히 확대된다. 왼쪽 위에 챕터 이름·장면 부제목·주황 결론 한 줄을 두고 화면 아래는 자막 자리로 비운다.
+[타임라인에 놓고 녹음에 맞추기](../plugins/akbun-editvideo/skills/akbun-video-design-horong/references/timeline.md)가 순서와 기준이다. 대사마다 조각 영상을 놓은 타임라인을 받고, A1 `레코딩` 트랙에 녹음한다. 대본과 다르게 말해도 된다. AI는 고치기 전 복제본을 하나 남기고 그 타임라인에서 소리, 화면, 자막 순서로 맞춘다.
 
-예: `$akbun-davinciresolve-explainer-dark-diagram 이 주제로 대본과 장면을 만들고, 내가 녹음하면 녹음에 맞춰 다시 그려줘.`
-
-1. 대본(md·srt)과 장면을 만든다. 장면 길이는 초당 5.0음절에 15% 여유다.
-2. 자막 트랙 `대본`을 먼저 넣고 장면을 배치한다. 자막 글꼴·위치는 Inspector → Track 탭에서 Gmarket Sans Medium 28, Position Y 110으로 바꾼다.
-3. 사용자가 A1에 녹음한다. 대본과 다르게 말해도 된다.
-4. 녹음 원본 타임라인을 보존하고, 임시 타임라인에서 음성 인식을 돌려 테이크를 내용으로 장면에 배정한다. 실제 사례·특정 조직을 가리키는 문장은 기본으로 빼고 보고한다. 녹음에서 말하지 않은 장면은 빼는 쪽을 기본으로 제안한다.
-5. [akbun-davinciresolve-narration-cleanup](../plugins/akbun-editvideo/skills/akbun-davinciresolve-narration-cleanup/SKILL.md)으로 장면별 음성을 만들고, 장면 길이·등장 시점·자막을 실제 목소리에 맞춰 타임라인을 다시 만든다.
-6. 장면을 모두 만든 뒤 효과음과 챕터 마커를 넣는다. 장면 메모를 제외하고 영상 끝까지 각 챕터의 길이를 확인한다.
-7. 첫 렌더 전에 자막을 화면에 구울지 파일로 올릴지 정한다. 업로드를 요청한 경우에만 [YouTube 게시 절차](../plugins/akbun-editvideo/skills/akbun-davinciresolve-publish-youtube/SKILL.md)를 따른다.
+예: `$akbun-video-design-horong 타임라인에 녹음했어. 내 말에 맞춰 화면과 자막을 다시 맞춰줘.`
 
 ## 녹음 숨소리·쉼 정리
 
@@ -127,4 +107,4 @@ Inspector에서 문구·위치·크기와 밑줄/원의 Visibility를 조절한�
 
 예: `$akbun-davinciresolve-narration-cleanup 02:25:02~02:25:10이 숨소리야. 이 주파수로 녹음 전체 숨소리를 지우고 긴 쉼도 줄여줘.`
 
-장면별 녹음은 정리한 wav와 구간 보고서를 만든다. 목소리가 든 화면 녹화는 타임라인 사본에서 컷 양쪽을 듣고 잘린 첫 음절과 어미를 복원한다. 자동 후보와 실제 처리 건수를 구분하고, 확정한 구간으로 영상·음성·자막을 맞춘다. 필러는 사용자가 선택한 것만 지운다. 정리한 음성을 쓸 때는 같은 원음이 겹쳐 재생되지 않게 한다.
+장면별 녹음은 정리한 wav와 구간 보고서를 만든다. 목소리가 든 화면 녹화는 고치기 전 복제본을 남긴 뒤 컷 양쪽을 듣고 잘린 첫 음절과 어미를 복원한다. 자동 후보와 실제 처리 건수를 구분하고, 확정한 구간으로 영상·음성·자막을 맞춘다. 필러는 사용자가 선택한 것만 지운다. 정리한 음성을 쓸 때는 같은 원음이 겹쳐 재생되지 않게 한다.

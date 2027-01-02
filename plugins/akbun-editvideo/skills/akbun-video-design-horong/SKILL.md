@@ -1,6 +1,6 @@
 ---
 name: akbun-video-design-horong
-description: "akbun 설명 영상의 디자인 시스템 호롱(Horong). 어둡지만 눈부시지 않은 바탕, 종이색 대상, 금색·청록·산호 세 가지 뜻 색, 손으로 그은 선과 글자, 등장 움직임을 토큰(JSON)과 규칙(JSONL)으로 정한다. 설명 영상이나 쇼츠의 화면을 새로 그리거나, 호롱 디자인·호롱 팔레트로 만들어 달라고 하거나, 만든 화면이 이 디자인에 맞는지 검사할 때 쓴다. 사용자가 직접 호출할 때만 실행한다."
+description: "akbun 설명 영상의 디자인 시스템 호롱(Horong). 어둡지만 눈부시지 않은 바탕, 종이색 대상, 금색·청록·산호 세 가지 뜻 색, 손으로 그은 선과 글자, 등장 움직임을 토큰(JSON)과 규칙(JSONL)으로 정한다. 설명 영상이나 쇼츠의 화면을 새로 그리거나, 호롱 디자인·호롱 팔레트로 만들어 달라고 하거나, 만든 화면이 이 디자인에 맞는지 검사하거나, 호롱 장면을 Resolve 타임라인에 놓고 사용자의 녹음에 맞출 때 쓴다. 사용자가 직접 호출할 때만 실행한다."
 disable-model-invocation: true
 ---
 
@@ -15,7 +15,7 @@ disable-model-invocation: true
 | [scripts/parts.js](scripts/parts.js) | 그리기 부품: 선, 사각형, 글자, 화살표, 카드, 입체 상자, 등장 |
 | [references/example.js](references/example.js) | 부품으로 그린 예시 장면 |
 
-세로 영상에서 글자를 둘 자리는 `akbun-youtube`의 `akbun-youtube-shorts-guideline`이 정한다. 타임라인 편집과 자막은 다른 영상 skill이 맡는다. 어두운 상자 다이어그램은 `akbun-davinciresolve-explainer-dark-diagram`, 발표 덱은 `akbun-presentation`의 디자인을 쓴다.
+세로 영상에서 글자를 둘 자리는 `akbun-youtube`의 `akbun-youtube-shorts-guideline`이 정한다. Resolve 타임라인에 놓고 녹음에 맞추는 순서는 [references/timeline.md](references/timeline.md)에 있다. 발표 덱은 `akbun-presentation`의 디자인을 쓴다.
 
 ## 만들 때
 

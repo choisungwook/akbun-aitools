@@ -1,6 +1,6 @@
 {
   "name": "akbun-editvideo",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "description": "Video editing skills for DaVinci Resolve — explainer scenes and deck motion, subtitles and chapter markers, narration cleanup and vertical YouTube Shorts",
   "author": {
     "name": "akbun",
@@ -25,7 +25,7 @@
   "interface": {
     "displayName": "akbun Edit Video",
     "shortDescription": "DaVinci Resolve explainer scenes, subtitles, and Shorts",
-    "longDescription": "DaVinci Resolve editing skills. akbun-davinciresolve-make-subtitle adds Korean subtitles and chapter markers, defaults to Akbun Cinema on an upper video track, and switches to typewriter/keyword templates or a Resolve subtitle track with burn-in when requested. YouTube Shorts are cut out of the selected timeline as candidates or re-edited into one summary, at portrait 2160×3840, keeping the whole wide picture between black bars unless filling the screen is requested. Candidates preserve audio layout and processing and carry 15-second handles. If the source is too short for a 60-second short plus handles, ask which constraint to adjust before creating timelines. For document-driven explainer videos, akbun-davinciresolve-explainer builds editable Fusion title scenes from text, PPTX or images, exposes text, visibility, timing and position in the Edit Inspector, and delivers narration, an editing guide and review stills.",
+    "longDescription": "DaVinci Resolve editing skills. akbun-davinciresolve-make-subtitle adds Korean subtitles and chapter markers, defaults to Akbun Cinema on an upper video track, and switches to typewriter/keyword templates or a Resolve subtitle track from SRT, burned in only when requested. YouTube Shorts are cut out of the selected timeline as candidates or re-edited into one summary, at portrait 2160×3840, keeping the whole wide picture between black bars unless filling the screen is requested. Candidates preserve audio layout and processing and carry 15-second handles. If the source is too short for a 60-second short plus handles, ask which constraint to adjust before creating timelines. For document-driven explainer videos, akbun-davinciresolve-explainer builds editable Fusion title scenes from text, PPTX or images, exposes text, visibility, timing and position in the Edit Inspector, and delivers narration, an editing guide and review stills.",
     "developerName": "akbun",
     "category": "Productivity",
     "capabilities": [
@@ -42,9 +42,9 @@
       "선택 타임라인을 복제해 세로 Shorts 후보를 만들고, 구간별 훅·15초 핸들·마커를 설정해줘. 가로 화면은 자르지 말고 위아래에 띠를 둬 (davinciresolve-youtube-shorts)",
       "참고 영상처럼 손글씨 타이핑 자막과 노란 키워드 템플릿을 만들고, 선택형 빨간 밑줄·원을 넣어줘 (akbun-davinciresolve-make-subtitle)",
       "별도 스타일 지정이 없으면 하단 중앙의 정적인 영화식 기본 자막을 만들어줘 (akbun-davinciresolve-make-subtitle)",
-      "어두운 다이어그램 스타일로 설명 영상을 만들고, 내가 녹음하면 실제 목소리에 맞춰 장면을 다시 맞춰줘 (akbun-davinciresolve-explainer-dark-diagram)",
+      "타임라인에 내가 녹음했어. 내 목소리에 맞춰 호롱 장면을 다시 맞춰줘 (akbun-video-design-horong)",
       "02:25:02~02:25:10이 숨소리야. 이 주파수 패턴으로 녹음 전체 숨소리를 지우고 긴 쉼을 줄여줘 (akbun-davinciresolve-narration-cleanup)",
-      "내가 편집한 타임라인 녹음 클립의 숨소리와 긴 쉼을 잘라 새 판으로 만들어줘 (akbun-davinciresolve-narration-cleanup)",
+      "내가 편집한 타임라인 녹음 클립의 숨소리와 긴 쉼을 잘라줘. 고치기 전 타임라인은 하나 남겨줘 (akbun-davinciresolve-narration-cleanup)",
       "이 타임라인을 비공개로 YouTube에 올려줘. 설명에는 마커로 목차를 넣어 (akbun-davinciresolve-publish-youtube)",
       "업로드 전에 이 타임라인을 내 편집 습관으로 검수해줘. 고치지 말고 표로만 (akbun-video-postedit)",
       "이 영상 사운드 디자인 계획을 세우고 같은 조의 음악·패드·라이저·히트로 직접 편집해 Resolve 트랙에 올려줘 (akbun-edit-sound-design)"

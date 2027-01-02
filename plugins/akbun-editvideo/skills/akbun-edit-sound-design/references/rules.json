@@ -6,6 +6,7 @@
   "roles": {
     "score":    {"peak_db": [-12, -6],  "key": "match", "required_key": true, "use": "이야기의 뼈대. 곡 전체가 아니라 필요한 구간만 잘라 잇는다"},
     "pad":      {"peak_db": [-20, -15], "key": "match", "required_key": true, "use": "장면 밑에 깔린 감정(경이, 긴장). 그림과 이야기를 덮지 않는다. 여러 개 겹쳐도 된다"},
+    "bed":      {"peak_db": [-42, -36], "key": "match_if_tonal", "use": "말이 계속 이어지는 설명 영상 밑의 배경음악. 업로드하면 편집할 때보다 크게 들리므로 들릴 듯 말 듯하게 둔다"},
     "riser":    {"peak_db": [-14, -6],  "key": "match_if_tonal", "use": "다음 순간으로 끌어올림. 아무 소리도 페이드 인으로 라이저가 된다. 정점을 컷에 맞춘다"},
     "hit":      {"peak_db": [-10, -3],  "key": "match_if_tonal", "use": "긴장의 정점, 장면 전환. 라이저 정점 컷 프레임에 시작"},
     "boom":     {"peak_db": [-10, -3],  "key": "any", "use": "저음 충격. 음정이 거의 없어 어느 조에도 붙고, 겹치면 더 울린다"},

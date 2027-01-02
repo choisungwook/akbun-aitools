@@ -1,6 +1,6 @@
 ---
 name: akbun-contentcreator-topic-finder
-description: 유튜브 채널 악분일상의 영상 주제를 찾는 skill. 공식 문서 변경·보안 뉴스·티스토리 블로그 인기 글을 훑어 "문제 하나, 실험 하나"로 풀 수 있는 영상 후보 5개를 뽑는다. 후보마다 시청자 질문, 예상, 실험 설계, 필요한 환경, 연결할 블로그 글을 적는다. "영상 주제 찾아줘", "다음 영상 뭐 만들까", "후보 5개" 요청에 사용한다. 사용자가 직접 호출할 때만 실행한다.
+description: 얼굴 없는 공부 채널의 영상 주제를 찾는 skill. 공식 문서 변경·보안 뉴스·티스토리 블로그 인기 글을 훑어 "문제 하나, 실험 하나"로 풀 수 있는 영상 후보 5개를 뽑는다. 후보마다 시청자 질문, 예상, 실험 설계, 필요한 환경, 연결할 블로그 글을 적는다. "영상 주제 찾아줘", "다음 영상 뭐 만들까", "후보 5개" 요청에 사용한다. 사용자가 직접 호출할 때만 실행한다.
 disable-model-invocation: true
 ---
 
@@ -14,11 +14,9 @@ disable-model-invocation: true
 
 ```yaml
 channel:
-  name: 악분일상
-  blog: https://malwareanalysis.tistory.com/
   faceless: true                       # 리뷰·브이로그·출연형 후보는 내지 않는다
   strength: 공식 문서와 직접 실험으로 확인하는 것
-  axes:                                 # 코칭 문서의 콘텐츠 축. 후보 5개 배분은 검색형 2, 운영 판단 2, AI 공부법 1
+  axes:                                 # 콘텐츠 축. 후보 5개 배분은 검색형 2, 운영 판단 2, AI 공부법 1
     검색형_문제_해결: Pod GPU 인식, RDS PITR, Argo CD 배포 전·후, Kubernetes probe 류
     운영_판단_오해_검증: VPN 접근 범위, Scale out 한계, AI Gateway 토큰 집계 차이 류
     AI로_공부한_과정: AI에 질문 → 공식 문서 검증 → 작은 실험 → 블로그 정리
@@ -40,9 +38,15 @@ channel:
 
 ```yaml
 inputs:
+  - id: blog_url
+    description: 글 목록을 볼 블로그 주소
+    when_missing: 한 번 묻는다. 답이 없으면 블로그를 "확인 못 함"으로 적는다
+  - id: channel_url
+    description: 영상 목록을 볼 채널 주소
+    when_missing: 한 번 묻는다. 답이 없으면 채널을 "확인 못 함"으로 적는다
   - id: scope
     description: 이번에 다룰 기술 범위(예. EKS, AWS 네트워크, LLM 운영)
-    when_missing: 블로그 최근 글의 범위를 쓴다
+    when_missing: blog_url의 최근 글 범위를 쓴다. 볼 수 없으면 범위를 묻는다
   - id: sources
     description: 훑을 소스. 공식 문서 변경 로그·릴리스 노트, 보안 뉴스·CVE 공지, 블로그 인기 글
     when_missing: 세 종류 모두 훑는다. 접근할 수 없는 소스는 "확인 못 함"으로 적는다
@@ -54,7 +58,7 @@ inputs:
     when_missing: 후보마다 필요한 환경을 적고 사용자가 거른다
   - id: recent_videos
     description: 최근 올린 영상 제목
-    when_missing: 채널 공개 목록을 본다
+    when_missing: channel_url의 공개 목록을 본다. 볼 수 없으면 "확인 못 함"으로 적는다
 ```
 
 ## 단계

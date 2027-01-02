@@ -59,14 +59,14 @@ if not codec or not project.SetCurrentRenderFormatAndCodec("mp4", codec):
   raise RuntimeError(f"mp4 H.264 형식 설정 실패: {codecs}")
 span = None  # 타임라인 전체. 쇼츠처럼 일부만 올리면 (MarkIn, MarkOut) 절대 프레임, 끝 포함
 settings = {"SelectAllFrames": span is None, "TargetDir": render_dir, "CustomName": timeline.GetName(),
-            "ExportVideo": True, "ExportAudio": True}
+            "ExportVideo": True, "ExportAudio": True, "ExportSubtitle": False}
 if span:
   settings.update(MarkIn=span[0], MarkOut=span[1])
 if not project.SetRenderSettings(settings):
   raise RuntimeError("렌더 설정 확인 필요")
 ```
 
-`render_dir`은 출력 폴더의 절대 경로다. Text+ 자막은 영상에 포함된다. Subtitle 트랙을 구울 때만 [자막 트랙 모드](../akbun-davinciresolve-make-subtitle/SKILL.md#자막-트랙-모드)를 적용한다.
+`render_dir`은 출력 폴더의 절대 경로다. Text+ 자막은 영상에 포함된다. Subtitle 트랙은 굽지 않는다. 켜져 있던 트랙 번호를 기록하고 `SetTrackEnable("subtitle", 번호, False)`로 끈 뒤 렌더하고, 렌더가 끝나거나 중단되면 다시 켠다. 사용자가 굽기를 요청했을 때만 트랙을 켜 둔 채 [자막 트랙 모드](../akbun-davinciresolve-make-subtitle/SKILL.md#자막-트랙-모드)의 렌더 설정을 적용한다.
 
 출력 경로에 기존 파일이 있으면 새 경로를 잡는다. 아래 함수와 값을 같은 호출에서 쓸 수 없으면 함수는 다시 정의하고 기준값은 `upload.md`에서 그대로 읽는다. 큐에 추가한 뒤 기준값을 다시 만들지 않는다.
 
@@ -152,6 +152,7 @@ if not project.StartRendering([job_id]):
 
 ## 알아 둘 동작
 
+- 자막을 굽지 않은 영상은 SRT를 따로 올려야 자막이 보인다. 업로드가 끝나면 Studio의 해당 영상 자막 화면에서 SRT를 올리고, 접근할 수 없으면 SRT 경로와 함께 자막이 아직 없다고 보고한다.
 - `upload.md`에 타임라인, 렌더 작업 ID, 확인 근거, 영상 ID와 시청·Studio 링크를 기록한다. [Studio 메타데이터](../../../akbun-youtube/skills/akbun-youtube-set-video-metadata/SKILL.md) 작업이 요청됐으면 이 ID를 넘긴다. Studio 접근 오류가 나도 재업로드하지 않는다. 업로드 직후에는 영상 처리가 끝나지 않아 쇼츠 표시와 관련 동영상 칸이 없거나 썸네일이 저장되지 않을 수 있다. 처리가 끝난 뒤 설정하고 새로 고쳐 확인한다.
 - 화면이 잠겨도 이미 시작한 작업은 API와 해당 렌더 기록으로 추적한다. UI 조작이 남았을 때만 잠금 해제를 요청하고, 이어서 작업할 창과 대상을 다시 확인한다.
 
