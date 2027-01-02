@@ -2,6 +2,10 @@
 
 One line per change: what changed, why, and what was rejected or left unverified. Behavior details live in each `SKILL.md`, not here. Entries up to 2026-12-23 were condensed on that day; the full text is in git (`git show 2c89c78:knowledges/log.md`).
 
+## 2027-01-02
+
+* **Created**: `akbun-youtube-shorts-guideline` in [akbun-youtube](plugins/akbun-youtube.md) 1.0.7: Shorts layout in `layout.json`, rules in `rules.jsonl`. Overlay positions were measured on one phone; Google's vertical ad safe zone is kept beside them as the stricter official range. Editing in Resolve stays in davinciresolve-youtube-shorts ([akbun-editvideo](plugins/akbun-editvideo.md)), whose title and caption positions now point to this layout instead of the black bars. The script structure stays in akbun-contentcreator-publish-kit. The skill omits `disable-model-invocation` because other skills follow it. Rejected: a checking script, because the AI can build the overlay from the JSON. 결정 없음: 새 skill 추가라 되돌리기 쉬움.
+
 ## 2026-12-31
 
 * **Created**: `akbun-draw-stickman` in [akbun-draw](plugins/akbun-draw.md) 1.2.5: stick figures, short bubbles and a big title for thumbnails and covers, drawn as SVG from a spec. Rejected: an image-model prompt skill, because short Korean text and equal line width must come out the same every time, and a new text-width or PNG helper, because akbun-draw-codeblock already has both. It does not copy akbun-draw-chalkboard: [0008](decisions/0008-explainer-svg-reduced-to-chalkboard.md) covers explainer pictures whose SVG the model writes, while here the script draws from a spec, like akbun-draw-codeblock. 결정 없음: 새 skill 추가라 되돌리기 쉬움.

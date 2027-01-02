@@ -4,7 +4,7 @@ title: akbun-youtube
 description: "YouTube skills written as YAML for people and AI — a channel settings sheet that follows official YouTube documentation, Codex computer-use skills that set an uploaded video's metadata and register AI-translated titles and descriptions (English, Japanese, French, Simplified Chinese), analysis of your own videos' metrics and style, and a storyboard (editable pptx) and script from an idea or quote"
 resource: ../../plugins/akbun-youtube/
 tags: [plugin]
-generated: { by: claude-code, at: 2026-12-23T00:00:00Z }
+generated: { by: claude-code, at: 2027-01-02T00:00:00Z }
 stale_after: 2027-02-13T00:00:00Z
 sources:
   - id: manifest
@@ -33,6 +33,7 @@ YouTube skills written as YAML for people and AI — a channel settings sheet th
 - Three manifests (`.claude-plugin`, `.codex-plugin`, `.antigravity-plugin`), same `version`. Rules: [plugin-versioning](../policies/plugin-versioning.md)
 - Skill list and when to use each: README `## plugin 목록` → `### akbun-youtube` table (source of truth)[^readme]
 - [Video metadata](../../plugins/akbun-youtube/skills/akbun-youtube-set-video-metadata/SKILL.md) uses Chrome CDP or Codex computer use. Check the channel and video ID from the upload record, preserve visibility and verify only requested edits. Monetization requires an explicit request for that video. The description template accepts omitted equipment, and translations preserve the sections present in the original.
+- [Shorts guideline](../../plugins/akbun-youtube/skills/akbun-youtube-shorts-guideline/SKILL.md) is the source for Shorts layout values and rules. Change the JSON files, not the prose.
 
 ## akbun-youtube-storyboard-dami design
 

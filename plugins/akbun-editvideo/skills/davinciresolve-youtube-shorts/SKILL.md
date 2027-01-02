@@ -17,11 +17,11 @@ Both share [Framing](#framing) and [Render and upload](#render-and-upload). A Sh
 
 ## Framing
 
-- Default: fit the whole wide picture to the width and leave black bars above and below. Set `timelineInputResMismatchBehavior` to `"scaleToFit"`. Put the title in the upper bar and the caption in the lower one, clear of the picture and of the Shorts buttons on the right and bottom edges.
+- Default: fit the whole wide picture to the width and leave black bars above and below. Set `timelineInputResMismatchBehavior` to `"scaleToFit"`. Place the picture, title and caption by [layout.json](../../../akbun-youtube/skills/akbun-youtube-shorts-guideline/references/layout.json) of `akbun-youtube-shorts-guideline`, which owns the areas the phone covers. The title goes above the picture and the caption below it, inside `content`; its `black_bars` stay empty. If that plugin is not installed, say so and check the areas with the user.
 - Fill the screen only when the user asks for it: `"scaleToCrop"`, then Smart Reframe on the video clips in the Short. Check each call result and wait until it finishes. A successful call is not proof that framing is acceptable; inspect frames for clipped or misplaced subjects.
 - Photos stay still. Do not add zoom, pan or other effects the user did not ask for.
-- Captions follow the wording and timing rules of [akbun-davinciresolve-make-subtitle](../akbun-davinciresolve-make-subtitle/SKILL.md). The title in the upper bar may state the hook or the point and may stay for the whole Short; it is not a question.
-- A duplicated timeline may already carry subtitles. Move those into the lower bar instead of adding a second set.
+- Captions follow the wording and timing rules of [akbun-davinciresolve-make-subtitle](../akbun-davinciresolve-make-subtitle/SKILL.md). The title above the picture may state the hook or the point and may stay for the whole Short; it is not a question.
+- A duplicated timeline may already carry subtitles. Move those to the `caption` position instead of adding a second set.
 
 ## Candidates
 
