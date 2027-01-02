@@ -255,6 +255,17 @@ explainer 스킬들과 [공통 Resolve 구현](../plugins/akbun-editvideo/skills
 | 코드 카드 | 터미널 창 모양 레이어. 첫 줄은 `$ cat <파일 이름>`, 그 아래는 실제 파일에서 뽑은 줄만 쓰고 건너뛴 자리는 `...`로 표시한다. 코드 글자는 D2Coding 29px(기본 24px의 1.2배). |
 | 펀치 인 | 장면의 핵심 순간에 강조 대상 중심으로 화면 전체를 0.2초 만에 1.3~1.8배 확대하는 움직임. 장면당 한 번까지이고, 확대한 대상이 자막 자리(y 860)를 덮지 않는 배율까지만 쓴다. |
 
+## 호롱 디자인 시스템(akbun-video-design-horong)
+
+[akbun-video-design-horong](../plugins/akbun-editvideo/skills/akbun-video-design-horong/SKILL.md)에서 사용하는 용어다.
+
+| 용어 | 뜻 |
+|---|---|
+| 호롱(Horong) | 설명 영상 화면의 디자인 시스템 이름. 어둡지만 눈부시지 않은 바탕과 손으로 그은 선을 쓴다. |
+| 토큰 | `references/tokens.json`의 값 하나. 색, 글꼴, 선, 시간에 이름을 붙여 장면 코드가 값 대신 이름을 쓰게 한다. |
+| 뜻 색 | GOLD(저장한 것), TEAL(새로 나온 것), CORAL(틀림·낭비). 영상 끝까지 뜻을 바꾸지 않는다. |
+| 눈부심 상한 | 배경 위의 밝은 면과 글자가 넘지 말아야 할 대비. 대비 하한과 함께 `horong.py check`가 검사한다. |
+
 ## 덱 움직임(akbun-edit-deck-motion)
 
 [akbun-edit-deck-motion](../plugins/akbun-editvideo/skills/akbun-edit-deck-motion/SKILL.md)에서 사용하는 용어다.

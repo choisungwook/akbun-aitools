@@ -283,9 +283,9 @@ CLAUDE_CONFIG_DIR="$CLAUDE_DIR" claude plugin uninstall akbun-session-meter@akbu
 
 ### akbun-editvideo 예시
 
-<a href="./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/SKILL.md"><img src="./imgs/akbun-davinciresolve-explainer.gif" width="33.33%" align="top" alt="akbun-davinciresolve-explainer"></a><a href="./plugins/akbun-editvideo/skills/akbun-edit-deck-motion/SKILL.md"><img src="./imgs/akbun-edit-deck-motion.gif" width="33.33%" align="top" alt="akbun-edit-deck-motion"></a>
+<a href="./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/SKILL.md"><img src="./imgs/akbun-davinciresolve-explainer.gif" width="33.33%" align="top" alt="akbun-davinciresolve-explainer"></a><a href="./plugins/akbun-editvideo/skills/akbun-edit-deck-motion/SKILL.md"><img src="./imgs/akbun-edit-deck-motion.gif" width="33.33%" align="top" alt="akbun-edit-deck-motion"></a><a href="./plugins/akbun-editvideo/skills/akbun-video-design-horong/SKILL.md"><img src="./imgs/akbun-video-design-horong.png" width="33.33%" align="top" alt="akbun-video-design-horong"></a>
 
-<sub><a href="./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/SKILL.md"><code>akbun-davinciresolve-explainer</code></a> · <a href="./plugins/akbun-editvideo/skills/akbun-edit-deck-motion/SKILL.md"><code>akbun-edit-deck-motion</code></a></sub>
+<sub><a href="./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/SKILL.md"><code>akbun-davinciresolve-explainer</code></a> · <a href="./plugins/akbun-editvideo/skills/akbun-edit-deck-motion/SKILL.md"><code>akbun-edit-deck-motion</code></a> · <a href="./plugins/akbun-editvideo/skills/akbun-video-design-horong/SKILL.md"><code>akbun-video-design-horong</code></a></sub>
 
 ### explainer 색 조합과 외부 디자인
 
@@ -466,6 +466,7 @@ $akbun-davinciresolve-explainer 이 대본을 akbun 발표 디자인(akbun-prese
 | [akbun-davinciresolve-publish-youtube](./plugins/akbun-editvideo/skills/akbun-davinciresolve-publish-youtube/) | 완성한 타임라인을 Resolve에서 바로 YouTube에 올릴 때 |
 | [akbun-video-postedit](./plugins/akbun-editvideo/skills/akbun-video-postedit/) | 직접 편집한 타임라인을 업로드 전에 내 편집 습관으로 검수받고 싶을 때 |
 | [akbun-edit-deck-motion](./plugins/akbun-editvideo/skills/akbun-edit-deck-motion/) | 발표 덱처럼 단계로 나뉜 장면을 움직이는 설명 영상 편집본으로 만들 때 |
+| [akbun-video-design-horong](./plugins/akbun-editvideo/skills/akbun-video-design-horong/) | 설명 영상과 쇼츠 화면을 눈이 편한 손그림 디자인 시스템 호롱으로 그리거나 검사하고 싶을 때 |
 | [akbun-edit-sound-design](./plugins/akbun-editvideo/skills/akbun-edit-sound-design/) | 편집한 영상에 음악 한 곡을 통째로 까는 대신 장면 감정에 맞춰 음악 조각·효과음 층을 설계하고 직접 믹스하고 싶을 때 |
 
 </details>
