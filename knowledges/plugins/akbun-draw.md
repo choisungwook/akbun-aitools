@@ -4,7 +4,7 @@ title: akbun-draw
 description: "Image drawing skills by akbun — image-generation prompts and editable SVGs in fixed akbun styles"
 resource: ../../plugins/akbun-draw/
 tags: [plugin]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T00:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2027-01-02T00:00:00Z }
 stale_after: 2027-02-13T00:00:00Z
 sources:
   - id: manifest
@@ -22,8 +22,8 @@ Image drawing skills by akbun — image-generation prompts and editable SVGs in 
 ## Where
 
 - Skills: [plugins/akbun-draw/skills/](../../plugins/akbun-draw/skills/)
-- Agent: [akbun-draw-review-loupe](../../plugins/akbun-draw/agents/akbun-draw-review-loupe.md) judges composition of result images against `akbun-draw-template-cartoon/references/composition.jsonl`
-- Camera: [akbun-draw-camera](../../plugins/akbun-draw/skills/akbun-draw-camera/SKILL.md) owns camera values in `references/cameras.jsonl`; cartoon, maru, comedy, dotori, wash and crumb load them through `scripts/camera_prompt.py`. `plain_ground` marks the values that never ask for a horizon or a place; the single-image styles without a background (dotori, wash, crumb) accept only those, and each maru shot lists the cameras it fits (`shots.jsonl` `cameras`)
+- Agent: [akbun-draw-review-loupe](../../plugins/akbun-draw/agents/akbun-draw-review-loupe.md) judges composition of result images against `akbun-draw-template-cartoon-maru/references/composition.jsonl`, which single-image styles (dotori, wash) also read through maru's `scripts/prompt_parts.py`
+- Camera: [akbun-draw-camera](../../plugins/akbun-draw/skills/akbun-draw-camera/SKILL.md) owns camera values in `references/cameras.jsonl`; maru, dotori, wash and crumb load them through `scripts/camera_prompt.py`. `plain_ground` marks the values that never ask for a horizon or a place; the single-image styles without a background (dotori, wash, crumb) accept only those, and each maru shot lists the cameras it fits (`shots.jsonl` `cameras`)
 - `akbun-draw-code-nari` owns the Fusion window-card builder `scripts/resolve_cards.py` and `references/fusion-cards.md`, moved from the deleted page-tour skill
 - Three manifests (`.claude-plugin`, `.codex-plugin`, `.antigravity-plugin`), same `version`. Rules: [plugin-versioning](../policies/plugin-versioning.md)
 - Skill list and when to use each: README `## plugin 목록` → `### akbun-draw` table (source of truth)[^readme]

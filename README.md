@@ -112,7 +112,7 @@ HOME="$AGY_HOME" agy plugin list --json
 | [akbun-pulse](#akbun-pulse) | GitHub·Readwise 하루·기간 요약 |
 | [akbun-editvideo](#akbun-editvideo) | DaVinci Resolve 영상 편집 |
 | [akbun-youtube](#akbun-youtube) | 채널·영상 설정과 분석, 스토리보드 |
-| [akbun-contentcreator](#akbun-contentcreator) | 공부 채널 영상 주제·대본·업로드 준비물(제목·블로그·쇼츠) |
+| [akbun-contentcreator](#akbun-contentcreator) | 공부 채널 영상 업로드 준비물(제목·블로그·쇼츠) |
 | [akbun-thinking](#akbun-thinking) | 생각할 때 지킬 원칙 모음 |
 
 ## mod
@@ -209,83 +209,91 @@ CLAUDE_CONFIG_DIR="$CLAUDE_DIR" claude plugin uninstall akbun-session-meter@akbu
 
 ## plugin 예시
 
-그림을 누르면 그 skill 문서로 이동합니다.
+칸마다 위에 skill 이름, 바로 아래에 그 skill의 그림이 있고 이름순입니다. 이름이나 그림을 누르면 그 skill 문서로 이동합니다.
 
 ### akbun-draw 예시
 
-<a href="./plugins/akbun-draw/skills/akbun-draw-motion-doodle/SKILL.md"><img src="./imgs/akbun-draw-motion-doodle.png" width="33.33%" align="top" alt="akbun-draw-motion-doodle"></a><a href="./plugins/akbun-draw/skills/akbun-draw-code-window-lilac/SKILL.md"><img src="./imgs/akbun-draw-code-window-lilac.jpg" width="33.33%" align="top" alt="akbun-draw-code-window-lilac"></a><a href="./plugins/akbun-draw/skills/akbun-draw-code-nari/SKILL.md"><img src="./imgs/akbun-draw-code-nari.jpg" width="33.33%" align="top" alt="akbun-draw-code-nari"></a>
-
-<sub><a href="./plugins/akbun-draw/skills/akbun-draw-motion-doodle/SKILL.md"><code>akbun-draw-motion-doodle</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-code-window-lilac/SKILL.md"><code>akbun-draw-code-window-lilac</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-code-nari/SKILL.md"><code>akbun-draw-code-nari</code></a></sub>
-
-<a href="./plugins/akbun-draw/skills/akbun-draw-raon/SKILL.md"><img src="./imgs/akbun-draw-raon.jpg" width="33.33%" align="top" alt="akbun-draw-raon"></a><a href="./plugins/akbun-draw/skills/akbun-mascot-whale/SKILL.md"><img src="./imgs/akbun-mascot-whale.png" width="33.33%" align="top" alt="akbun-mascot-whale"></a><a href="./plugins/akbun-draw/skills/akbun-draw-explain-sora/SKILL.md"><img src="./imgs/akbun-draw-explain-sora.jpg" width="33.33%" align="top" alt="akbun-draw-explain-sora"></a>
-
-<sub><a href="./plugins/akbun-draw/skills/akbun-draw-raon/SKILL.md"><code>akbun-draw-raon</code></a> · <a href="./plugins/akbun-draw/skills/akbun-mascot-whale/SKILL.md"><code>akbun-mascot-whale</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-explain-sora/SKILL.md"><code>akbun-draw-explain-sora</code></a></sub>
-
-<a href="./plugins/akbun-draw/skills/akbun-draw-animation-dami/SKILL.md"><img src="./imgs/akbun-draw-animation-dami.jpg" width="33.33%" align="top" alt="akbun-draw-animation-dami"></a><a href="./plugins/akbun-draw/skills/akbun-draw-thumbnail-retro/SKILL.md"><img src="./imgs/akbun-draw-thumbnail-retro.jpg" width="33.33%" align="top" alt="akbun-draw-thumbnail-retro"></a><a href="./plugins/akbun-draw/skills/akbun-draw-thumbnail-doodle/SKILL.md"><img src="./imgs/akbun-draw-thumbnail-doodle.jpg" width="33.33%" align="top" alt="akbun-draw-thumbnail-doodle"></a>
-
-<sub><a href="./plugins/akbun-draw/skills/akbun-draw-animation-dami/SKILL.md"><code>akbun-draw-animation-dami</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-thumbnail-retro/SKILL.md"><code>akbun-draw-thumbnail-retro</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-thumbnail-doodle/SKILL.md"><code>akbun-draw-thumbnail-doodle</code></a></sub>
-
-<a href="./plugins/akbun-draw/skills/akbun-draw-chalkboard/SKILL.md"><img src="./imgs/akbun-draw-chalkboard.png" width="33.33%" align="top" alt="akbun-draw-chalkboard"></a><a href="./plugins/akbun-draw/skills/akbun-draw-bori/SKILL.md"><img src="./imgs/akbun-draw-bori.jpg" width="33.33%" align="top" alt="akbun-draw-bori"></a><a href="./plugins/akbun-draw/skills/akbun-draw-moss/SKILL.md"><img src="./imgs/akbun-draw-moss/toaster-morning.jpg" width="33.33%" align="top" alt="akbun-draw-moss toaster-morning"></a>
-
-<sub><a href="./plugins/akbun-draw/skills/akbun-draw-chalkboard/SKILL.md"><code>akbun-draw-chalkboard</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-bori/SKILL.md"><code>akbun-draw-bori</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-moss/SKILL.md"><code>akbun-draw-moss</code></a></sub>
-
-<a href="./plugins/akbun-draw/skills/akbun-draw-moss/SKILL.md"><img src="./imgs/akbun-draw-moss/dumpling-carry.jpg" width="33.33%" align="top" alt="akbun-draw-moss dumpling-carry"></a><a href="./plugins/akbun-draw/skills/akbun-draw-moss/SKILL.md"><img src="./imgs/akbun-draw-moss/rain-umbrella.jpg" width="33.33%" align="top" alt="akbun-draw-moss rain-umbrella"></a><a href="./plugins/akbun-draw/skills/akbun-draw-learning-mono/SKILL.md"><img src="./imgs/akbun-draw-learning-mono.jpg" width="33.33%" align="top" alt="akbun-draw-learning-mono"></a>
-
-<sub><a href="./plugins/akbun-draw/skills/akbun-draw-moss/SKILL.md"><code>akbun-draw-moss</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-learning-mono/SKILL.md"><code>akbun-draw-learning-mono</code></a></sub>
-
-<a href="./plugins/akbun-draw/skills/akbun-draw-diagram-haru/SKILL.md"><img src="./imgs/akbun-draw-diagram-haru.jpg" width="33.33%" align="top" alt="akbun-draw-diagram-haru"></a><a href="./plugins/akbun-draw/skills/akbun-draw-diagram-haru/SKILL.md"><img src="./imgs/akbun-draw-diagram-haru-stack.jpg" width="33.33%" align="top" alt="akbun-draw-diagram-haru stack 레이아웃"></a><a href="./plugins/akbun-draw/skills/akbun-draw-wash/SKILL.md"><img src="./imgs/akbun-draw-wash.jpg" width="33.33%" align="top" alt="akbun-draw-wash"></a>
-
-<sub><a href="./plugins/akbun-draw/skills/akbun-draw-diagram-haru/SKILL.md"><code>akbun-draw-diagram-haru</code></a> (위·아래 비교: 요청에 <code>stack 배치</code>) · <a href="./plugins/akbun-draw/skills/akbun-draw-wash/SKILL.md"><code>akbun-draw-wash</code></a></sub>
-
-<a href="./plugins/akbun-draw/skills/akbun-draw-template-comedy/SKILL.md"><img src="./imgs/akbun-draw-template-comedy.jpg" width="33.33%" align="top" alt="akbun-draw-template-comedy"></a><a href="./plugins/akbun-draw/skills/akbun-draw-template-cartoon/SKILL.md"><img src="./imgs/akbun-draw-template-cartoon.jpg" width="33.33%" align="top" alt="akbun-draw-template-cartoon"></a><a href="./plugins/akbun-draw/skills/akbun-draw-sena/SKILL.md"><img src="./imgs/akbun-draw-sena.jpg" width="33.33%" align="top" alt="akbun-draw-sena"></a>
-
-<sub><a href="./plugins/akbun-draw/skills/akbun-draw-template-comedy/SKILL.md"><code>akbun-draw-template-comedy</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-template-cartoon/SKILL.md"><code>akbun-draw-template-cartoon</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-sena/SKILL.md"><code>akbun-draw-sena</code></a></sub>
-
-<a href="./plugins/akbun-draw/skills/akbun-draw-juno/SKILL.md"><img src="./imgs/akbun-draw-juno.jpg" width="33.33%" align="top" alt="akbun-draw-juno"></a><a href="./plugins/akbun-draw/skills/akbun-draw-storybook-vintage/SKILL.md"><img src="./imgs/akbun-draw-storybook-vintage.jpg" width="33.33%" align="top" alt="akbun-draw-storybook-vintage"></a><a href="./plugins/akbun-draw/skills/akbun-draw-title-nib/SKILL.md"><img src="./imgs/akbun-draw-title-nib.jpg" width="33.33%" align="top" alt="akbun-draw-title-nib"></a>
-
-<sub><a href="./plugins/akbun-draw/skills/akbun-draw-juno/SKILL.md"><code>akbun-draw-juno</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-storybook-vintage/SKILL.md"><code>akbun-draw-storybook-vintage</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-title-nib/SKILL.md"><code>akbun-draw-title-nib</code></a></sub>
-
-<a href="./plugins/akbun-draw/skills/akbun-draw-gaon/SKILL.md"><img src="./imgs/akbun-draw-gaon.jpg" width="33.33%" align="top" alt="akbun-draw-gaon"></a><a href="./plugins/akbun-draw/skills/akbun-draw-title-pastel/SKILL.md"><img src="./imgs/akbun-draw-title-pastel.jpg" width="33.33%" align="top" alt="akbun-draw-title-pastel"></a><a href="./plugins/akbun-draw/skills/akbun-draw-character-hana/SKILL.md"><img src="./imgs/akbun-draw-character-hana.png" width="33.33%" align="top" alt="akbun-draw-character-hana"></a>
-
-<sub><a href="./plugins/akbun-draw/skills/akbun-draw-gaon/SKILL.md"><code>akbun-draw-gaon</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-title-pastel/SKILL.md"><code>akbun-draw-title-pastel</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-character-hana/SKILL.md"><code>akbun-draw-character-hana</code></a></sub>
-
-<a href="./plugins/akbun-draw/skills/akbun-draw-character-byeol/SKILL.md"><img src="./imgs/akbun-draw-character-byeol/mira.png" width="33.33%" align="top" alt="akbun-draw-character-byeol mira"></a><a href="./plugins/akbun-draw/skills/akbun-draw-character-byeol/SKILL.md"><img src="./imgs/akbun-draw-character-byeol/yuna.png" width="33.33%" align="top" alt="akbun-draw-character-byeol yuna"></a><a href="./plugins/akbun-draw/skills/akbun-draw-character-byeol/SKILL.md"><img src="./imgs/akbun-draw-character-byeol/beomsu.png" width="33.33%" align="top" alt="akbun-draw-character-byeol beomsu"></a>
-
-<sub><a href="./plugins/akbun-draw/skills/akbun-draw-character-byeol/SKILL.md"><code>akbun-draw-character-byeol</code></a></sub>
-
-<a href="./plugins/akbun-draw/skills/akbun-draw-dotori/SKILL.md"><img src="./imgs/akbun-draw-dotori.jpg" width="33.33%" align="top" alt="akbun-draw-dotori"></a><a href="./plugins/akbun-draw/skills/akbun-draw-template-cartoon-maru/SKILL.md"><img src="./imgs/akbun-draw-template-cartoon-maru.jpg" width="33.33%" align="top" alt="akbun-draw-template-cartoon-maru"></a><a href="./plugins/akbun-draw/skills/akbun-draw-mermaid-database-garam/SKILL.md"><img src="./imgs/akbun-draw-mermaid-database-garam.png" width="33.33%" align="top" alt="akbun-draw-mermaid-database-garam"></a>
-
-<sub><a href="./plugins/akbun-draw/skills/akbun-draw-dotori/SKILL.md"><code>akbun-draw-dotori</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-template-cartoon-maru/SKILL.md"><code>akbun-draw-template-cartoon-maru</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-mermaid-database-garam/SKILL.md"><code>akbun-draw-mermaid-database-garam</code></a></sub>
-
-<a href="./plugins/akbun-draw/skills/akbun-draw-folk/SKILL.md"><img src="./imgs/akbun-draw-folk.jpg" width="33.33%" align="top" alt="akbun-draw-folk"></a><a href="./plugins/akbun-draw/skills/akbun-draw-camera/SKILL.md"><img src="./imgs/akbun-draw-camera.jpg" width="33.33%" align="top" alt="akbun-draw-camera"></a><a href="./plugins/akbun-draw/skills/akbun-draw-recap-nuri/SKILL.md"><img src="./imgs/akbun-draw-recap-nuri.jpg" width="33.33%" align="top" alt="akbun-draw-recap-nuri"></a>
-
-<sub><a href="./plugins/akbun-draw/skills/akbun-draw-folk/SKILL.md"><code>akbun-draw-folk</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-camera/SKILL.md"><code>akbun-draw-camera</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-recap-nuri/SKILL.md"><code>akbun-draw-recap-nuri</code></a></sub>
-
-<a href="./plugins/akbun-draw/skills/akbun-draw-crumb/SKILL.md"><img src="./imgs/akbun-draw-crumb.jpg" width="33.33%" align="top" alt="akbun-draw-crumb"></a><a href="./plugins/akbun-draw/skills/akbun-draw-codeblock/SKILL.md"><img src="./imgs/akbun-draw-codeblock.png" width="33.33%" align="top" alt="akbun-draw-codeblock"></a><a href="./plugins/akbun-draw/skills/akbun-draw-stickman/SKILL.md"><img src="./imgs/akbun-draw-stickman.png" width="33.33%" align="top" alt="akbun-draw-stickman"></a>
-
-<sub><a href="./plugins/akbun-draw/skills/akbun-draw-crumb/SKILL.md"><code>akbun-draw-crumb</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-codeblock/SKILL.md"><code>akbun-draw-codeblock</code></a> · <a href="./plugins/akbun-draw/skills/akbun-draw-stickman/SKILL.md"><code>akbun-draw-stickman</code></a></sub>
+<table>
+<tr>
+<td width="33%" valign="top"><a href="./plugins/akbun-draw/skills/akbun-draw-animation-dami/SKILL.md"><b>akbun-draw-animation-dami</b></a><br><a href="./plugins/akbun-draw/skills/akbun-draw-animation-dami/SKILL.md"><img src="./imgs/akbun-draw-animation-dami.jpg" width="100%" alt="akbun-draw-animation-dami"></a></td>
+<td width="33%" valign="top"><a href="./plugins/akbun-draw/skills/akbun-draw-bori/SKILL.md"><b>akbun-draw-bori</b></a><br><a href="./plugins/akbun-draw/skills/akbun-draw-bori/SKILL.md"><img src="./imgs/akbun-draw-bori.jpg" width="100%" alt="akbun-draw-bori"></a></td>
+<td width="33%" valign="top"><a href="./plugins/akbun-draw/skills/akbun-draw-camera/SKILL.md"><b>akbun-draw-camera</b></a><br><a href="./plugins/akbun-draw/skills/akbun-draw-camera/SKILL.md"><img src="./imgs/akbun-draw-camera.jpg" width="100%" alt="akbun-draw-camera"></a></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="./plugins/akbun-draw/skills/akbun-draw-chalkboard/SKILL.md"><b>akbun-draw-chalkboard</b></a><br><a href="./plugins/akbun-draw/skills/akbun-draw-chalkboard/SKILL.md"><img src="./imgs/akbun-draw-chalkboard.png" width="100%" alt="akbun-draw-chalkboard"></a></td>
+<td width="33%" valign="top"><a href="./plugins/akbun-draw/skills/akbun-draw-code-nari/SKILL.md"><b>akbun-draw-code-nari</b></a><br><a href="./plugins/akbun-draw/skills/akbun-draw-code-nari/SKILL.md"><img src="./imgs/akbun-draw-code-nari.jpg" width="100%" alt="akbun-draw-code-nari"></a></td>
+<td width="33%" valign="top"><a href="./plugins/akbun-draw/skills/akbun-draw-code-window-lilac/SKILL.md"><b>akbun-draw-code-window-lilac</b></a><br><a href="./plugins/akbun-draw/skills/akbun-draw-code-window-lilac/SKILL.md"><img src="./imgs/akbun-draw-code-window-lilac.jpg" width="100%" alt="akbun-draw-code-window-lilac"></a></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="./plugins/akbun-draw/skills/akbun-draw-codeblock/SKILL.md"><b>akbun-draw-codeblock</b></a><br><a href="./plugins/akbun-draw/skills/akbun-draw-codeblock/SKILL.md"><img src="./imgs/akbun-draw-codeblock.png" width="100%" alt="akbun-draw-codeblock"></a></td>
+<td width="33%" valign="top"><a href="./plugins/akbun-draw/skills/akbun-draw-crumb/SKILL.md"><b>akbun-draw-crumb</b></a><br><a href="./plugins/akbun-draw/skills/akbun-draw-crumb/SKILL.md"><img src="./imgs/akbun-draw-crumb.jpg" width="100%" alt="akbun-draw-crumb"></a></td>
+<td width="33%" valign="top"><a href="./plugins/akbun-draw/skills/akbun-draw-diagram-haru/SKILL.md"><b>akbun-draw-diagram-haru</b></a><br><sub>아래: 요청에 <code>stack 배치</code></sub><br><a href="./plugins/akbun-draw/skills/akbun-draw-diagram-haru/SKILL.md"><img src="./imgs/akbun-draw-diagram-haru.jpg" width="100%" alt="akbun-draw-diagram-haru"></a><a href="./plugins/akbun-draw/skills/akbun-draw-diagram-haru/SKILL.md"><img src="./imgs/akbun-draw-diagram-haru-stack.jpg" width="100%" alt="akbun-draw-diagram-haru stack 레이아웃"></a></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="./plugins/akbun-draw/skills/akbun-draw-dotori/SKILL.md"><b>akbun-draw-dotori</b></a><br><a href="./plugins/akbun-draw/skills/akbun-draw-dotori/SKILL.md"><img src="./imgs/akbun-draw-dotori.jpg" width="100%" alt="akbun-draw-dotori"></a></td>
+<td width="33%" valign="top"><a href="./plugins/akbun-draw/skills/akbun-draw-explain-sora/SKILL.md"><b>akbun-draw-explain-sora</b></a><br><a href="./plugins/akbun-draw/skills/akbun-draw-explain-sora/SKILL.md"><img src="./imgs/akbun-draw-explain-sora.jpg" width="100%" alt="akbun-draw-explain-sora"></a></td>
+<td width="33%" valign="top"><a href="./plugins/akbun-draw/skills/akbun-draw-folk/SKILL.md"><b>akbun-draw-folk</b></a><br><a href="./plugins/akbun-draw/skills/akbun-draw-folk/SKILL.md"><img src="./imgs/akbun-draw-folk.jpg" width="100%" alt="akbun-draw-folk"></a></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="./plugins/akbun-draw/skills/akbun-draw-gaon/SKILL.md"><b>akbun-draw-gaon</b></a><br><a href="./plugins/akbun-draw/skills/akbun-draw-gaon/SKILL.md"><img src="./imgs/akbun-draw-gaon.jpg" width="100%" alt="akbun-draw-gaon"></a></td>
+<td width="33%" valign="top"><a href="./plugins/akbun-draw/skills/akbun-draw-juno/SKILL.md"><b>akbun-draw-juno</b></a><br><a href="./plugins/akbun-draw/skills/akbun-draw-juno/SKILL.md"><img src="./imgs/akbun-draw-juno.jpg" width="100%" alt="akbun-draw-juno"></a></td>
+<td width="33%" valign="top"><a href="./plugins/akbun-draw/skills/akbun-draw-learning-mono/SKILL.md"><b>akbun-draw-learning-mono</b></a><br><a href="./plugins/akbun-draw/skills/akbun-draw-learning-mono/SKILL.md"><img src="./imgs/akbun-draw-learning-mono.jpg" width="100%" alt="akbun-draw-learning-mono"></a></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="./plugins/akbun-draw/skills/akbun-draw-mermaid-database-garam/SKILL.md"><b>akbun-draw-mermaid-database-garam</b></a><br><a href="./plugins/akbun-draw/skills/akbun-draw-mermaid-database-garam/SKILL.md"><img src="./imgs/akbun-draw-mermaid-database-garam.png" width="100%" alt="akbun-draw-mermaid-database-garam"></a></td>
+<td width="33%" valign="top"><a href="./plugins/akbun-draw/skills/akbun-draw-moss/SKILL.md"><b>akbun-draw-moss</b></a><br><a href="./plugins/akbun-draw/skills/akbun-draw-moss/SKILL.md"><img src="./imgs/akbun-draw-moss/toaster-morning.jpg" width="100%" alt="akbun-draw-moss toaster-morning"></a><a href="./plugins/akbun-draw/skills/akbun-draw-moss/SKILL.md"><img src="./imgs/akbun-draw-moss/dumpling-carry.jpg" width="49%" alt="akbun-draw-moss dumpling-carry"></a><a href="./plugins/akbun-draw/skills/akbun-draw-moss/SKILL.md"><img src="./imgs/akbun-draw-moss/rain-umbrella.jpg" width="49%" alt="akbun-draw-moss rain-umbrella"></a></td>
+<td width="33%" valign="top"><a href="./plugins/akbun-draw/skills/akbun-draw-motion-doodle/SKILL.md"><b>akbun-draw-motion-doodle</b></a><br><a href="./plugins/akbun-draw/skills/akbun-draw-motion-doodle/SKILL.md"><img src="./imgs/akbun-draw-motion-doodle.png" width="100%" alt="akbun-draw-motion-doodle"></a></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="./plugins/akbun-draw/skills/akbun-draw-raon/SKILL.md"><b>akbun-draw-raon</b></a><br><a href="./plugins/akbun-draw/skills/akbun-draw-raon/SKILL.md"><img src="./imgs/akbun-draw-raon.jpg" width="100%" alt="akbun-draw-raon"></a></td>
+<td width="33%" valign="top"><a href="./plugins/akbun-draw/skills/akbun-draw-recap-nuri/SKILL.md"><b>akbun-draw-recap-nuri</b></a><br><a href="./plugins/akbun-draw/skills/akbun-draw-recap-nuri/SKILL.md"><img src="./imgs/akbun-draw-recap-nuri.jpg" width="100%" alt="akbun-draw-recap-nuri"></a></td>
+<td width="33%" valign="top"><a href="./plugins/akbun-draw/skills/akbun-draw-stickman/SKILL.md"><b>akbun-draw-stickman</b></a><br><a href="./plugins/akbun-draw/skills/akbun-draw-stickman/SKILL.md"><img src="./imgs/akbun-draw-stickman.png" width="100%" alt="akbun-draw-stickman"></a></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="./plugins/akbun-draw/skills/akbun-draw-storybook-vintage/SKILL.md"><b>akbun-draw-storybook-vintage</b></a><br><a href="./plugins/akbun-draw/skills/akbun-draw-storybook-vintage/SKILL.md"><img src="./imgs/akbun-draw-storybook-vintage.jpg" width="100%" alt="akbun-draw-storybook-vintage"></a></td>
+<td width="33%" valign="top"><a href="./plugins/akbun-draw/skills/akbun-draw-template-cartoon-maru/SKILL.md"><b>akbun-draw-template-cartoon-maru</b></a><br><a href="./plugins/akbun-draw/skills/akbun-draw-template-cartoon-maru/SKILL.md"><img src="./imgs/akbun-draw-template-cartoon-maru.jpg" width="100%" alt="akbun-draw-template-cartoon-maru"></a></td>
+<td width="33%" valign="top"><a href="./plugins/akbun-draw/skills/akbun-draw-thumbnail-doodle/SKILL.md"><b>akbun-draw-thumbnail-doodle</b></a><br><a href="./plugins/akbun-draw/skills/akbun-draw-thumbnail-doodle/SKILL.md"><img src="./imgs/akbun-draw-thumbnail-doodle.jpg" width="100%" alt="akbun-draw-thumbnail-doodle"></a></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="./plugins/akbun-draw/skills/akbun-draw-thumbnail-retro/SKILL.md"><b>akbun-draw-thumbnail-retro</b></a><br><a href="./plugins/akbun-draw/skills/akbun-draw-thumbnail-retro/SKILL.md"><img src="./imgs/akbun-draw-thumbnail-retro.jpg" width="100%" alt="akbun-draw-thumbnail-retro"></a></td>
+<td width="33%" valign="top"><a href="./plugins/akbun-draw/skills/akbun-draw-title-pastel/SKILL.md"><b>akbun-draw-title-pastel</b></a><br><a href="./plugins/akbun-draw/skills/akbun-draw-title-pastel/SKILL.md"><img src="./imgs/akbun-draw-title-pastel.jpg" width="100%" alt="akbun-draw-title-pastel"></a></td>
+<td width="33%" valign="top"><a href="./plugins/akbun-draw/skills/akbun-draw-wash/SKILL.md"><b>akbun-draw-wash</b></a><br><a href="./plugins/akbun-draw/skills/akbun-draw-wash/SKILL.md"><img src="./imgs/akbun-draw-wash.jpg" width="100%" alt="akbun-draw-wash"></a></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="./plugins/akbun-draw/skills/akbun-mascot-whale/SKILL.md"><b>akbun-mascot-whale</b></a><br><a href="./plugins/akbun-draw/skills/akbun-mascot-whale/SKILL.md"><img src="./imgs/akbun-mascot-whale.png" width="100%" alt="akbun-mascot-whale"></a></td>
+</tr>
+</table>
 
 ### akbun-draw-architecture 예시
 
-<a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-vpc/SKILL.md"><img src="./imgs/akbun-drawio-vpc.png" width="33.33%" align="top" alt="akbun-drawio-vpc"></a><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-elb-asg/SKILL.md"><img src="./imgs/akbun-drawio-elb-asg.png" width="33.33%" align="top" alt="akbun-drawio-elb-asg"></a><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-db/SKILL.md"><img src="./imgs/akbun-drawio-db.png" width="33.33%" align="top" alt="akbun-drawio-db"></a>
-
-<sub><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-vpc/SKILL.md"><code>akbun-drawio-vpc</code></a> · <a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-elb-asg/SKILL.md"><code>akbun-drawio-elb-asg</code></a> · <a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-db/SKILL.md"><code>akbun-drawio-db</code></a></sub>
-
-<a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-aws/SKILL.md"><img src="./imgs/akbun-drawio-aws-three-tier.png" width="33.33%" align="top" alt="akbun-drawio-aws 3-tier"></a><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-aws/SKILL.md"><img src="./imgs/akbun-drawio-aws-hybrid.png" width="33.33%" align="top" alt="akbun-drawio-aws hybrid network"></a>
-
-<sub><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-aws/SKILL.md"><code>akbun-drawio-aws</code></a> 3-tier · hybrid network</sub>
+<table>
+<tr>
+<td width="33%" valign="top"><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-aws/SKILL.md"><b>akbun-drawio-aws</b></a><br><sub>위: 3-tier, 아래: hybrid network</sub><br><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-aws/SKILL.md"><img src="./imgs/akbun-drawio-aws-three-tier.png" width="100%" alt="akbun-drawio-aws 3-tier"></a><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-aws/SKILL.md"><img src="./imgs/akbun-drawio-aws-hybrid.png" width="100%" alt="akbun-drawio-aws hybrid network"></a></td>
+<td width="33%" valign="top"><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-db/SKILL.md"><b>akbun-drawio-db</b></a><br><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-db/SKILL.md"><img src="./imgs/akbun-drawio-db.png" width="100%" alt="akbun-drawio-db"></a></td>
+<td width="33%" valign="top"><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-elb-asg/SKILL.md"><b>akbun-drawio-elb-asg</b></a><br><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-elb-asg/SKILL.md"><img src="./imgs/akbun-drawio-elb-asg.png" width="100%" alt="akbun-drawio-elb-asg"></a></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-vpc/SKILL.md"><b>akbun-drawio-vpc</b></a><br><a href="./plugins/akbun-draw-architecture/skills/akbun-drawio-vpc/SKILL.md"><img src="./imgs/akbun-drawio-vpc.png" width="100%" alt="akbun-drawio-vpc"></a></td>
+</tr>
+</table>
 
 ### akbun-presentation 예시
 
-<a href="./plugins/akbun-presentation/skills/akbun-presentation-paper/SKILL.md"><img src="./imgs/akbun-presentation.png" width="33.33%" align="top" alt="akbun-presentation-paper"></a>
-
-<sub><a href="./plugins/akbun-presentation/skills/akbun-presentation-paper/SKILL.md"><code>akbun-presentation-paper</code></a></sub>
+<table>
+<tr>
+<td width="33%" valign="top"><a href="./plugins/akbun-presentation/skills/akbun-presentation-paper/SKILL.md"><b>akbun-presentation-paper</b></a><br><a href="./plugins/akbun-presentation/skills/akbun-presentation-paper/SKILL.md"><img src="./imgs/akbun-presentation-paper.png" width="320" alt="akbun-presentation-paper"></a></td>
+</tr>
+</table>
 
 ### akbun-editvideo 예시
 
-<a href="./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/SKILL.md"><img src="./imgs/akbun-davinciresolve-explainer.gif" width="33.33%" align="top" alt="akbun-davinciresolve-explainer"></a><a href="./plugins/akbun-editvideo/skills/akbun-edit-deck-motion/SKILL.md"><img src="./imgs/akbun-edit-deck-motion.gif" width="33.33%" align="top" alt="akbun-edit-deck-motion"></a><a href="./plugins/akbun-editvideo/skills/akbun-video-design-horong/SKILL.md"><img src="./imgs/akbun-video-design-horong.png" width="33.33%" align="top" alt="akbun-video-design-horong"></a>
-
-<sub><a href="./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/SKILL.md"><code>akbun-davinciresolve-explainer</code></a> · <a href="./plugins/akbun-editvideo/skills/akbun-edit-deck-motion/SKILL.md"><code>akbun-edit-deck-motion</code></a> · <a href="./plugins/akbun-editvideo/skills/akbun-video-design-horong/SKILL.md"><code>akbun-video-design-horong</code></a></sub>
+<table>
+<tr>
+<td width="33%" valign="top"><a href="./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/SKILL.md"><b>akbun-davinciresolve-explainer</b></a><br><a href="./plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/SKILL.md"><img src="./imgs/akbun-davinciresolve-explainer.gif" width="100%" alt="akbun-davinciresolve-explainer"></a></td>
+<td width="33%" valign="top"><a href="./plugins/akbun-editvideo/skills/akbun-edit-deck-motion/SKILL.md"><b>akbun-edit-deck-motion</b></a><br><a href="./plugins/akbun-editvideo/skills/akbun-edit-deck-motion/SKILL.md"><img src="./imgs/akbun-edit-deck-motion.gif" width="100%" alt="akbun-edit-deck-motion"></a></td>
+<td width="33%" valign="top"><a href="./plugins/akbun-editvideo/skills/akbun-video-design-horong/SKILL.md"><b>akbun-video-design-horong</b></a><br><a href="./plugins/akbun-editvideo/skills/akbun-video-design-horong/SKILL.md"><img src="./imgs/akbun-video-design-horong.png" width="100%" alt="akbun-video-design-horong"></a></td>
+</tr>
+</table>
 
 ### explainer 색 조합과 외부 디자인
 
@@ -344,18 +352,12 @@ $akbun-davinciresolve-explainer 이 대본을 akbun 발표 디자인(akbun-prese
 | [akbun-draw-moss](./plugins/akbun-draw/skills/akbun-draw-moss/) | 굵은 잉크 선·단색 면에 강조색 하나만 칠한 엉뚱한 한 컷이 필요할 때 |
 | [akbun-draw-dotori](./plugins/akbun-draw/skills/akbun-draw-dotori/) | 붓펜 선 2.5등신 캐릭터가 빈 미색 종이 위에 있는 일상툰 그림이 필요할 때 |
 | [akbun-draw-wash](./plugins/akbun-draw/skills/akbun-draw-wash/) | 흰 종이 여백이 넓은 펜 선·수채 칠 동물 장면 그림이 필요할 때 |
-| [akbun-draw-sena](./plugins/akbun-draw/skills/akbun-draw-sena/) | 사람 없는 장면을 바랜 옛 필름 사진처럼 담은 이미지가 필요할 때 |
 | [akbun-draw-storybook-vintage](./plugins/akbun-draw/skills/akbun-draw-storybook-vintage/) | 사물·동물 장면을 옛 그림책 수채 삽화처럼 그린 이미지가 필요할 때 |
 | [akbun-draw-folk](./plugins/akbun-draw/skills/akbun-draw-folk/) | 장면을 두꺼운 물감과 짙은 윤곽선의 소박한 유화처럼 그린 이미지가 필요할 때 |
 | [akbun-draw-crumb](./plugins/akbun-draw/skills/akbun-draw-crumb/) | 사람·동물의 한 순간을 입력한 감정에 맞는 표정으로 흰 배경 위 크레용 낙서로 그린 이미지가 필요할 때 |
 | [akbun-draw-gaon](./plugins/akbun-draw/skills/akbun-draw-gaon/) | 가는 펜 선으로 세부 많은 건물과 얼굴 없는 작은 인물이 있는 거리·장소 풍경을 낮이나 밤으로 그리고 싶을 때 |
-| [akbun-draw-title-nib](./plugins/akbun-draw/skills/akbun-draw-title-nib/) | 이미 있는 그림에 옛 그림책 표지 같은 손글씨 제목을 그려 넣고 싶을 때 |
 | [akbun-draw-title-pastel](./plugins/akbun-draw/skills/akbun-draw-title-pastel/) | 그림이나 사진 위에 크레용으로 덧그린 듯한 굵은 손글씨 제목을 넣고 싶을 때 |
-| [akbun-draw-character-hana](./plugins/akbun-draw/skills/akbun-draw-character-hana/) | 1990년대 TV 셀 애니메이션 느낌의 오리지널 인물 그림이 필요할 때 |
-| [akbun-draw-character-byeol](./plugins/akbun-draw/skills/akbun-draw-character-byeol/) | 직업·외모 같은 페르소나로 배경 없는 캐릭터 그림을 만들 때 |
 | [akbun-draw-juno](./plugins/akbun-draw/skills/akbun-draw-juno/) | 여행지 거리를 무광 색감의 카메라 스냅 사진이나 고정 카메라 반복 영상으로 담고 싶을 때 |
-| [akbun-draw-template-comedy](./plugins/akbun-draw/skills/akbun-draw-template-comedy/) | 다정한 제목과 그 뒤 웃긴 속사정을 보여 주는 개그 한 컷을 원하는 그림체로 만들 때 |
-| [akbun-draw-template-cartoon](./plugins/akbun-draw/skills/akbun-draw-template-cartoon/) | 쓰던 그림체 그대로 4컷 만화·인스타툰·유튜브 커뮤니티 만화를 만들 때 |
 | [akbun-draw-template-cartoon-maru](./plugins/akbun-draw/skills/akbun-draw-template-cartoon-maru/) | 짧은 일상 이야기를 말풍선 연출이 살아 있는 세로 인스타툰 캐러셀로 만들 때 |
 | [akbun-draw-animation-dami](./plugins/akbun-draw/skills/akbun-draw-animation-dami/) | 짧은 이야기를 회화풍 세로 애니메이션 쇼츠로 만들 때 |
 | [akbun-draw-learning-mono](./plugins/akbun-draw/skills/akbun-draw-learning-mono/) | 논문·학습 자료를 흑백 16:9 학습 이미지와 대본으로 바꿀 때 |
@@ -490,16 +492,10 @@ $akbun-davinciresolve-explainer 이 대본을 akbun 발표 디자인(akbun-prese
 
 ### akbun-contentcreator
 
-<details><summary>공부 채널 영상 주제·대본·업로드 준비물(제목·블로그·쇼츠)</summary>
+<details><summary>공부 채널 영상 업로드 준비물(제목·블로그·쇼츠)</summary>
 
 | skill | 이럴 때 쓰세요 |
 |---|---|
-| [akbun-contentcreator-topic-finder](./plugins/akbun-contentcreator/skills/akbun-contentcreator-topic-finder/) | 다음 영상 주제를 공식 문서·보안 뉴스·블로그 인기 글에서 찾을 때 |
-| [akbun-contentcreator-script-builder](./plugins/akbun-contentcreator/skills/akbun-contentcreator-script-builder/) | 옵시디언 공부 노트를 문제→예상→실험→결과 대본과 15초 훅으로 바꿀 때 |
-| [akbun-contentcreator-review-script-yuja](./plugins/akbun-contentcreator/skills/akbun-contentcreator-review-script-yuja/) | 영상 대본을 시청자 기대 대 현실 기준으로 새로 쓰거나, 쓴 대본을 지적받아 고칠 때 |
-| [akbun-contentcreator-motion-plan](./plugins/akbun-contentcreator/skills/akbun-contentcreator-motion-plan/) | 확정된 대본을 장면으로 나눠 모션그래픽 장면과 소재·프롬프트·전환을 장면 표로 정할 때 |
-| [akbun-contentcreator-review-script-podo](./plugins/akbun-contentcreator/skills/akbun-contentcreator-review-script-podo/) | 대본을 보면서 질문을 받아 내 경험과 수치로 대본을 채우고 싶을 때 |
-| [akbun-contentcreator-video-workflow](./plugins/akbun-contentcreator/skills/akbun-contentcreator-video-workflow/) | 대본 교정부터 편집, 업로드까지 영상 한 편의 단계를 차례로 진행할 때 |
 | [akbun-contentcreator-publish-kit](./plugins/akbun-contentcreator/skills/akbun-contentcreator-publish-kit/) | 확정된 대본으로 제목·썸네일 문구, 티스토리 글, 쇼츠 대본을 한 번에 또는 골라서 만들 때 |
 
 </details>

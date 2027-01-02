@@ -10,7 +10,6 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 ROWS = {r["id"]: r for r in map(json.loads, filter(str.strip, (Path(__file__).resolve().parents[1] / "references" / "cameras.jsonl").read_text().splitlines()))}
 CAMERAS = {k: r["prompt"] for k, r in ROWS.items()}
-FULL_BODY = {k for k, r in ROWS.items() if r["full_body"]}  # 인물의 전신이 화면에 다 들어오는 값
 PLAIN_GROUND = {k for k, r in ROWS.items() if r["plain_ground"]}  # 지평선·장소를 그리게 하지 않아 배경 없는 그림체에도 쓰는 값
 
 
@@ -24,17 +23,16 @@ def bad_camera(camera, people, allowed=CAMERAS):
 
 
 def framing(camera):
-    """한 장에 한 장면인 프롬프트의 앞머리(FORMAT 바로 뒤)에 둘 샷 문장. 뒤에 두면 그림체의 전신 묘사에 밀린다.
-    한 장에 여러 컷이면 컷마다 다르므로 PANEL 문장 안에 둔다. camera가 없으면 빈 목록."""
+    """한 장에 한 장면인 프롬프트의 앞머리(FORMAT 바로 뒤)에 둘 샷 문장. 뒤에 두면 그림체의 전신 묘사에 밀린다. camera가 없으면 빈 목록."""
     return [f"FRAMING (highest priority, overrides every later description of body, ground or layout): {CAMERAS[camera]}"] if camera else []
 
 
 if __name__ == "__main__" and sys.argv[1:] == ["--selftest"]:
     assert len(CAMERAS) == 9 and all(p.startswith("Camera:") for p in CAMERAS.values())
-    assert FULL_BODY == {"full", "low", "high", "top"} and PLAIN_GROUND == {"medium", "close", "extreme-close", "tilt"}
+    assert PLAIN_GROUND == {"medium", "close", "extreme-close", "tilt"}
     assert not any("horizon" in CAMERAS[k] for k in PLAIN_GROUND)
     assert bad_camera(["x"], 2) and bad_camera("nope", 2) and bad_camera("tilt", 1) and not bad_camera("tilt", 2)
-    assert bad_camera("close", 2, FULL_BODY) and framing(None) == [] and CAMERAS["low"] in framing("low")[0]
+    assert bad_camera("full", 2, PLAIN_GROUND) and framing(None) == [] and CAMERAS["low"] in framing("low")[0]
     table = (Path(__file__).resolve().parents[1] / "SKILL.md").read_text()
     assert all(f"| `{k}` | {r['ko']} | {r['when']}" in table for k, r in ROWS.items()), "SKILL.md 표가 cameras.jsonl과 다름"
     print("selftest ok")

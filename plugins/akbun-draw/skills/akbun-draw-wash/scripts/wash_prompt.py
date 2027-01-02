@@ -10,10 +10,10 @@ import sys
 from pathlib import Path
 
 REF = Path(__file__).resolve().parent.parent / "references"
-sys.path.insert(0, str(REF.parent.parent / "akbun-draw-template-cartoon" / "scripts"))
+sys.path.insert(0, str(REF.parent.parent / "akbun-draw-template-cartoon-maru" / "scripts"))
 sys.path.insert(0, str(REF.parent.parent / "akbun-draw-camera" / "scripts"))
 from camera_prompt import PLAIN_GROUND, bad_camera, framing  # noqa: E402
-from cartoon_prompt import composition  # noqa: E402
+from prompt_parts import composition  # noqa: E402
 
 CAMERAS = PLAIN_GROUND - {"extreme-close"}  # 화면을 채우는 샷은 종이 60% 여백과 부딪혀 뺀다
 # 모델이 쓴 글에 나오면 안 되는 말. 알려진 캐릭터와 닮을 수 있는 종·털 묘사, 사람, 스타일을 깨는 표현.

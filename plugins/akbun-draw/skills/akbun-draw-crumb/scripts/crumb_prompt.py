@@ -11,10 +11,10 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 REF = Path(__file__).resolve().parent.parent / "references"
-for name in ("akbun-draw-template-cartoon", "akbun-draw-camera"):
+for name in ("akbun-draw-template-cartoon-maru", "akbun-draw-camera"):
     sys.path.insert(0, str(REF.parent.parent / name / "scripts"))
 from camera_prompt import PLAIN_GROUND, bad_camera, framing  # noqa: E402
-from cartoon_prompt import LETTERING  # noqa: E402
+from prompt_parts import LETTERING  # noqa: E402
 
 CHAR_KEYS = {"what", "doing", "expression", "look_at"}
 KEYS = {"canvas", "moment", "characters", "props", "caption", "camera"}

@@ -93,12 +93,18 @@ class RepositoryTests(unittest.TestCase):
       self.assertTrue(any("깨진 링크 ../plugin/akbun-draw" in error for error in errors))
       manual.unlink()
       self.assertIn("docs/manual_draw.md 없음", plugin_errors(root))
-      readme.write_text(readme.read_text().replace('width="33.33%"', 'width="260"', 1))
-      self.assertTrue(any('width="33.33%"여야 함' in error for error in plugin_errors(root)))
-      readme.write_text(readme.read_text().replace("### akbun-presentation 예시\n", '### akbun-presentation 예시\n\n<table></table>\n<img src="./imgs/x.png" width="33.33%">\n', 1))
-      errors = plugin_errors(root)
-      self.assertTrue(any("akbun-presentation 예시는 표 대신" in error for error in errors))
-      self.assertTrue(any("SKILL.md 링크로 감싸고" in error and "x.png" in error for error in errors))
+      original = readme.read_text()
+      deck = "akbun-edit-deck-motion"
+      for old, new, message in (
+        (f"<b>{deck}</b>", "<b>akbun-other</b>", "akbun-editvideo 예시 칸은 skill 이름 링크와"),
+        (f'{deck}/SKILL.md"><img ', 'akbun-other/SKILL.md"><img ', "akbun-editvideo 예시 칸은 skill 이름 링크와"),
+        (f'{deck}/SKILL.md"><img ', f'{deck}/SKILL.md"><img src="x.png"><img ', "akbun-editvideo 예시 칸은 skill 이름 링크와"),
+        (f"./imgs/{deck}.gif", "./imgs/akbun-other.gif", "akbun-editvideo 예시 칸은 skill 이름 링크와"),
+        ("### akbun-editvideo 예시\n", '### akbun-editvideo 예시\n<img src="x.png">\n', "akbun-editvideo 예시 그림은 표 칸 안에"),
+        (deck, "akbun-a", "akbun-editvideo 예시 칸은 skill마다 하나씩 이름순"),
+      ):
+        readme.write_text(original.replace(old, new))
+        self.assertTrue(any(message in error for error in plugin_errors(root)), message)
 
 
 class BumpVersionTests(unittest.TestCase):

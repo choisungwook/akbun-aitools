@@ -33,17 +33,12 @@
 | 굵은 잉크 선·단색 면으로 동물·사물의 엉뚱한 한 순간을 그리고 싶음 | [akbun-draw-moss](../plugins/akbun-draw/skills/akbun-draw-moss/SKILL.md) | 올리브 잉크 선·그늘 없는 단색·단색 배경·강조색 하나 그림 프롬프트(spec을 스크립트가 조립·채점) |
 | 콩 눈·사선 볼터치를 단 2.5등신 캐릭터로 소소한 일상 한 순간을 일상툰처럼 그리고 싶음 | [akbun-draw-dotori](../plugins/akbun-draw/skills/akbun-draw-dotori/SKILL.md) | 붓펜 선·차분한 단색·색 면 없는 미색 종이 배경 그림 프롬프트(spec을 스크립트가 조립·채점) |
 | 흰 종이 여백이 넓은 펜 선·수채 칠 장면이 필요함 | [akbun-draw-wash](../plugins/akbun-draw/skills/akbun-draw-wash/SKILL.md) | 끊어 겹친 펜 선·옅은 수채 칠·무표정 동물 장면 프롬프트(spec을 스크립트가 조립·채점) |
-| 사람 없는 장면을 바랜 옛 필름 사진처럼 보여 주고 싶음 | [akbun-draw-sena](../plugins/akbun-draw/skills/akbun-draw-sena/SKILL.md) | 필름 입자·무른 초점·실제 광원·아날로그 사물 사진 프롬프트(spec을 스크립트가 조립·채점) |
 | 사물·동물 장면을 옛 그림책 삽화처럼 보여 주고 싶음 | [akbun-draw-storybook-vintage](../plugins/akbun-draw/skills/akbun-draw-storybook-vintage/SKILL.md) | 갈색 연필 윤곽·겹친 수채·한 색 얼룩 바탕·바랜 종이결 삽화 프롬프트(spec을 스크립트가 조립·채점) |
 | 장면을 두꺼운 물감의 소박한 유화처럼 보여 주고 싶음 | [akbun-draw-folk](../plugins/akbun-draw/skills/akbun-draw-folk/SKILL.md) | 두꺼운 임파스토 질감·모든 형태를 감싸는 짙은 윤곽선·원근 없는 납작한 모양 회화 프롬프트(spec을 스크립트가 조립·채점) |
 | 글이나 사진 속 순간을 감정에 맞는 표정의 크레용 낙서로 바꾸고 싶음 | [akbun-draw-crumb](../plugins/akbun-draw/skills/akbun-draw-crumb/SKILL.md) | 부스러지는 크레용 선·흰자 없는 눈·입력에 맞는 표정·약 2등신·흰 배경 프롬프트(spec을 스크립트가 조립·채점, 짧은 글자 선택) |
 | 거리·역·부두 같은 장소를 가는 펜 선 라인 드로잉으로 보여 주고 싶음 | [akbun-draw-gaon](../plugins/akbun-draw/skills/akbun-draw-gaon/SKILL.md) | 미색 종이 위 굵기 하나인 가는 선, 원근 없는 정면 건물의 촘촘한 세부, 얼굴 없이 팔다리를 두 줄로 연 길쭉한 인물, 강조색 1~2개, 밤이면 남색 종이에 옅은 선으로 반전하는 그림 프롬프트(spec을 스크립트가 조립·채점) |
-| 이미 있는 그림에 제목을 손글씨처럼 그려 넣고 싶음 | [akbun-draw-title-nib](../plugins/akbun-draw/skills/akbun-draw-title-nib/SKILL.md) | 폰트 없이 이미지 모델이 그림 위에 그리는 세리프 제목·부제 편집 프롬프트(spec을 스크립트가 조립·채점) |
 | 그림·사진 위에 크레용으로 덧그린 듯한 굵은 손글씨 제목을 넣고 싶음 | [akbun-draw-title-pastel](../plugins/akbun-draw/skills/akbun-draw-title-pastel/SKILL.md) | 폰트 없이 이미지 모델이 그리는 굵고 둥근 크레용 질감 제목·부제 편집 프롬프트(spec을 스크립트가 조립·채점) |
-| 1990년대 TV 셀 애니메이션 느낌의 오리지널 인물 그림이 필요함 | [akbun-draw-character-hana](../plugins/akbun-draw/skills/akbun-draw-character-hana/SKILL.md) | 가는 잉크 선·두 단 셀 채색·바랜 필름 색의 인물을 투명 바탕에 그리는 프롬프트(spec을 스크립트가 조립·채점) |
-| 직업·외모 같은 페르소나로 캐릭터 그림을 만들고 싶음 | [akbun-draw-character-byeol](../plugins/akbun-draw/skills/akbun-draw-character-byeol/SKILL.md) | 페르소나를 오리지널 캐릭터로 바꿔 흰 바탕(또는 투명 PNG)에 한 명만 그리는 가는 남보라 선·셀 채색 캐릭터 컷 프롬프트, 배경 비었는지 숫자 검사(spec을 스크립트가 조립·채점) |
 | 여행지 거리를 카메라 스냅 사진이나 짧은 반복 영상으로 보여 주고 싶음 | [akbun-draw-juno](../plugins/akbun-draw/skills/akbun-draw-juno/SKILL.md) | 무광 베이지·올리브 색 보정, 얼굴 없는 뒷모습 인물 거리 스냅 프롬프트와 2×2 시트를 이은 mp4(spec을 스크립트가 조립·채점) |
-| 다정한 제목 한 줄과 그 뒤 웃긴 속사정을 보여 주는 개그 한 컷을 원하는 그림체로 그리고 싶음 | [akbun-draw-template-comedy](../plugins/akbun-draw/skills/akbun-draw-template-comedy/SKILL.md) | 고른 akbun-draw 그림체로 한국어 제목과 두 캐릭터 무표정 개그 한 컷 프롬프트(spec을 스크립트가 조립·검사) |
 | 논문·학습 자료를 이미지와 설명 대본으로 바꾸고 싶음 | [akbun-draw-learning-mono](../plugins/akbun-draw/skills/akbun-draw-learning-mono/SKILL.md) | 흑백 16:9 학습 이미지와 대본 |
 | 글·스크린샷·표 자료를 한 장에서 훑어 읽는 요약 카드로 만들고 싶음 | [akbun-draw-recap-nuri](../plugins/akbun-draw/skills/akbun-draw-recap-nuri/SKILL.md) | 작은 본문과 고른 여백으로 읽히는 요약 카드 이미지 생성 프롬프트. 레이아웃은 같고 색 가족 4개·모양 세트 3개로 변주. 글자도 이미지 모델이 직접 씀 |
 | IT·여행 글이나 영상의 유튜브·티스토리 썸네일을 포스터처럼 만들고 싶음 | [akbun-draw-thumbnail-retro](../plugins/akbun-draw/skills/akbun-draw-thumbnail-retro/SKILL.md) | 70년대 필름 사진 위 레트로 디스플레이 글자 썸네일 프롬프트(16:9·1:1) |
@@ -56,7 +51,6 @@
 
 | 상황 | 스킬 | 결과물 |
 |---|---|---|
-| 쓰던 akbun-draw 그림체 그대로 짧은 이야기를 4컷·격자·인스타툰·유튜브 커뮤니티 만화로 만들고 싶음 | [akbun-draw-template-cartoon](../plugins/akbun-draw/skills/akbun-draw-template-cartoon/SKILL.md) | 템플릿(4koma·grid·instagram·youtube) 이미지 생성 프롬프트. 대사·번호도 이미지 모델이 손글씨로 직접 쓴다 |
 | 짧은 일상 이야기를 한 박자 한 장씩 넘기는 세로 인스타툰으로 만들고 싶음 | [akbun-draw-template-cartoon-maru](../plugins/akbun-draw/skills/akbun-draw-template-cartoon-maru/SKILL.md) | 고른 그림체로 내레이션·말풍선 구도·샷을 정한 4:5 장별 이미지 생성 프롬프트(spec을 스크립트가 조립·검사) |
 
 ## 기준 스킬
