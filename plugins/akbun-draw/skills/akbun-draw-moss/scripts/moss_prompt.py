@@ -10,8 +10,8 @@ import sys
 from pathlib import Path
 
 REF = Path(__file__).resolve().parent.parent / "references"
-sys.path.insert(0, str(REF.parent.parent / "akbun-draw-template-cartoon" / "scripts"))
-from cartoon_prompt import ARTICLE, color_word  # noqa: E402
+sys.path.insert(0, str(REF.parent.parent / "akbun-draw-template-cartoon-maru" / "scripts"))
+from prompt_parts import ARTICLE, color_word  # noqa: E402
 
 BANNED_BEINGS = r"\b(humans?|person|people|man|men|woman|women|boys?|girls?|child(ren)?|lady|guy)\b"
 BANNED_STYLE = r"\b(3d|photorealistic|realistic|anime|gradients?|neon|shading|glossy|watercolou?r)\b"

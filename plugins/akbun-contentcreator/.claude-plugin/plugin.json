@@ -1,7 +1,7 @@
 {
   "name": "akbun-contentcreator",
-  "description": "Content creation skills for a faceless study channel — pick experiment-sized video topics, turn Obsidian study notes into problem→expectation→experiment→result scripts with 15-second hooks, interview the creator and critique a script against viewer expectation, plan motion-graphics scenes from a script with layered assets, prompts and transitions, run the video workflow from script to edit and upload, and build the upload kit from a finished script: honest titles and thumbnail text, a Tistory post cross-linked with the video, and Shorts scripts",
-  "version": "1.1.1",
+  "description": "Content creation skills for a faceless study channel — build the upload kit from a finished script: honest titles and thumbnail text, a Tistory post cross-linked with the video, and Shorts scripts",
+  "version": "1.1.2",
   "author": {
     "name": "akbun"
   },

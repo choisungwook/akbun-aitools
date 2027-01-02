@@ -4,7 +4,7 @@
   check <maru.json>   검사만
   --selftest          자체 검사
 
-그림체는 spec의 style(akbun-draw 스타일 skill)에서 akbun-draw-template-cartoon의 style_parts로 읽는다.
+그림체는 spec의 style(akbun-draw 스타일 skill)에서 prompt_parts.py의 style_parts로 읽는다.
 이 skill이 더하는 것은 연출: 페이지 규칙(page.jsonl), 박자마다 고르는 샷(shots.jsonl), 말풍선 종류(bubbles.jsonl)다.
 """
 import json
@@ -14,10 +14,10 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(HERE.parent / "akbun-draw-template-cartoon" / "scripts"))
+sys.path.insert(0, str(HERE / "scripts"))
 sys.path.insert(0, str(HERE.parent / "akbun-draw-camera" / "scripts"))
 from camera_prompt import bad_camera, framing  # noqa: E402
-from cartoon_prompt import BANNED, NO_FACE_TICKS, SKILLS, bad_palette, composition, quote, style_parts  # noqa: E402
+from prompt_parts import BANNED, NO_FACE_TICKS, SKILLS, bad_palette, composition, quote, style_parts  # noqa: E402
 
 REF = HERE / "references"
 HEX = re.compile(r"#[0-9A-Fa-f]{6}")

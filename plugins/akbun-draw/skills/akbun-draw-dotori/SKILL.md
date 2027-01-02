@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 ## 목적
 
-아무 소재를 dotori 그림체로 그리는 영어 이미지 생성 프롬프트를 만든다. 이 skill이 고정하는 것은 선·캐릭터 비율·채색·강조색 쓰는 법·배경이고, 무엇을 그릴지(소재·행동·소품)는 입력에 맞춰 정한다. 만화(말풍선·여러 컷)로 쓰려면 이 skill 이름을 [akbun-draw-template-cartoon-maru](../akbun-draw-template-cartoon-maru/SKILL.md)나 [akbun-draw-template-cartoon](../akbun-draw-template-cartoon/SKILL.md)의 `style`에 넣는다. 그때는 이 skill의 스크립트를 돌리지 않는다.
+아무 소재를 dotori 그림체로 그리는 영어 이미지 생성 프롬프트를 만든다. 이 skill이 고정하는 것은 선·캐릭터 비율·채색·강조색 쓰는 법·배경이고, 무엇을 그릴지(소재·행동·소품)는 입력에 맞춰 정한다. 만화(말풍선·여러 컷)로 쓰려면 이 skill 이름을 [akbun-draw-template-cartoon-maru](../akbun-draw-template-cartoon-maru/SKILL.md)의 `style`에 넣는다. 그때는 이 skill의 스크립트를 돌리지 않는다.
 
 모델은 프롬프트 문장을 직접 쓰지 않는다. spec만 쓰고, 스타일 문장은 스크립트가 라이브러리에서 가져온다.
 

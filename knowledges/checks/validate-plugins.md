@@ -1,10 +1,10 @@
 ---
 type: Validation Script
 title: validate_plugins.py
-description: "Checks the three manifest versions match and bump +1, SKILL.md frontmatter name, README list, tables and example gallery format, and the manual_draw list"
+description: "Checks the three manifest versions match and bump +1, SKILL.md frontmatter name, README list, tables and example gallery cells (one skill each, its own name, link and images, sorted by name), and the manual_draw list"
 resource: ../../scripts/validate_plugins.py
 tags: [check, ci]
-generated: { by: claude-code, at: 2026-12-10T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2027-01-02T00:00:00Z }
 stale_after: 2027-05-13T00:00:00Z
 sources:
   - id: script
@@ -17,7 +17,7 @@ sources:
     last_modified: 2026-12-10T12:00:00Z
 ---
 
-Checks the three manifest versions match and bump +1, SKILL.md frontmatter name, README list, tables and example gallery format, and the manual_draw list.[^script]
+Checks the three manifest versions match and bump +1, SKILL.md frontmatter name, README list, tables and example gallery cells (one skill each, its own name, link and images, sorted by name), and the manual_draw list.[^script]
 
 ## Run
 

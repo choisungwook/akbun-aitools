@@ -10,13 +10,13 @@ disable-model-invocation: true
 
 짧은 이야기를 인스타툰 캐러셀로 만든다. 이 skill이 정하는 것은 연출, 즉 한 장 안의 구성(내레이션·장면 영역·말풍선 자리), 말풍선 구도(읽는 순서·지그재그·겹침·화자 구분), 박자마다 고르는 샷이다. 그림체는 새로 정하지 않고 사용자가 고른 akbun-draw 스타일 skill의 것을 그대로 쓴다. 기본으로 어울리는 그림체는 [akbun-draw-dotori](../akbun-draw-dotori/SKILL.md)다.
 
-4컷·격자처럼 한 장에 여러 컷을 담는 만화는 [akbun-draw-template-cartoon](../akbun-draw-template-cartoon/SKILL.md)을 쓴다. 글자는 [.claude/rules/image-lettering.md](../../../../.claude/rules/image-lettering.md)를 따른다. 내레이션·대사·효과음은 이미지 생성 모델이 그림과 같은 펜으로 직접 쓴다. 글씨 모양은 스크립트의 LETTERING 문장이 획(시작과 끝, 길이·기울기의 흔들림, 글자마다 다른 크기)으로 묘사한다.
+글자는 [.claude/rules/image-lettering.md](../../../../.claude/rules/image-lettering.md)를 따른다. 내레이션·대사·효과음은 이미지 생성 모델이 그림과 같은 펜으로 직접 쓴다. 글씨 모양은 스크립트의 LETTERING 문장이 획(시작과 끝, 길이·기울기의 흔들림, 글자마다 다른 크기)으로 묘사한다.
 
 ## 무엇을 정할 때 어느 파일
 
 | 정할 것 | 파일 | 고르는 법 |
 |---|---|---|
-| 그림체 | 스타일 skill의 `references/style.jsonl`·`palettes.jsonl` | 사용자가 말한 스타일 skill. 말하지 않았으면 spec을 쓰기 전에 선택지 질문 도구로 묻고, 첫 선택지는 `akbun-draw-dotori`. 캐릭터를 그리는 그림체만 쓴다(사진풍 sena·juno, 다이어그램·글자·모션 skill은 맞지 않는다). 한 편에 그림체는 하나 |
+| 그림체 | 스타일 skill의 `references/style.jsonl`·`palettes.jsonl` | 사용자가 말한 스타일 skill. 말하지 않았으면 spec을 쓰기 전에 선택지 질문 도구로 묻고, 첫 선택지는 `akbun-draw-dotori`. 캐릭터를 그리는 그림체만 쓴다(사진풍 juno, 다이어그램·글자·모션 skill은 맞지 않는다). 한 편에 그림체는 하나 |
 | 페이지 구성·말풍선 구도 | [references/page.jsonl](references/page.jsonl) | 고르지 않는다. 스크립트가 전부 넣는다. 읽고 spec이 이 규칙과 어긋나지 않게만 한다 |
 | 박자마다 샷 | [references/shots.jsonl](references/shots.jsonl) | 아래 2단계의 샷 고르는 법 |
 | 말풍선 종류 | [references/bubbles.jsonl](references/bubbles.jsonl) | 대사마다 `kind`. 보통은 `say`라서 뺀다 |
@@ -66,7 +66,7 @@ spec을 검사하고 `maru.json` 옆에 `maru_01.txt` …를 쓰는 명령이다
 uv run --no-project --python 3.12 python -I <skill>/scripts/maru_prompt.py build maru-output/<작업명>/maru.json
 ```
 
-검사만 하려면 `build` 대신 `check`를 쓴다. 그림체 문장은 akbun-draw-template-cartoon의 `cartoon_prompt.py`와 같은 함수로 읽는다. 스크립트나 jsonl을 고쳤으면 자체 검사가 `selftest ok`를 내는지 먼저 본다.
+검사만 하려면 `build` 대신 `check`를 쓴다. 그림체·구도 문장을 읽는 `scripts/prompt_parts.py`와 `references/composition.jsonl`은 dotori·wash·moss·crumb·animation-dami도 쓰므로, 고쳤으면 `prompt_parts.py`와 그 skill들의 `--selftest`도 돌린다. 스크립트나 jsonl을 고쳤으면 자체 검사가 `selftest ok`를 내는지 먼저 본다.
 
 ```bash
 uv run --no-project --python 3.12 python -I <skill>/scripts/maru_prompt.py --selftest
@@ -78,7 +78,15 @@ uv run --no-project --python 3.12 python -I <skill>/scripts/maru_prompt.py --sel
 
 ### 5. 검수
 
-보는 법과 다시 생성하는 횟수는 template-cartoon 5단계(1장씩 템플릿)와 같다. 붙이는 명령은 `cartoon_*` 대신 `maru_*`로 쓴다.
+가로로 붙인 한 장으로 연속성·구도를 보고, 대사 철자와 얼굴은 낱장을 원본 크기로 열어 본다.
+
+결과를 한 장으로 붙이는 명령이다. `tile=Nx1`의 N은 장 수다.
+
+```bash
+ffmpeg -v error -y -pattern_type glob -i 'maru-output/<작업명>/maru_*.png' -vf "scale=360:-1,tile=4x1:color=white" -frames:v 1 maru-output/<작업명>/sheet.jpg
+```
+
+어긋난 장은 같은 프롬프트로 다시 생성하되 장마다 처음을 포함해 최대 3번까지 하고, 몇 번 만에 맞았는지 결과 보고에 적는다. 같은 항목이 두 번 연속 어긋나면 spec을 고쳐(글자가 틀리면 그 대사를 더 짧게) 3단계부터 다시 하고, 그래도 남은 문제는 결과 보고에 적는다.
 
 - 구도는 `akbun-draw-review-loupe` agent(없으면 그 파일의 판정표를 직접 적용)로 판정한다. 종합이 `다시 생성`이면 같은 프롬프트로, `spec 수정`이면 수정 문구대로 spec을 고쳐 3단계부터 다시 한다.
 - 얼굴·머리 둘레에 짧은 직선(놀람·강조·동작선)이 없다. 스타일의 볼 표시는 그대로 둔다.

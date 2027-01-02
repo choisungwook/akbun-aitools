@@ -64,16 +64,24 @@ def table_errors(index: str) -> list[str]:
 
 
 def example_errors(readme: str) -> list[str]:
-  """'## plugin 예시'의 '### ... 예시' 갤러리는 표 없이, 그림마다 SKILL.md 링크와 width="33.33%"."""
+  """'## plugin 예시'의 '### ... 예시' 표는 칸마다 skill 이름과 그 skill의 그림만 두고, 칸은 이름순."""
   _, _, rest = readme.partition("## plugin 예시")
   section = rest.split("\n## ", 1)[0]
   errors: list[str] = []
   for title, body in re.findall(r"^### ([^\n]+ 예시)\n(.*?)(?=^### |\Z)", section, re.M | re.S):
-    if "<table" in body:
-      errors.append(f"README.md: {title}는 표 대신 갤러리(그림 이어 붙이기)로 씀")
-    for img in re.findall(r"(?:<a [^>]*>)?<img [^>]*>", body):
-      if not re.match(r'<a href="[^"]*/SKILL\.md">', img) or 'width="33.33%"' not in img:
-        errors.append(f'README.md: {title} 그림은 SKILL.md 링크로 감싸고 width="33.33%"여야 함 ({img[:80]})')
+    names: list[str] = []
+    for cell in re.findall(r"<td[^>]*>.*?</td>", body, re.S):
+      name = re.match(r'<td[^>]*><a href="[^"]*/([^"/]+)/SKILL\.md"><b>\1</b></a>', cell)
+      linked = re.findall(r'<a href="[^"]*/([^"/]+)/SKILL\.md"><img ', cell)
+      own = re.findall(rf'<img src="\./imgs/{re.escape(name[1])}[-./]', cell) if name else []
+      if not name or not linked or set(linked) != {name[1]} or not len(linked) == len(own) == cell.count("<img "):
+        errors.append(f"README.md: {title} 칸은 skill 이름 링크와 그 skill의 그림(./imgs/<skill 이름>…, SKILL.md 링크)만 둠 ({cell[:120]})")
+      else:
+        names.append(name[1])
+    if "<img " in re.sub(r"<td[^>]*>.*?</td>", "", body, flags=re.S):
+      errors.append(f"README.md: {title} 그림은 표 칸 안에 둠")
+    if names != sorted(set(names)):
+      errors.append(f"README.md: {title} 칸은 skill마다 하나씩 이름순으로 둠")
   return errors
 
 

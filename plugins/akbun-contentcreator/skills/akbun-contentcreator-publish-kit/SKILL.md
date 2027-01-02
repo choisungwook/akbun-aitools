@@ -39,7 +39,7 @@ channel:
 ```yaml
 inputs:
   - id: script
-    description: 영상 대본(akbun-contentcreator-script-builder 출력이면 가장 좋다)
+    description: 영상 대본. 문제·예상·실험·결과로 나뉘어 있으면 가장 좋다
     when_missing: ask
   - id: outputs
     description: 만들 것. titles | blog | shorts 중 하나 이상
