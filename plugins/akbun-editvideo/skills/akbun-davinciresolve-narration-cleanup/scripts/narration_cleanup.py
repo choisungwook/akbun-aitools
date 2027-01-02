@@ -117,9 +117,14 @@ def clean(x, args, marked=()):
   keep = []
   a = max(0, sp[0][0] - int(args.edge[0] * 100))
   for (s0, e0), (s1, _) in zip(sp, sp[1:]):
-    if (s1 - e0) / 100 > args.max_pause:
-      keep.append((a, e0 + int(args.keep[0] * 100)))
-      a = s1 - int(args.keep[1] * 100)
+    inside, ending = args.pause
+    # without sentence ends every pause keeps the longer value: shortening a sentence end is the worse mistake
+    at_end = not args.sentence_end or any(e0 / 100 - 0.25 <= t <= s1 / 100 + 0.25 for t in args.sentence_end)
+    keep_s = ending if at_end else inside
+    if (s1 - e0) / 100 > keep_s + 0.1:
+      after = round(keep_s * 45)                              # a little more air before the next word's onset
+      keep.append((a, e0 + after))
+      a = s1 - (round(keep_s * 100) - after)
   keep.append((a, min(n, sp[-1][1] + int(args.edge[1] * 100))))
 
   y = x.copy()
@@ -274,6 +279,13 @@ def cmd_selftest(_):
   for name, x in (("room", room), ("gated", gated), ("gated, quiet", gated * 0.1)):
     hit = [r for r in detect(x, args)[2] if 1.3 < r[0] < 1.6]
     assert hit, f"{name}: breath at 1.4 s not found"
+  # two tones 0.9 s apart: the pause keeps 0.3 s at a sentence end or when no ends are given, 0.1 s otherwise
+  args.pause, args.edge = [0.1, 0.3], [0.06, 0.15]
+  for ends, want in (([], 0.3), ([1.2], 0.3), ([9.0], 0.1)):
+    args.sentence_end = ends
+    (_, b, _), (a, _, _) = clean(room, args)[1]
+    got = 0.9 - (a - b)
+    assert abs(got - want) < 0.04, f"sentence_end={ends}: pause {got:.2f} s, want {want}"
   print("selftest ok")
 
 
@@ -292,8 +304,8 @@ def main():
   cl = sub.add_parser("clean", help="remove breaths and long pauses")
   cl.add_argument("--segment", action="append", required=True, help="path or path@start:end (seconds), joined in order")
   cl.add_argument("--mark", action="append", default=[], help="extra breath range in joined seconds, e.g. 4.57-4.66")
-  cl.add_argument("--max-pause", type=float, default=0.3, help="pauses longer than this are shortened (s)")
-  cl.add_argument("--keep", type=float, nargs=2, default=[0.12, 0.15], help="air kept after / before words (s)")
+  cl.add_argument("--pause", type=float, nargs=2, default=[0.1, 0.3], help="pause kept inside a sentence / at a sentence end (s)")
+  cl.add_argument("--sentence-end", type=float, action="append", default=[], help="when a sentence ends, in joined seconds; repeat per sentence")
   cl.add_argument("--edge", type=float, nargs=2, default=[0.06, 0.15], help="air kept before first / after last word (s)")
   cl.add_argument("--lufs", type=float, default=-16.0, help="integrated loudness target")
   cl.add_argument("--no-master", action="store_true", help="skip compressor, gain and limiter")

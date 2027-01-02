@@ -110,7 +110,7 @@
         ],
         [
           "2–5초",
-          "오른쪽 Chrome에 새 탭이 열리고 `https://malwareanalysis.tistory.com/manage/newpost/` 로 이동, 제목 칸(`#post-title-inp`)에 글 제목이 들어감(400%)",
+          "오른쪽 Chrome에 새 탭이 열리고 `https://example.tistory.com/manage/newpost/` 로 이동, 제목 칸(`#post-title-inp`)에 글 제목이 들어감(400%)",
           "자막: 실제 속도 ×4"
         ],
         [
@@ -301,13 +301,13 @@
       "beats": [
         [
           "0–8초",
-          "`https://malwareanalysis.tistory.com/872` 페이지를 천천히 스크롤",
+          "`https://example.tistory.com/1` 페이지를 천천히 스크롤",
           "자막: 블로그 글 제목"
         ]
       ],
       "adr_reason": "모션그래픽 컷이라 길이를 확정한 뒤 말을 맞춘다",
       "overlay": "자막: 내 글을 복사 붙여넣기 하여 티스토리에 이미지 업로드 하는 방법",
-      "record": "`https://malwareanalysis.tistory.com/872` 를 1920x1080으로 스크롤 녹화한다."
+      "record": "`https://example.tistory.com/1` 를 1920x1080으로 스크롤 녹화한다."
     },
     {
       "part": "problem",

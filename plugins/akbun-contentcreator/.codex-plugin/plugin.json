@@ -1,7 +1,7 @@
 {
   "name": "akbun-contentcreator",
-  "version": "1.1.0",
-  "description": "Content creation skills for the faceless study channel 악분일상 — pick experiment-sized video topics, turn Obsidian study notes into problem→expectation→experiment→result scripts with 15-second hooks, interview the creator and critique a script against viewer expectation, plan motion-graphics scenes from a script with layered assets, prompts and transitions, render intent-first paper-collage scenes from a four-frame sketch, run the video workflow from script to edit and upload, and build the upload kit from a finished script: honest titles and thumbnail text, a Tistory post cross-linked with the video, and under-60-second Shorts",
+  "version": "1.1.1",
+  "description": "Content creation skills for a faceless study channel — pick experiment-sized video topics, turn Obsidian study notes into problem→expectation→experiment→result scripts with 15-second hooks, interview the creator and critique a script against viewer expectation, plan motion-graphics scenes from a script with layered assets, prompts and transitions, run the video workflow from script to edit and upload, and build the upload kit from a finished script: honest titles and thumbnail text, a Tistory post cross-linked with the video, and Shorts scripts",
   "author": {
     "name": "akbun",
     "url": "https://github.com/choisungwook"
@@ -22,8 +22,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "akbun Content Creator",
-    "shortDescription": "Topics, scripts, and the upload kit (titles, Tistory post, Shorts) for the faceless study channel 악분일상",
-    "longDescription": "Helps produce the YouTube channel 악분일상, a faceless study channel whose strength is checking official documentation by direct experiment. Every skill keeps the problem → expectation → experiment → result structure, never invents numbers, and links each video with its Tistory post. akbun-contentcreator-topic-finder scans official docs, security news and the blog's popular posts for five video candidates that fit one problem and one experiment. akbun-contentcreator-script-builder turns an Obsidian study note into a script in that order and writes three 15-second hooks. akbun-contentcreator-publish-kit takes the finished script and makes any or all of: five titles and three thumbnail phrases filtered against the coaching document's title examples, a Tistory post with the video link at the top and a blog link line for the video description, and two or three Shorts scripts under 60 seconds cut from the result moments.",
+    "shortDescription": "Topics, scripts, and the upload kit (titles, Tistory post, Shorts) for a faceless study channel",
+    "longDescription": "Helps produce a faceless YouTube study channel whose strength is checking official documentation by direct experiment. Every skill keeps the problem → expectation → experiment → result structure, never invents numbers, and links each video with its Tistory post. akbun-contentcreator-topic-finder scans official docs, security news and the blog's popular posts for five video candidates that fit one problem and one experiment. akbun-contentcreator-script-builder turns an Obsidian study note into a script in that order and writes three 15-second hooks. akbun-contentcreator-publish-kit takes the finished script and makes any or all of: five titles and three thumbnail phrases filtered against title examples, a Tistory post with the video link at the top and a blog link line for the video description, and two or three Shorts scripts cut from the result moments.",
     "developerName": "akbun",
     "category": "Productivity",
     "capabilities": [
@@ -40,7 +40,7 @@
       "이 대본에서 시청자의 흥미와 배움을 높이려면 어느 장면을 모션그래픽으로 보여 줄지 정하고 장면 표를 만들어줘 (akbun-contentcreator-motion-plan)",
       "이 노트로 대본을 보여 주면서 나를 인터뷰해 대본을 채워줘 (akbun-contentcreator-review-script-podo)",
       "이 대본을 교정부터 모션그래픽 장면 표, Resolve 편집 준비까지 차례로 진행해줘 (akbun-contentcreator-video-workflow)",
-      "이 대본으로 제목 5개·썸네일 문구 3개, 티스토리 글, 60초 쇼츠 대본까지 업로드 준비물 한 번에 만들어줘 (akbun-contentcreator-publish-kit)",
+      "이 대본으로 제목 5개·썸네일 문구 3개, 티스토리 글, 쇼츠 대본까지 업로드 준비물 한 번에 만들어줘 (akbun-contentcreator-publish-kit)",
       "이 대본으로 티스토리 글만 써 주고 영상 링크와 블로그 링크를 서로 넣어줘 (akbun-contentcreator-publish-kit)"
     ],
     "brandColor": "#DC2626",

@@ -1,6 +1,6 @@
 ---
 name: akbun-contentcreator-script-builder
-description: 유튜브 채널 악분일상의 영상 대본을 만드는 skill. 옵시디언 공부 노트 하나를 받아 문제→예상→실험→결과 순서의 대본으로 바꾸고, 첫 15초 훅을 3개 만든다. 노트에 없는 실험·경험·수치는 쓰지 않는다. "이 노트를 영상 대본으로", "대본 만들어줘", "훅 3개" 요청에 사용한다. 사용자가 직접 호출할 때만 실행한다.
+description: 얼굴 없는 공부 채널의 영상 대본을 만드는 skill. 옵시디언 공부 노트 하나를 받아 문제→예상→실험→결과 순서의 대본으로 바꾸고, 첫 15초 훅을 3개 만든다. 노트에 없는 실험·경험·수치는 쓰지 않는다. "이 노트를 영상 대본으로", "대본 만들어줘", "훅 3개" 요청에 사용한다. 사용자가 직접 호출할 때만 실행한다.
 disable-model-invocation: true
 ---
 
@@ -14,9 +14,6 @@ disable-model-invocation: true
 
 ```yaml
 channel:
-  name: 악분일상
-  url: https://www.youtube.com/@Akbun
-  blog: https://malwareanalysis.tistory.com/
   faceless: true                       # 얼굴 노출을 전제로 한 연출·조언을 넣지 않는다
   strength: 공식 문서와 직접 실험으로 확인하는 것
   structure: [문제, 예상, 실험, 결과]   # 모든 콘텐츠의 기본 뼈대

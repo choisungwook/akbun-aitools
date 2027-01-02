@@ -130,7 +130,7 @@
 | CAPTION 트랙 | 예전 자막 템플릿용 비디오 트랙 이름. 지금은 `akbun-davinciresolve-make-subtitle`이 모든 Text+ 자막을 `SUBTITLE` 트랙에 놓고, 기존 `CAPTION` 트랙을 쓰려면 `--track`으로 지정한다. |
 | 후시녹음 | 영상을 찍거나 화면을 녹화한 뒤에 따로 녹음하는 내레이션. 편집 준비 타임라인에서는 메인 영상의 소리와 다른 오디오 트랙에 둔다. |
 | 덧붙임 트랙 | 메인 영상 위에 덮는 모션그래픽·그림·화면 표시를 올리는 비디오 트랙. 편집 준비 타임라인의 V2~V4다. |
-| Subtitle 트랙 (Resolve 자막 트랙) | Resolve 기본 자막 트랙. SRT를 넣고 Inspector Track 탭 스타일을 트랙 전체에 적용한다. 렌더 설정 `ExportSubtitle`·`SubtitleFormat=BurnIn`으로 영상에 굽는다. 이름이 비슷한 SUBTITLE 비디오 트랙과 다르다. |
+| Subtitle 트랙 (Resolve 자막 트랙) | Resolve 기본 자막 트랙. SRT를 넣고 Inspector Track 탭 스타일을 트랙 전체에 적용한다. 렌더 설정 `ExportSubtitle`·`SubtitleFormat=BurnIn`으로 영상에 구울 수 있다. 이름이 비슷한 SUBTITLE 비디오 트랙과 다르다. |
 | SUBTITLE 트랙 | 자막·키워드 Text+만 놓는 비디오 트랙. 화면용 챕터 제목은 별도 `CHAPTER` 트랙에 놓는다. 번호가 아니라 이름으로 찾는다. Text+를 타임라인 중간에 바로 삽입하면 V1에 끼어들어 모든 트랙과 마커를 밀기 때문에, 미디어 풀의 `HOOK_TEXT_TEMPLATE`을 이 트랙에 놓아 자막마다 일반 Text+ 클립 하나를 만든다. |
 | 밑줄 / 원 표시 / 형광 강조 | 글자 아래의 선(underline) / 단어를 둘러싼 원·타원(circle callout) / 글자 뒤 색 띠(highlight). 선택한 부분을 강조하며 글자와 같은 좌표계로 움직인다. |
 | Write-on | 선이나 획이 시간에 따라 그려지는 효과. 밑줄·원 표시의 시작과 완성을 효과음에 맞출 수 있다. |
@@ -222,7 +222,7 @@ Epidemic Sound에서 효과음·BGM 후보를 찾을 때 사용할 **영문 검�
 
 ## 설명형 모션그래픽 제작
 
-explainer 스킬들과 [공통 Resolve 구현](../plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/references/resolve-core.md)에서 사용하는 용어다.
+akbun-davinciresolve-explainer의 [Resolve 구현 원리](../plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer/references/resolve-core.md)에서 사용하는 용어다.
 
 | 용어 | 뜻 |
 |---|---|
@@ -232,7 +232,7 @@ explainer 스킬들과 [공통 Resolve 구현](../plugins/akbun-editvideo/skills
 | InstanceInput | 매크로 내부 노드의 입력을 외부 Inspector 컨트롤로 노출하는 연결이다. |
 | Timing 노드 | 등장 시점·위치·표시 값을 보관하는 보조 노드 이름. 화면에는 연결하지 않고 다른 노드의 표현식이 값을 읽는다. |
 | 표현식 애니메이션 | 시간과 Timing 값을 계산해 페이드·화살표 진행·강조를 제어하는 방식. 시점을 Inspector에서 바꿀 수 있다. |
-| MultiMerge / 레이어_합성 / 레이어_목록 | MultiMerge는 여러 요소를 레이어로 합치는 Fusion 노드다. explainer·dark-diagram에서는 이 노드 이름이 `레이어_합성`이고, `레이어_목록`은 그 뒤에서 화면 전체를 확대하는 Transform이다. 레이어 번호가 클수록 위에 보인다. |
+| MultiMerge / 레이어_합성 / 레이어_목록 | MultiMerge는 여러 요소를 레이어로 합치는 Fusion 노드다. explainer에서는 이 노드 이름이 `레이어_합성`이고, `레이어_목록`은 그 뒤에서 화면 전체를 확대하는 Transform이다. 레이어 번호가 클수록 위에 보인다. |
 | 제너레이터 기본 길이 | 타이틀 삽입 시 사용하는 환경설정의 Standard generator duration. 임시 변경 전 원래 값을 기록하고 삽입 뒤 복원한다. |
 
 ## 대본 설명 영상(akbun-davinciresolve-explainer)
@@ -281,23 +281,22 @@ explainer 스킬들과 [공통 Resolve 구현](../plugins/akbun-editvideo/skills
 
 ## 녹음 정리와 녹음 맞춤
 
-[akbun-davinciresolve-narration-cleanup](../plugins/akbun-editvideo/skills/akbun-davinciresolve-narration-cleanup/SKILL.md)과 [akbun-davinciresolve-explainer-dark-diagram](../plugins/akbun-editvideo/skills/akbun-davinciresolve-explainer-dark-diagram/SKILL.md)에서 사용하는 용어다.
+[akbun-davinciresolve-narration-cleanup](../plugins/akbun-editvideo/skills/akbun-davinciresolve-narration-cleanup/SKILL.md)과 [호롱의 녹음 맞춤](../plugins/akbun-editvideo/skills/akbun-video-design-horong/references/timeline.md)에서 사용하는 용어다.
 
 | 용어 | 뜻 |
 |---|---|
+| 레코딩 트랙 | 사용자가 내레이션을 녹음하는 모노 오디오 트랙. 내레이션 영상의 편집 타임라인에서 A1이다. |
 | 잡음 바닥 (noise floor) | 말이 없을 때 방에 깔린 소리 크기. 각 주파수 대역의 5번째 백분위수로 잡고, 대역 레벨은 이 값 위 몇 dB인지로 비교한다. |
 | 숨소리 프로필 | 숨소리를 가려내는 대역별 레벨 패턴. 1~6kHz는 바닥 위 14~42dB, 70~300Hz는 그보다 4dB 이상 낮고, 8~20kHz는 10dB 이상 낮으며 0.12~0.8초 이어진다. |
 | 유성음 | 성대가 떨려 70~300Hz에 배음이 생기는 소리. 모음과 ㄴ·ㅁ 등. 숨소리는 유성음과 30ms 이상 떨어져 있어야 지운다. |
-| 쉼 줄이기 | 말 사이 0.3초가 넘는 빈 시간을 앞 0.12초·뒤 0.15초만 남기고 잘라 내는 처리. 0.3초 이하의 쉼은 말의 리듬이므로 둔다. |
-| 숨고르기 간격 | 장면이 넘어갈 때 앞 장면의 말 끝과 다음 장면의 말 시작 사이에 두는 약 0.6초(앞 여백 0.25초 + 뒤 여백 0.35초). |
-| 녹음 원본 타임라인 | 녹음 테이크가 처음 놓인 타임라인. 이름과 ID를 기록해 원본을 보존하고 정리·재배치는 새 타임라인에서 한다. |
+| 쉼 줄이기 | 말 사이의 빈 시간을 문장 안에서는 약 0.1초, 문장 끝에서는 약 0.3초만 남기고 잘라 내는 처리. |
+| 녹음 원본 타임라인 | 고치기 전 상태를 복제해 남긴 타임라인. 정리와 재배치는 사용자가 녹음한 타임라인에서 한다. |
 | 내용 배정 | 테이크를 시간 위치가 아니라 인식한 말의 내용으로 장면에 연결하는 방식. 대본과 다르게 말해도 맞는 장면에 들어간다. |
 | 말한 구절 단서 | 대본의 등장 단서를 실제로 말한 구절로 바꾼 대응표. 인식 자막에서 그 구절의 시각을 찾아 요소 등장 시점으로 쓴다. |
 | 챕터 마커 | 설명란 목차에 쓸 Blue 타임라인 마커 `CHAPTER <이름>`. 같은 색의 편집 메모와 구분한다. 시작 시각은 영상 시작 기준으로 계산한다. 목차만 만들 때는 화면 제목을 추가하지 않는다. |
 | 자막 굽기 (burn-in) | 자막 트랙을 화면에 그려 넣어 렌더하는 방식. 시청자가 끌 수 없고, 같은 언어 자막 파일을 또 올리면 두 번 보인다. |
-| 글자 흐름 | 처리 순서·프로그램 이름·개념 단계를 상자 없이 글자와 화살표로만 그린 다이어그램. 처리 단계 BLUE, 주인공 YELLOW 또는 WHITE, 판정 GREEN, 문제 RED 글자로 역할을 나눈다. 박스·영역은 구분·포함·색 전환이 필요한 실제 대상에만 쓴다. |
 | 시각 대응표 (pieces) | 정리 전 음성의 남긴 조각이 정리 후 몇 초에 놓였는지 적은 표. 인식 자막의 시각을 옮길 때 쓴다. |
-| 타임라인 컷 모드 | 장면 음성 파일을 만들지 않고, 같은 판정으로 남길 원본 구간(`frames`)만 구해 타임라인 클립을 잘라 새 판에 잇는 narration-cleanup 모드. 화면 녹화의 영상과 소리가 함께 잘린다. |
+| 타임라인 컷 모드 | 장면 음성 파일을 만들지 않고, 같은 판정으로 남길 원본 구간(`frames`)만 구해 타임라인 클립을 잘라 잇는 narration-cleanup 모드. 화면 녹화의 영상과 소리가 함께 잘린다. |
 | 끊긴 컷 | 단어 중간에서 끝나거나 시작하는 클립 경계. 사용자가 의도해서 자른 경우가 많아 akbun-video-postedit은 표시만 한다. |
 | 필러 | 문장 머리에서 뜻 없이 나온 "그", "이", "이제", "뭐" 같은 말. 뜻이 있는 경우가 많아 사용자가 확정한 것만 지운다. |
 

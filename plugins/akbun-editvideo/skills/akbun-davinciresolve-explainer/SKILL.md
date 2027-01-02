@@ -22,7 +22,7 @@ disable-model-invocation: true
 | Resolve 타임라인·자막 트랙·comp 넣기·확인 | [references/resolve.md](references/resolve.md) |
 | 스킬을 고친 뒤의 시험(5개, 95%) | [references/testing.md](references/testing.md) |
 | 정답 예시 spec | [references/example/](references/example/) |
-| Template 매크로·Timing 노드 원리, 좌표와 단위(다른 explainer 스타일 스킬도 쓰는 공통 구현) | [references/resolve-core.md](references/resolve-core.md) |
+| Template 매크로·Timing 노드 원리, 좌표와 단위 | [references/resolve-core.md](references/resolve-core.md) |
 | 녹음 정리 | [akbun-davinciresolve-narration-cleanup](../akbun-davinciresolve-narration-cleanup/SKILL.md) |
 
 ## 실행
