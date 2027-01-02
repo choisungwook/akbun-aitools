@@ -1,6 +1,6 @@
 {
   "name": "akbun-editvideo",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "description": "Video editing skills for DaVinci Resolve — explainer scenes and deck motion, subtitles and chapter markers, narration cleanup and vertical YouTube Shorts",
   "author": {
     "name": "akbun",
@@ -36,6 +36,7 @@
     "privacyPolicyURL": "https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement",
     "termsOfServiceURL": "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service",
     "defaultPrompt": [
+      "이 내용을 호롱 디자인으로 움직이는 설명 장면으로 그려줘 (akbun-video-design-horong)",
       "이 발표 덱 렌더 폴더를 단계마다 자막에 맞춰 움직이는 설명 영상 편집본으로 만들어줘 (akbun-edit-deck-motion)",
       "이 대본을 설명 영상으로 만들어줘. fiery-ocean 색으로 그림이 자막에 맞춰 튀어나오게 (akbun-davinciresolve-explainer)",
       "선택 타임라인을 복제해 세로 Shorts 후보를 만들고, 구간별 훅·15초 핸들·마커를 설정해줘. 가로 화면은 자르지 말고 위아래에 띠를 둬 (davinciresolve-youtube-shorts)",
