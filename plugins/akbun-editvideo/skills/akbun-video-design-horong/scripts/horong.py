@@ -65,7 +65,7 @@ def build(scene: str, tall: bool) -> str:
     f'<!doctype html><meta charset="utf-8"><style>body{{margin:0;overflow:hidden;background:{tokens["color"]["BG"]["hex"]}}}svg{{display:block;width:100vw;height:100vh}}</style>'
     f'<svg id="s" width="{width}" height="{height}" viewBox="0 0 {width} {height}"></svg>\n<script>\n'
     f"const TOKENS = {json.dumps(tokens, ensure_ascii=False)};\n{(HERE / 'parts.js').read_text(encoding='utf-8')}\n{scene}\n"
-    "// ?t=초 로 열면 그 순간에 멈춘다\n"
+    "// ?t=초 로 열면 그 순간에 멈추고 자동 재생이 꺼진다. 영상으로 뽑을 때는 ?t=0으로 연다\n"
     "const at = new URLSearchParams(location.search).get('t');\n"
     "const fail = e => { document.body.style.color = C.INK; document.body.textContent = e.message; };\n"
     "const go = ms => show(ms / 1000).then(() => requestAnimationFrame(go), fail);\n"
